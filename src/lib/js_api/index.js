@@ -112,16 +112,15 @@ export function saveLib(pth, cnt) {
 export function injectPageData(url, html) {
   let e = localPageData.get(url);
   if (!e) {
-    // console.log(localPageData);
     return html;
   }
   log.debug("Injecting data to", url);
   const datastr = stringify2JSON(e);
   const dataSize = Math.round(new Blob([datastr]).size / 102.4) / 10;
   if (dataSize > 64) {
-    log.warn("Big inject:", dataSize, "KiB", "in", url);
+    log.warn("Big inject:", +dataSize, "KiB", "in", url);
   } else {
-    log.debug("Inject size is", dataSize, "KiB");
+    log.debug("Inject size is", +dataSize, "KiB");
   }
 
   return html.replace(
@@ -170,7 +169,7 @@ export function saveJSAPIfiles(saveFn, copyFn) {
   saveFn(
     "/_js/client.js",
     clientCode
-      .replace(/"@LOGLEVEL@"/g, logLevel || 4)
+      .replace(/@LOGLEVEL@/g, logLevel || 4)
       .replace(/("|')@DATA@('|")/, JSON.stringify(siteData)),
   );
 }

@@ -62,24 +62,19 @@ const assets = new Map();
 const lookup = new Map();
 //
 function gatherDeps(modList) {
-  console.log("gathering...");
   let deps = new Set(modList);
   let startSize;
 
   do {
     startSize = deps.size;
-    console.log("size", startSize);
     deps.forEach((d) => {
       const mod = loaded.get(d) || assets.get(d);
       if (!mod || !mod.requires) return;
       // console.log("ADD");
       mod.requires.forEach((r) => deps.add(r));
     });
-    // console.log("iteration has", deps.size);
   } while (deps.size !== startSize);
-  // console.log("return", deps);
   let r = Array.from(deps);
-  console.log("deps", r);
   return r;
 }
 //
@@ -176,11 +171,10 @@ export function renderComponentToString(fn_name, props = {}, context) {
     // const pagePath = context.ctx.page.permalink;
     let record = cssToInject.get(currentPage);
     if (!record) {
-      console.log("creating record");
       cssToInject.set(currentPage, new Set());
       record = cssToInject.get(currentPage);
     }
-    console.log("add records", currentModuleCSS, cssToInject);
+    // console.log("add records", currentModuleCSS, cssToInject);
     currentModuleCSS.forEach((e) => record.add(e));
   }
   //
@@ -259,16 +253,13 @@ export function renderComponentToString(fn_name, props = {}, context) {
 export function injectCSS(html, permalink) {
   let record = cssToInject.get(permalink);
   if (!record) return html;
-  console.log(cssToInject, permalink);
   let tags = Array.from(record).reduce((a, e) => {
     let p = assets.get(e).site_path;
-    console.log("PPP", p);
     if (!p) return a;
     a += `<link rel="stylesheet" href="${p}" />
 `;
     return a;
   }, "");
-  console.log("tags", tags);
 
   return html.replace(
     /<\/body>(\s|\n|\r)*<\/html>(\s|\n|\r)*$/i,

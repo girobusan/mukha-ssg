@@ -11,12 +11,13 @@ const levelsTxt = Object.keys(levels);
 
 let level = 5;
 
-export function setLevel(L) {
-  let R;
-  let isStr = typeof L === "string" || L instanceof String;
-  R = !isStr ? L : levels[L.toLowerCase()] || 4;
-  level = R;
-  console.info("Logging level is set to", R, `(${levelsTxt[R - 1]})`);
+export function setLevel(lvl) {
+  let level2set = +lvl;
+  if (typeof lvl === "string" && isNaN(level2set)) {
+    level2set = levels[lvl.toLowerCase()];
+  }
+  level = level2set;
+  console.info("Logging level is set to", level, `(${levelsTxt[level - 1]})`);
 }
 
 export const wlog = {

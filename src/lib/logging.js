@@ -12,6 +12,15 @@ export function setBW(v) {
   }
 }
 
+const levels = {
+  fatal: 1,
+  trace: 1,
+  error: 2,
+  warn: 3,
+  info: 4,
+  debug: 5,
+};
+
 const colormap = {
   TRACE: colors.magenta,
   DEBUG: colors.cyan,
@@ -68,7 +77,11 @@ export function getLogger(name) {
 }
 
 export function setLevel(lvl) {
-  // log.warn("Log level is set to", lvl);
-  log.setLevel(lvl, true);
-  loggers.forEach((l) => l.setLevel(lvl));
+  // log.warn(fatal"Log level is set to", lvl);
+  let level2set = lvl;
+  if (!isNaN(+lvl)) {
+    level2set = Object.keys(levels)[+lvl].toUpperCase();
+  }
+  log.setLevel(level2set, true);
+  loggers.forEach((l) => l.setLevel(level2set));
 }
