@@ -49,6 +49,10 @@ export function rangeArray(start, length) {
   return r;
 }
 
+export function byteSizeOfString(str) {
+  return Math.round(new Blob([str]).size / 102.4) / 10;
+}
+
 export function stringify2JSON(obj, pretty = false) {
   const seen = new WeakSet();
   return JSON.stringify(
