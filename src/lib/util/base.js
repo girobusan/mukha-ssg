@@ -49,8 +49,9 @@ export function rangeArray(start, length) {
   return r;
 }
 
-export function byteSizeOfString(str) {
-  return Math.round(new Blob([str]).size / 102.4) / 10;
+export function byteSizeOfString(str, precision = 1) {
+  let divider = 10 ** Math.abs(precision % 16);
+  return Math.round(new Blob([str]).size / (1024 / divider)) / divider;
 }
 
 export function stringify2JSON(obj, pretty = false) {
