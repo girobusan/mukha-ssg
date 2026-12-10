@@ -28,8 +28,8 @@ not react to input.
 
 - **The Java Script API must be enabled.** The
   [configuration file](/+doc:config_file_en) needs `js_api: true`, and the
-  template needs the `{{ jsapi }}` tag. Without it components render but never
-  come alive.
+  template needs the {% raw %}`{{ jsapi }}`{% endraw %} tag. Without it components
+  render but never come alive.
 - **CommonJS only.** Component modules use `require()` and `module.exports`.
   The `import`/`export` syntax is not supported.
 - Components are part of theming and development, so they require some
