@@ -1,0 +1,439 @@
+# Баги: `src/lib/data.js`, `src/lib/data_transform.js`
+
+Модуль обработки данных. Здесь больше всего расхождений между документацией и
+кодом, и почти все проверены запуском.
+
+Тестовый стенд для всех примеров ниже:
+
+```bash
+# site.yaml: title, url, theme (обязательные), всё остальное по умолчанию
+# site/data/t.csv:
+#   name,year,score
+#   A,2001,10
+#   B,2001,20
+#   C,2002,30
+# site/src/index.md:
+#   ---
+#   title: Agg
+#   date: 2025.01.01 10:00
+#   ---
+#   {{ datasets.t | to_table }}
+```
+
+---
+
+## D1. `aggregate` игнорирует поле `col`
+
+**Приоритет:** 🔴 | **Проверено:** ✅
+
+`data.js:167` передаёт `t.input_col`:
+
+```js
+// src/lib/data.js:167
+(ds = aggregate(ds, t.type, t.group_by, t.input_col, t.output_col));
+```
+
+а документация ([data_config_tasks.md:100](../../site/src/ru/docs/data_config_tasks.md#L100)
+и [config.md сайта](../../site/data/data.config.yaml)) учит писать `col:` — смотри,
+например, реальный `site/data/data.config.yaml`:
+
+```yaml
+- task: aggregate
+  dataset: examples.movies
+  type: count_u
+  group_by: year
+  input_col: name_en
+  output_col: movies_year
+```
+
+Сам конфиг сайта уже использует `input_col`, то есть автор знал о
+несоответствии, но документация не обновлена.
+
+**Симптом.** При `col:` в агрегатную функцию приходит `undefined`, все
+значения `+undefined` → `NaN`, и колонка заполняется нулями (для `count*`) или
+`null`/`0`.
+
+Проверка:
+
+```yaml
+- task: aggregate
+  dataset: t
+  type: sum
+  col: score            # ← как в документации
+  group_by: year
+  output_col: total
+```
+
+Результат: колонка `total` = `0` во всех строках.
+
+**Фикс:** принимать оба имени.
+
+```js
+(ds = aggregate(
+  ds, t.type, t.group_by,
+  t.input_col || t.col || t.column,
+  t.output_col,
+));
+```
+
+---
+
+## D2. `average` / `avg` и опечатка `legth`
+
+**Приоритет:** 🔴 | **Проверено:** ✅
+
+Документация перечисляет типы `count`, `count_u`, `sum`, `average`, `median`
+([data_config_tasks.md](../../site/src/ru/docs/data_config_tasks.md)). В коде
+(`data_transform.js:250-282`) реализованы `count_u`, `sum`, `avg`, `median`,
+`default` (это `count`).
+
+Два дефекта:
+
+1. **`average` не распознаётся** — попадает в `default`, то есть считает
+   количество строк, а не среднее.
+2. **`avg` сломан опечаткой** (`data_transform.js:270`):
+
+```js
+// src/lib/data_transform.js:264-271
+      case "avg":
+        let nums = tbl...
+        let summ = nums.reduce((a, e) => a + e, 0);
+        val = nums.legth > 0 ? summ / nums.length : null;   // ← legth
+```
+
+`nums.legth` всегда `undefined`, условие всегда ложно → **всегда `null`**.
+
+Проверка на данных выше:
+
+| тип | `s_ok` (`input_col`) | результат |
+|---|---|---|
+| `sum` | ✅ | 30 |
+| `avg` | ✅ | `null` ← опечатка |
+| `average` | ✅ | 2 (count, а не среднее) |
+| `count` | ✅ | 2 |
+| `count_u` | ✅ | 2 |
+| `median` | ✅ | 15 |
+
+**Фикс:** `nums.length`, и добавить `case "average":` как алиас `avg`.
+
+---
+
+## D3. Задача `number` — no-op
+
+**Приоритет:** 🔴 | **Проверено:** ✅
+
+Задача не документирована вообще, но присутствует в `data.js:172-174`:
+
+```js
+// src/lib/data.js:172
+case "number":
+  tester() && (ds = number(ds, t.cols || t.columns, t.locale));
+  break;
+```
+
+В `data_transform.js:101-124`:
+
+```js
+// src/lib/data_transform.js:112-116
+const toN = (s) => {
+  let r = s;
+  replaces.forEach((rx) => r.replace(rx[0], rx[1]));   // ← нет присваивания
+  return Number(r);
+};
+```
+
+`String.prototype.replace` не мутирует строку, поэтому `r` остаётся исходным,
+и `Number("1 234,5")` → `NaN`.
+
+Плюс `number()` вообще **не возвращает** таблицу (последняя строка —
+`tbl.forEach(...)`, `return` отсутствует). Вызов `ds = number(...)` затирает
+`ds` в `undefined`. Работает это только потому, что данные мутируются на месте.
+
+Проверка:
+
+| вход | `locale` | результат |
+|---|---|---|
+| `"10"` | по умолчанию | `10` (случайно работает: `Number("10")`) |
+| `"1 234,5"` | `ru` | `NaN` |
+| `"2 000,25"` | `ru` | `NaN` |
+
+**Фикс:** `r = r.replace(...)`, вернуть `tbl`, задокументировать задачу.
+
+---
+
+## D4. `unpivot` выбрасывает результат
+
+**Приоритет:** 🔴 | **Проверено:** ✅
+
+```js
+// src/lib/data.js:131-138
+case "unpivot":
+  tester() &&
+    (ds = unpivot(
+      ds,
+      t.cols || t.columns,
+      t.key_col || t.key_column,
+      t.value_col || t.value_column,
+    ));
+  break;
+```
+
+`unpivot` в `data_transform.js:143-180` **не мутирует таблицу**, а возвращает
+новую (`result.push(newRow)`). При этом `ds` — локальная переменная внутри
+`transform_tasks.forEach`, и присваивание ей ничего не меняет в `datasets`.
+
+**Симптом:** задача выполняется без ошибок, таблица не меняется.
+
+Проверка: `unpivot` по колонке `score` → на выходе исходные три колонки без
+изменений.
+
+**Контекст:** документация честно помечает `unpivot` как «(скоро!)», но код
+уже есть и вызывается — он просто не работает. Нужно либо довести (записывать
+результат в `datasets`, например через `writeByString`), либо убрать ветку и
+оставить «скоро».
+
+**Замечание:** это же место — причина, почему **все** задачи, возвращающие
+новый массив, работают только по счастливой случайности: `sort`, `slugify`,
+`idfy`, `combine`, `shorten`, `delCols`, `aggregate` мутируют и возвращают тот
+же массив. `unpivot` — единственный, кто возвращает новый. Стоит унифицировать
+контракт (см. D9).
+
+---
+
+## D5. Пустая таблица роняет генерацию
+
+**Приоритет:** 🔴 | **Проверено:** ✅
+
+`isTable` (`util/data.js:109-129`) читает `dset[0]` без проверки:
+
+```js
+export function isTable(dset) {
+  if (!Array.isArray(dset)) return false;
+  let ref = dset[0];                       // ← undefined для []
+  let keylen = Object.keys(ref).length;    // ← TypeError
+```
+
+Любой `csv` только с заголовком (`a,b\n` и ни одной строки) при попытке
+применить к нему задачу даёт:
+
+```
+Cannot convert undefined or null to object
+```
+
+и генерация завершается **exit code 1** — сайт не собирается вообще.
+
+**Фикс:** `if (!Array.isArray(dset) || dset.length === 0) return false;` — но
+тогда сработает `tester()`, который только предупредит «не таблица» и
+пропустит задачу. Это ожидаемое поведение.
+
+---
+
+## D6. Длины хешей и флаг `short`
+
+**Приоритет:** 🟡 | **Проверено:** ✅
+
+`data_transform.js:182-186`:
+
+```js
+export function shorten(tbl, input_col, short_col_name, _, long) {
+  let HF = long ? longHash : shortHash;
+  ...
+}
+```
+
+Четвёртый параметр (`short`) объявлен как `_` и не используется; читается
+пятый (`long`). Вызов из `data.js:156`:
+
+```js
+(ds = shorten(ds, t.input_col, t.output_col, t.short, t.long));
+```
+
+Английская документация [data_config_tasks.md](../../site/src/en/docs/data_config_tasks.md)
+учит наоборот: «по умолчанию sha-256, 43 символа; с `short` — 22». Фактически:
+
+| опция | длина | алгоритм |
+|---|---|---|
+| (нет) | 22 | md5 |
+| `long: true` | 43 | sha-256 |
+| `short: true` | 22 | md5 (игнорируется, но совпадает) |
+
+Проверка: `"a"` → `3t6EI5TY50eKVIOcnqNy9Z` (22) / `KIZj1XHxxqmuU87BJQU3LOPbfnW6WzWPUeLLwaGoi5d` (43).
+
+**Фикс:** либо поддержать `short` и сделать `long` умолчанием (как в EN-доке),
+либо исправить документацию на реальное поведение. Второе дешевле и не ломает
+существующие сайты — 22 символа уже используются в `site/data/keys/*.json`.
+
+**Примечание:** длина не ровно 22/43, а «≈22/43» — base62-кодирование даёт
+21–22 и 43 символа в зависимости от значения (видно на `c` → 21).
+
+---
+
+## D7. `idfy` игнорирует часть параметров
+
+**Приоритет:** 🟡 | **Проверено:** ⚠️ по коду
+
+```js
+// src/lib/data.js:158-168
+case "idfy":
+  tester &&                                  // ← вызов забыт, в отличие от остальных
+    (ds = idfy(ds, t.input_col, t.output_col || t.input_col, null, t.type));
+```
+
+- `tester` передаётся без вызова — для не-табличных данных задача всё равно
+  пытается работать.
+- `dictHandler` всегда `null`, поэтому наружу отдать словарь id→значение
+  нельзя (в `data_transform.js:188` параметр есть, но не используется).
+- `type` поддерживает `asis`/`sorted`/`revsorted`/`down`
+  (`data_transform.js:189-203`), но задокументирован только базовый вариант.
+
+Проверка не проводилась отдельно: поведение читается однозначно.
+
+---
+
+## D8. Непоследовательный контракт мутаторов
+
+**Приоритет:** 🟡 | **Проверено:** ✅ (частично)
+
+Большинство функций `data_transform.js` мутируют входной массив **и** его
+возвращают. `unpivot` — возвращает новый, не мутируя (см. D4). `number` —
+мутирует, но не возвращает (`undefined`, см. D3).
+
+Из-за этого `ds = fn(ds, ...)` в `data.js` работает для одних задач и молча
+ломает другие. Пока контракт не унифицирован, добавление любой новой задачи
+легко сделать нерабочим.
+
+**Направление:** все функции возвращают новую таблицу, `data.js` всегда
+записывает результат в `datasets` через `writeByString`/`writeObjByKeys`.
+
+---
+
+## D9. `.yml` не поддерживается
+
+**Приоритет:** 🟡 | **Проверено:** ✅
+
+```js
+// src/lib/data.js:24
+const datatypeRx = /\.(csv|tsv|json|dsv|yaml)$/i;
+// src/lib/data.js:25
+const configFile = /data\.config\.(json|yaml)$/i;
+```
+
+Файл `data/settings.yml` игнорируется молча. `data/settings2.yaml` работает.
+Документация говорит просто «yaml» — многие читают это как «любое расширение
+yaml».
+
+**Фикс:** добавить `yml` в оба регекспа (одна правка).
+
+---
+
+## D10. Наследование `dataset` и `set_ds`
+
+**Приоритет:** 🟡 | **Проверено:** ⚠️ по коду
+
+`data.js:73-98` реализует «последний упомянутый датасет»:
+
+```js
+if (task.dataset && !task.task) {
+  task.task = "set_ds";          // пункт вида `- D: table.actors`
+}
+```
+
+и `set_ds` попадает в `transform_tasks` со значением `dataset`, но в `switch`
+(`data.js:183`) — просто `break`. Работает как «переключатель текущего
+датасета», что и описано в
+[data_config_short_syntax.md](../../site/src/ru/docs/data_config_short_syntax.md),
+но называется в коде `set_ds` и там же попадает под `Unknown task`, если
+написать его явно.
+
+Проверка не проводилась: в тестовом стенде ошибок не возникло, но и явного
+`- D:` я не использовал.
+
+---
+
+## D11. Флаг `rendered` мёртв
+
+**Приоритет:** 🟡 | **Проверено:** ⚠️ по коду
+
+```js
+// src/lib/data.js:29
+var rendered = false;
+// src/lib/data.js:310-313
+render: () =>
+  rendered
+    ? log.error("Data pages rendering must be done once!")
+    : runRenderTasks(),
+```
+
+`rendered` не устанавливается в `true` **нигде** — защита от двойного вызова
+никогда не срабатывает. Сейчас не критично (`render()` вызывается один раз из
+`preprocess.js:141`), но при пересборке в watch это означает, что
+сгенерированные из данных страницы пересоздаются заново, и в сочетании с
+накоплением `localPageData` (см. [watch.md](watch.md#w1-состояние-накапливается-между-пересборками))
+может давать дубли.
+
+---
+
+## D12. `save2js` и namespace
+
+**Приоритет:** 🟡 | **Проверено:** ⚠️ по коду
+
+```js
+// src/lib/data.js:175-177
+case "pass2js":
+case "save2js":
+  saveGlobalData4JS(null, t.dataset, ds);
+  break;
+```
+
+`saveGlobalData4JS` (`js_api/index.js:80`) делает `ns || "datasets"`, то есть
+глобальный датасет регистрируется в namespace `datasets` под **полным именем
+датасета**, включая точки: `examples.movies`.
+
+При записи файла (`js_api/index.js:130`) имя разворачивается в путь:
+
+```js
+const dUrl = "/_js/data/global/" + d.ns + "/" + d.name.replace(/\./g, "/") + ".js";
+```
+
+→ `/_js/data/global/datasets/examples/movies.js`. Для датасета из подкаталога
+без точки (`important.primes` уже с точкой, а `letters` — нет) путь будет
+`/_js/data/global/datasets/letters.js`, и это совпадает с тем, что ожидает
+клиент (`client.js:63-69`). Работает, но правило «точки → слэши» стоит
+задокументировать: имя датасета в `getData()` — это имя файла без расширения с
+точками, а не путь.
+
+Проверял косвенно: в `test/site` датасет `letters` сохраняется и читается.
+
+---
+
+## P1. `parseDate` и `filter(Boolean)`
+
+**Приоритет:** 🟡 | **Проверено:** ✅
+
+```js
+// src/lib/preprocess.js:31-40
+const isoParsed = Date.parse(dt);
+if (!Number.isNaN(isoParsed)) return new Date(isoParsed);
+
+const parts = dt.split(/\D+/).map(Number).filter(Boolean);   // ←
+```
+
+`filter(Boolean)` выкидывает **нули**, поэтому:
+
+| вход | что получается |
+|---|---|
+| `"2025.01.01 10:00"` | `Date.parse` справляется → 1 января, ок |
+| `"2025.10.01 00:00"` | `Date.parse` справляется → ок |
+| `"2025.13.01 10:00"` | `Date.parse` = NaN → fallback `[2025, 13, 1, 10]` → невалидная дата |
+| `"16.06.2025 10:10"` | `Date.parse` = NaN → fallback `[16, 6, 2025, 10, 10]` → **16 год, 6 месяц** вместо 2025 |
+
+Внутри `preprocess.js` это ветка, которая в обычной жизни не срабатывает
+(`Date.parse` понимает точки), но она доступна и чинит локаль **неверно**.
+На практике сайт документирует формат `YYYY.MM.DD HH:SS`, и он работает.
+
+Для полноты: `Date.parse("2025.1.1")` (сокращённая запись) разбирается как
+последний день предыдущего года. Документация требует полный формат, но лучше
+предупреждать.
+
+**Фикс:** `.filter((n) => !Number.isNaN(n))` не помогает — нули значимы.
+Правильно: `dt.match(/\d+/g).map(Number)`.
