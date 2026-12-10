@@ -32,6 +32,14 @@
     - to_table.md
 
 - title:
+    ru: "Компоненты"
+    en: "Components"
+  pages:
+    - components_intro.md
+    - components_writing.md
+    - components_system.md
+
+- title:
     ru: "Данные"
     en: "Data"
   pages:

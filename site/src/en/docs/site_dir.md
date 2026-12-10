@@ -12,6 +12,7 @@ graph TB
     C --- C1@{shape: procs , label: "json, yaml, csv..."}
     A --- D[src]
     A --- E[assets]
+    A --- N[components]
     A --- M[hooks]
     B --- F(["site.yaml (required)"])
     %%F --- |Site configuration file| F
@@ -38,6 +39,12 @@ Files from this folder will be processed during site generation. Markdown files 
 ## site/assets/
 
 All files from this folder will be copied to the output directory without processing. A convenient place for the .nojekyll file :)
+
+## site/components/
+
+[Components](/+doc:components_intro_en) directory — interactive Preact blocks
+that are rendered at build time and come alive in the browser. Optional: if
+the directory is absent, components simply are not used.
 
 ## site/hooks
 

@@ -64,18 +64,20 @@
 | `src/lib/js_api/frontend/wlog.js` | 35 | — | ➖ |
 | `src/lib/js_api/prebuild/js_api_client.js` | — | — | ➖ артефакт сборки |
 
-## Компоненты — нет документации
+## Компоненты
 
 | Исходник | Строк | Документация | Состояние |
 |---|---|---|---|
-| `src/lib/components/index.js` | 469 | — | ❌ |
-| `src/lib/components/components-njk.js` | 72 | — | ❌ тег `{% component %}` |
+| `src/lib/components/index.js` | 469 | `components_intro.md`, `components_writing.md`, `components_system.md` | ✅ |
+| `src/lib/components/components-njk.js` | 72 | `components_writing.md` (теги `component`, `componentWrap`) | ✅ |
 | `src/lib/components/components-util.js` | 31 | — | ➖ разбор `require()` |
 | `src/lib/components/web-template.js` | 17 | — | ➖ обёртка модуля для клиента |
+| `src/lib/js_api/frontend/components-fns.js` | 260 | `components_system.md`, `components_writing.md` | ✅ гидратация, `mukha-system` |
 | `src/lib/components/plan.md` | — | — | черновик плана автора, полезен как источник |
 
-Это самый крупный недокументированный блок: **589 строк** на сервере +
-**260 строк** клиента (итого 849).
+Было самым крупным недокументированным блоком (**589 строк** на сервере +
+**260 строк** клиента). Теперь описано тремя страницами на двух языках,
+все примеры проверены сборкой.
 
 ## Поиск
 
@@ -110,10 +112,11 @@
 
 | Категория | Строк | Покрыто |
 |---|---|---|
-| ✅ описано | ~700 | `list.js`, `pagination`, `postprocess`, `search/*` |
+| ✅ описано | ~1 550 | `list.js`, `pagination`, `postprocess`, `search/*`, **`components/*` + `components-fns.js`** |
 | 🟡 описано частично | ~1 400 | `data*`, `templates`, `inserts`, `hooks`, `cli`, `js_api` |
-| ❌ не описано | 849 | **`components/*` + `components-fns.js`** |
+| ❌ не описано | 0 | — |
 | ➖ служебное | ~1 500 | |
 
-То есть примерно **треть функционального кода** либо не описана, либо описана
-с ошибками.
+После добавления страниц о компонентах неописанных функциональных модулей не
+осталось. Оставшаяся работа — уточнение частично описанного (в основном
+`data*` и `cli`, где текст расходится с кодом).
