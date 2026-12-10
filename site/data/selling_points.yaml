@@ -1,0 +1,35 @@
+- title:
+    ru: "Простота"
+    en: "Simplicity"
+  text:
+    ru:
+      - "Один файл, можно хранить вместе с исходниками сайта, "
+      - "требует только Node.js, без внешних зависимостей."
+   
+    en:
+      - "A single file that can be stored with your site's source code."
+      - "Requires only Node.js, no external dependencies."
+
+- title:
+    ru: "Автономность"
+    en: "Self-contained"
+  text:
+    ru:
+      - "Сайт совместим с любым хостингом, а открывается даже без сервера. "
+      - "Встроенный поиск работает локально."
+  
+    en:
+      - "Relative links - the site works even without a server."
+      - "Built-in search works locally too."
+      - "Compatible with any hosting."
+- title:
+    ru: "Работа с данными"
+    en: "Works with data"
+  text:
+    ru:
+      - "Данные — полноправная часть контента; работа с&nbsp;данными и генерация страниц без написания кода"
+    
+    en:
+      - "Data is a first-class content — "
+      - "Generate pages from data without code — using simple declarative syntax."
+  

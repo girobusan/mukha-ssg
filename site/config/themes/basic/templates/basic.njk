@@ -1,0 +1,42 @@
+{% include "parts/html_start.njk" %}
+{% include "parts/navbar.njk" %}
+{% from "parts/macro.njk" import bigArticleHeader %}
+
+{% set bcr=list.getBreadcrumbs(page , 1) %}
+
+{% from "parts/page_lists.njk" import listAsTitles %}
+<div class="container my-6 px-3 is-max-tablet" {%if not page.virtual %}data-pagefind-body{% endif %}>
+
+  {{ bigArticleHeader(page , bcr , LANG) }}
+  <div class="content mb-6">
+    {{ html }}
+    <button class="button is-small mt-4 has-text-weight-normal" id="viewSourceBtn">
+      {% if LANG=='ru' %}
+      Исходный
+      текст
+      {% else %}
+      Page source
+      {% endif %}
+    </button>
+    {# if meta.date %}
+    {% if meta.date.getFullYear() > 1980 %}
+    <small class="">&mdash; {{ util.niceDate(meta.date)}}</small>
+    {% endif %}
+    {% endif #}
+  </div>
+
+
+  {% if page.index and not page.list and not page.hide_list %}
+  {% set pls = list.getNearFiles(page.file.path).sortByMeta("order" , false , false) %}
+  {% endif %}
+
+  {% if page.meta.taglist %}
+  {% set pls = list.tags() %}
+  {% endif %}
+
+  {% if pls and not page.meta.hide_list %}
+  {{ listAsTitles( pls , page)}}
+  {% endif %}
+
+</div>
+{% include "parts/html_end.njk" %}

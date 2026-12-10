@@ -1,0 +1,17 @@
+column1: |-
+  <p>
+  Сделано <strong class="has-text-white">Мухой!</strong>
+  </p>
+  <ul>
+  <li><a href="/rss.xml">RSS</a></li>
+  <li><a href="/atom.xml">Atom</a></li>
+  </ul>
+
+column2: |-
+  <p>
+  &copy; 2025...
+  </p>
+
+column3: |-
+  <p>
+  </p>

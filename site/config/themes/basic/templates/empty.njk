@@ -1,0 +1,12 @@
+{% include "parts/html_start.njk" %}
+{% include "parts/navbar.njk" %}
+{% block top %}
+{% endblock %}
+<div class="container my-6 px-3 {% if not WIDE %}is-max-tablet{% endif %}">
+  {% block content %}
+
+  {% endblock %}
+</div>
+{% block bottom %}
+{% endblock %}
+{% include "parts/html_end.njk" %}
