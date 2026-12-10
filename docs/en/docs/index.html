@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Documentation :: Mukha SSG</title>
+  <meta property="og:title" content="Documentation" />
+  <meta property="og:description" content="Docs" />
+  <link href="../../_theme/style.css" rel="stylesheet">
+  <link href="../../_theme/highlight/styles/isbl-editor-dark.css" rel="stylesheet">
+  <script src="../../_theme/navbar.js">
+  </script>
+  <script data-location="/en/docs/index.html" src="../../_js/client.js" defer></script>
+  <script src="../../search_client.js"></script>
+  <script src="../../_theme/masonry.js"></script>
+  <script src="../../_theme/highlight/highlight.min.js"></script>
+  <script>hljs.highlightAll();</script>
+  <script type="module">
+    import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+    mermaid.initialize({startOnLoad: true});
+  </script>
+</head>
+
+<body>
+<nav class="navbar is-primary" role="navigation" aria-label="main navigation">
+  <div class="navbar-brand">
+    <span class="navbar-item has-text-weight-bold has-text-white">
+      <a href="../index.html" class="has-text-white">
+        Mukha SSG
+      </a>
+    </span>
+
+    <a role="button" class="navbar-burger" aria-label="menu" aria-expanded="false" data-target="navbarMenu">
+      <span aria-hidden="true"></span>
+      <span aria-hidden="true"></span>
+      <span aria-hidden="true"></span>
+      <span aria-hidden="true"></span>
+    </a>
+  </div>
+  <div id="navbarMenu" class="navbar-menu has-text-white">
+    <div class="navbar-start"></div>
+
+    <div class="navbar-end">
+      <a class="navbar-item has-text-white" href="javascript:;">
+        Documentation
+      </a>
+      <a class="navbar-item has-text-white" href="../examples/index.html">
+        Examples
+      </a>
+      <div class="navbar-item">
+        <input type="text" data-role="lunr-search" class="input is-small is-rounded"
+          placeholder="Search"></input>
+      </div></div>
+  </div>
+</nav>
+
+
+<div class="container my-6 px-3 is-max-tablet" data-pagefind-body>
+
+  <nav class="breadcrumb has-arrow-separator is-small" aria-label="breadcrumbs">
+  <ul>
+    <!-- <li><a href="../../index.html">🏠</a></li> -->
+    <li><a href="../index.html">Mukha</a></li>
+  </ul>
+</nav>
+
+<h1 class="title is-1">Documentation</h1>
+<!--en-->
+
+  <div class="content mb-6">
+    <h2>Getting started</h2>
+<ul>
+<li><a href="intro.html">About the project</a></li>
+<li><a href="install.html">Installation</a></li>
+<li><a href="create_site.html">Creating a Site</a></li>
+<li><a href="watch_mode.html">Preview Mode</a></li>
+<li><a href="change_theme.html">Changing the Theme</a></li>
+<li><a href="cli.html">Command line usage</a></li>
+<li><a href="site_dir.html">Site Directory Structure</a></li>
+<li><a href="config.html">Site Configuration File</a></li>
+</ul>
+<h2>Editing</h2>
+<ul>
+<li><a href="markdown.html">Page Format</a></li>
+<li><a href="links.html">Links</a></li>
+<li style="color: silver">inserts.md</li>
+</ul>
+<h2>Templating</h2>
+<ul>
+<li style="color: silver">templating.md</li>
+<li style="color: silver">template_vars.md</li>
+<li><a href="lister.html">Lister object</a></li>
+<li style="color: silver">file_obj.md</li>
+<li><a href="page_obj.html">Page object</a></li>
+<li style="color: silver">pagination.md</li>
+<li style="color: silver">to_table.md</li>
+</ul>
+<h2>Components</h2>
+<ul>
+<li><a href="components_intro.html">Components</a></li>
+<li><a href="components_writing.html">Writing a component</a></li>
+<li><a href="components_system.html">The system module</a></li>
+</ul>
+<h2>Data</h2>
+<ul>
+<li style="color: silver">data_basic.md</li>
+<li><a href="data_config_tasks.html">Data Processing</a></li>
+<li style="color: silver">data_config.md</li>
+<li style="color: silver">data_in_template.md</li>
+<li style="color: silver">data2js.md</li>
+<li style="color: silver">data_config_short_syntax.md</li>
+</ul>
+<h2>Java Script API</h2>
+<ul>
+<li><a href="js_api.html">Java Script API</a></li>
+</ul>
+<h2>Search</h2>
+<ul>
+<li><a href="search.html">Built-in search</a></li>
+</ul>
+<h2>Integrations</h2>
+<ul>
+<li><a href="gulp_integration.html">Integration with gulp</a></li>
+<li><a href="hooks.html">Hooks</a></li>
+</ul>
+
+    <button class="button is-small mt-4 has-text-weight-normal" id="viewSourceBtn">
+      Page source
+    </button>
+    
+  </div>
+
+
+
+
+
+</div>
+<div class="modal has-background-white" id="viewSource">
+  <div class="modal-background"></div>
+  <div class="modal-content px-2 py-2 has-background-white">
+    <div style="font-family: Menlo, monospace;font-size:0.8rem">---<br />
+title: Documentation<br />
+excerpt: Docs<br />
+menuitem: 2<br />
+hide_list: true<br />
+---<br />
+<br />
+{% for unit in datasets.contents %}<br />
+<br />
+&lt;h2&gt;{{ unit.title.en }}&lt;/h2&gt;<br />
+&lt;ul&gt;<br />
+{% for P in unit.pages %}<br />
+{% set PPath = &quot;/en/docs/&quot; + P.replace(&quot;.md&quot; , &quot;.html&quot;) %}<br />
+{% set PG = list.getByPath(PPath) %}<br />
+{% if PG %}<br />
+&lt;li&gt;&lt;a href=&quot;{{PPath}}&quot;&gt;{{PG.meta.title}}&lt;/a&gt;&lt;/li&gt;<br />
+{% else %}<br />
+&lt;li style=&quot;color: silver&quot;&gt;{{P}}&lt;/li&gt;<br />
+{% endif %}<br />
+{% endfor %}<br />
+&lt;/ul&gt;<br />
+{% endfor %}<br />
+</div>
+  </div>
+  <button class="modal-close is-large" id="unViewSource" aria-label="close"></button>
+</div>
+<script>
+  const B = document.getElementById("viewSourceBtn");
+  const M = document.getElementById("viewSource");
+  const C = document.getElementById("unViewSource");
+  B && B.addEventListener("click", () => M.classList.add("is-active"))
+  C && C.addEventListener("click", () => M.classList.remove("is-active"))
+
+</script>
+<footer class="footer has-background-dark mt-auto" style="color: silver">
+  <div class="content">
+    <div class="container is-max-desktop px-3 is-size-7">
+      <div class="columns">
+        <div class="column m-footer-column py-0 has-text-white content">
+          Made with Mukha</div>
+        <div class="column m-footer-column py-0 has-text-white content">
+          &copy; 2025...</div>
+        <div class="column m-footer-column py-0 has-text-white content"><p>
+</p></div>
+      </div>
+    </div>
+  </div>
+</footer>
+</body>
+
+</html>

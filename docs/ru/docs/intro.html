@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>О проекте :: Mukha SSG</title>
+  <meta property="og:title" content="О проекте" />
+  <meta property="og:description" content="Муха — еще один генератор статических сайтов со своими фишками." />
+  <link href="../../_theme/style.css" rel="stylesheet">
+  <link href="../../_theme/highlight/styles/isbl-editor-dark.css" rel="stylesheet">
+  <script src="../../_theme/navbar.js">
+  </script>
+  <script data-location="/ru/docs/intro.html" src="../../_js/client.js" defer></script>
+  <script src="../../search_client.js"></script>
+  <script src="../../_theme/masonry.js"></script>
+  <script src="../../_theme/highlight/highlight.min.js"></script>
+  <script>hljs.highlightAll();</script>
+  <script type="module">
+    import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+    mermaid.initialize({startOnLoad: true});
+  </script>
+</head>
+
+<body>
+<nav class="navbar is-primary" role="navigation" aria-label="main navigation">
+  <div class="navbar-brand">
+    <span class="navbar-item has-text-weight-bold has-text-white">
+      <a href="../index.html" class="has-text-white">
+        Mukha SSG
+      </a>
+    </span>
+
+    <a role="button" class="navbar-burger" aria-label="menu" aria-expanded="false" data-target="navbarMenu">
+      <span aria-hidden="true"></span>
+      <span aria-hidden="true"></span>
+      <span aria-hidden="true"></span>
+      <span aria-hidden="true"></span>
+    </a>
+  </div>
+  <div id="navbarMenu" class="navbar-menu has-text-white">
+    <div class="navbar-start"></div>
+
+    <div class="navbar-end">
+      <a class="navbar-item has-text-white" href="index.html">
+        Документация
+      </a>
+      <a class="navbar-item has-text-white" href="../examples/index.html">
+        Примеры
+      </a>
+      <div class="navbar-item">
+        <input type="text" data-role="lunr-search" class="input is-small is-rounded"
+          placeholder="Поиск"></input>
+      </div></div>
+  </div>
+</nav>
+
+
+<div class="container my-6 px-3 is-max-tablet" data-pagefind-body>
+
+  <nav class="breadcrumb has-arrow-separator is-small" aria-label="breadcrumbs">
+  <ul>
+    <!-- <li><a href="../../index.html">🏠</a></li> -->
+    <li><a href="../index.html">Муха</a></li>
+    <li><a href="index.html">Документация</a></li>
+  </ul>
+</nav>
+
+<h1 class="title is-1">О проекте</h1>
+<!--ru-->
+
+  <div class="content mb-6">
+    <p>Муха — <em>еще один</em> генератор статических сайтов со своими фишками.</p>
+<h2>Простота</h2>
+<ul>
+<li>Не зависит от внешних инструментов, нужен только Node.js.</li>
+<li>Состоит из одного файла, при желании можно положить в репозиторий с сайтом.</li>
+</ul>
+<h2>Инструменты блоггинга</h2>
+<ul>
+<li>Теги. Страницы тегов генерируются автоматически и/или вручную.</li>
+<li>Интегрированный <a href="search.html">полнотекстовый поиск</a>.</li>
+<li>Исходные тексты страниц — в markdown с дополнениями (≈GFM).</li>
+<li>Произвольные метаданные страниц и инструменты для их использования.</li>
+</ul>
+<h2>Переносимость</h2>
+<ul>
+<li>Все ссылки внутри сайта — относительные. Сайт работает даже если просто открыть страничку в браузере, т. е. без сервера, включая поиск.</li>
+<li><a href="js_api.html">Java Script API</a> позволяет использовать относительную адресацию в пользовательских скриптах.</li>
+<li>«Умные ссылки» — синтакис, позволяющий сформировать ссылку на страницу, которая не будет зависеть от ее расположения на сайте.</li>
+</ul>
+<h2>Дизайн и разработка</h2>
+<ul>
+<li>Предварительный просмотр с автообновлением в браузере, интеграция <em>вашего любимого</em> редактора для быстрого редактирования/добавления страниц.</li>
+<li>Используется шаблонизатор Nunjucks, функции шаблонизатора можно использовать и в контенте страниц, например, для отображения данных (ниже).</li>
+<li>Разделение контента и оформления. Нет необходимости явным образом указывать шаблон для каждой страницы (и вообще это антипаттерн).</li>
+<li><a href="lister.html">Генератор списков</a> позволяет в большинстве случаев обойтись без явного редактирования навигационных элементов.</li>
+<li>Многостраничные списки, генератор виджета пагинации.</li>
+<li>Муха легко интегрируется с (почти) любыми инструментами разработки.</li>
+</ul>
+<h2>Данные</h2>
+<ul>
+<li>Данные — полноправный контент. Все файлы данных, размещенные в директории data доступны во время генерации.</li>
+<li>Базовые функции обработки для табличных данных — агрегация, удаление столбцов, генерация слагов и т. д.</li>
+<li>Данные можно использовать в шаблонах и в контенте.</li>
+<li>Из данных можно генерировать страницы при помощи простого, <a href="../examples/years/index.html">декларативного синтаксиса</a>.</li>
+<li>Java Script API позволяет «прикреплять» данные к сайту для дальнейшего использования в пользовательских скриптах.</li>
+</ul>
+<h2>Особенности</h2>
+<ul>
+<li>Структура сайта в основном определяется структурой директорий с исходными файлами.</li>
+<li>На данный момент нет функций для обработки изображений, изображения копируются на сайт, как есть.</li>
+<li>API для плагинов — на ранних стадиях разработки.</li>
+</ul>
+
+    <button class="button is-small mt-4 has-text-weight-normal" id="viewSourceBtn">
+      Исходный
+      текст
+    </button>
+    
+  </div>
+
+
+
+
+
+</div>
+<div class="modal has-background-white" id="viewSource">
+  <div class="modal-background"></div>
+  <div class="modal-content px-2 py-2 has-background-white">
+    <div style="font-family: Menlo, monospace;font-size:0.8rem">---<br />
+title: &quot;О проекте&quot;<br />
+tags:<br />
+date: &quot;2025.07.21 9:31&quot;<br />
+order: &quot;001_000&quot;<br />
+id: 42259f253bafa002778f8975e4b46d61<br />
+---<br />
+<br />
+Муха — _еще один_ генератор статических сайтов со своими фишками.<br />
+<br />
+## Простота<br />
+<br />
+- Не зависит от внешних инструментов, нужен только Node.js.<br />
+- Состоит из одного файла, при желании можно положить в репозиторий с сайтом.<br />
+<br />
+## Инструменты блоггинга<br />
+<br />
+- Теги. Страницы тегов генерируются автоматически и/или вручную.<br />
+- Интегрированный [полнотекстовый поиск](/+doc:search_ru).<br />
+- Исходные тексты страниц — в markdown с дополнениями (≈GFM).<br />
+- Произвольные метаданные страниц и инструменты для их использования.<br />
+<br />
+## Переносимость<br />
+<br />
+- Все ссылки внутри сайта — относительные. Сайт работает даже если просто открыть страничку в браузере, т. е. без сервера, включая поиск.<br />
+- [Java Script API](/+doc:jsapi_ru) позволяет использовать относительную адресацию в пользовательских скриптах.<br />
+- «Умные ссылки» — синтакис, позволяющий сформировать ссылку на страницу, которая не будет зависеть от ее расположения на сайте.<br />
+<br />
+## Дизайн и разработка<br />
+<br />
+- Предварительный просмотр с автообновлением в браузере, интеграция _вашего любимого_ редактора для быстрого редактирования/добавления страниц.<br />
+- Используется шаблонизатор Nunjucks, функции шаблонизатора можно использовать и в контенте страниц, например, для отображения данных (ниже).<br />
+- Разделение контента и оформления. Нет необходимости явным образом указывать шаблон для каждой страницы (и вообще это антипаттерн).<br />
+- [Генератор списков](/+doc:lister_ru) позволяет в большинстве случаев обойтись без явного редактирования навигационных элементов.<br />
+- Многостраничные списки, генератор виджета пагинации.<br />
+- Муха легко интегрируется с (почти) любыми инструментами разработки.<br />
+<br />
+## Данные<br />
+<br />
+- Данные — полноправный контент. Все файлы данных, размещенные в директории data доступны во время генерации.<br />
+- Базовые функции обработки для табличных данных — агрегация, удаление столбцов, генерация слагов и т. д.<br />
+- Данные можно использовать в шаблонах и в контенте.<br />
+- Из данных можно генерировать страницы при помощи простого, [декларативного синтаксиса](/+doc:generation_col_ru).<br />
+- Java Script API позволяет «прикреплять» данные к сайту для дальнейшего использования в пользовательских скриптах.<br />
+<br />
+## Особенности<br />
+<br />
+- Структура сайта в основном определяется структурой директорий с исходными файлами.<br />
+- На данный момент нет функций для обработки изображений, изображения копируются на сайт, как есть.<br />
+- API для плагинов — на ранних стадиях разработки.<br />
+</div>
+  </div>
+  <button class="modal-close is-large" id="unViewSource" aria-label="close"></button>
+</div>
+<script>
+  const B = document.getElementById("viewSourceBtn");
+  const M = document.getElementById("viewSource");
+  const C = document.getElementById("unViewSource");
+  B && B.addEventListener("click", () => M.classList.add("is-active"))
+  C && C.addEventListener("click", () => M.classList.remove("is-active"))
+
+</script>
+<footer class="footer has-background-dark mt-auto" style="color: silver">
+  <div class="content">
+    <div class="container is-max-desktop px-3 is-size-7">
+      <div class="columns">
+        <div class="column m-footer-column py-0 has-text-white content">
+          Сделано Мухой</div>
+        <div class="column m-footer-column py-0 has-text-white content">
+          &copy; 2025...</div>
+        <div class="column m-footer-column py-0 has-text-white content"><p>
+</p></div>
+      </div>
+    </div>
+  </div>
+</footer>
+</body>
+
+</html>

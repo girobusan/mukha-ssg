@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Filter to_table :: Mukha SSG</title>
+  <meta property="og:title" content="Filter to_table" />
+  <meta property="og:description" content="The to_table filter is used to display tabular data as formatted tables, optionally with specified columns." />
+  <link href="../../_theme/style.css" rel="stylesheet">
+  <link href="../../_theme/highlight/styles/isbl-editor-dark.css" rel="stylesheet">
+  <script src="../../_theme/navbar.js">
+  </script>
+  <script data-location="/en/docs/to_table_flt.html" src="../../_js/client.js" defer></script>
+  <script src="../../search_client.js"></script>
+  <script src="../../_theme/masonry.js"></script>
+  <script src="../../_theme/highlight/highlight.min.js"></script>
+  <script>hljs.highlightAll();</script>
+  <script type="module">
+    import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+    mermaid.initialize({startOnLoad: true});
+  </script>
+</head>
+
+<body>
+<nav class="navbar is-primary" role="navigation" aria-label="main navigation">
+  <div class="navbar-brand">
+    <span class="navbar-item has-text-weight-bold has-text-white">
+      <a href="../index.html" class="has-text-white">
+        Mukha SSG
+      </a>
+    </span>
+
+    <a role="button" class="navbar-burger" aria-label="menu" aria-expanded="false" data-target="navbarMenu">
+      <span aria-hidden="true"></span>
+      <span aria-hidden="true"></span>
+      <span aria-hidden="true"></span>
+      <span aria-hidden="true"></span>
+    </a>
+  </div>
+  <div id="navbarMenu" class="navbar-menu has-text-white">
+    <div class="navbar-start"></div>
+
+    <div class="navbar-end">
+      <a class="navbar-item has-text-white" href="index.html">
+        Documentation
+      </a>
+      <a class="navbar-item has-text-white" href="../examples/index.html">
+        Examples
+      </a>
+      <div class="navbar-item">
+        <input type="text" data-role="lunr-search" class="input is-small is-rounded"
+          placeholder="Search"></input>
+      </div></div>
+  </div>
+</nav>
+
+
+<div class="container my-6 px-3 is-max-tablet" data-pagefind-body>
+
+  <nav class="breadcrumb has-arrow-separator is-small" aria-label="breadcrumbs">
+  <ul>
+    <!-- <li><a href="../../index.html">🏠</a></li> -->
+    <li><a href="../index.html">Mukha</a></li>
+    <li><a href="index.html">Documentation</a></li>
+  </ul>
+</nav>
+
+<h1 class="title is-1">Filter to_table</h1>
+<!--en-->
+
+  <div class="content mb-6">
+    <pre><code class="language-jinja">{{ data.dataset.myTable | to_table }}  
+</code></pre>
+<p>The filter accepts an additional parameter—a list of columns to display. For example, you can output only a subset of columns from this table to fit them on the page:</p>
+<pre><code class="language-jinja">{{ data.datasets.examples.movies | to_table([&quot;name_en&quot;,&quot;director_en&quot;]) }}  
+</code></pre>
+<p>The result will look like this:</p>
+<table>
+<thead><tr><th>name_en</th><th>director_en</th></tr></thead><tbody><tr>
+<td>Black Panther: Wakanda Forever</td>
+<td>Ryan Coogler</td></tr>
+<tr>
+<td>Black Adam</td>
+<td>Jaume Collet-Serra</td></tr>
+<tr>
+<td>Thor: Love and Thunder</td>
+<td>Taika Waititi</td></tr>
+<tr>
+<td>Doctor Strange in the Multiverse of Madness</td>
+<td>Sam Raimi</td></tr>
+<tr>
+<td>The Batman</td>
+<td>Matt Reeves</td></tr>
+<tr>
+<td>Spider-Man: No Way Home</td>
+<td>John Watts</td></tr>
+<tr>
+<td>Eternals</td>
+<td>Chloe Zhao</td></tr>
+<tr>
+<td>Shang-Chi and the Legend of the Ten Rings</td>
+<td>Destin Daniel Cretton</td></tr>
+<tr>
+<td>The Suicide Squad</td>
+<td>James Gunn</td></tr>
+<tr>
+<td>Black Widow</td>
+<td>Cate Shortland</td></tr>
+<tr>
+<td>Zack Snyder's Justice League</td>
+<td>Zack Snyder</td></tr>
+<tr>
+<td>Wonder Woman 1984</td>
+<td>Patty Jenkins</td></tr>
+<tr>
+<td>Birds of Prey and the Fantabulous Emancipation of One Harley Quinn</td>
+<td>Cathy Yan</td></tr>
+<tr>
+<td>Joker</td>
+<td>Todd Phillips</td></tr>
+<tr>
+<td>Spider-Man: Far from Home</td>
+<td>John Watts</td></tr>
+<tr>
+<td>Avengers: Endgame</td>
+<td>Anthony Russo, Joe Russo</td></tr>
+<tr>
+<td>Shazam!</td>
+<td>David F. Sandberg</td></tr>
+<tr>
+<td>Captain Marvel</td>
+<td>Anna Boden, Ryan Fleck</td></tr>
+<tr>
+<td>Aquaman</td>
+<td>James Wan</td></tr>
+<tr>
+<td>Ant-Man and the Wasp</td>
+<td>Peyton Reed</td></tr>
+<tr>
+<td>Avengers: Infinity War</td>
+<td>Anthony Russo, Joe Russo</td></tr>
+<tr>
+<td>Black Panther</td>
+<td>Ryan Coogler</td></tr>
+<tr>
+<td>Justice League</td>
+<td>Zack Snyder</td></tr>
+<tr>
+<td>Thor: Ragnarok</td>
+<td>Taika Waititi</td></tr>
+<tr>
+<td>Wonder Woman</td>
+<td>Patty Jenkins</td></tr>
+<tr>
+<td>Spider-Man: Homecoming</td>
+<td>John Watts</td></tr>
+<tr>
+<td>Guardians of the Galaxy Vol. 2</td>
+<td>James Gunn</td></tr>
+<tr>
+<td>Doctor Strange</td>
+<td>Scott Derrickson</td></tr>
+<tr>
+<td>Suicide Squad</td>
+<td>David Ayer</td></tr>
+<tr>
+<td>Captain America: Civil War</td>
+<td>Anthony Russo, Joe Russo</td></tr>
+<tr>
+<td>Batman v Superman: Dawn of Justice</td>
+<td>Zack Snyder</td></tr>
+<tr>
+<td>Ant-Man</td>
+<td>Peyton Reed</td></tr>
+<tr>
+<td>Avengers: Age of Ultron</td>
+<td>Joss Whedon</td></tr>
+<tr>
+<td>Guardians of the Galaxy</td>
+<td>James Gunn</td></tr>
+<tr>
+<td>Captain America: The Winter Soldier</td>
+<td>Anthony Russo, Joe Russo</td></tr>
+<tr>
+<td>Thor: The Dark World</td>
+<td>Alan Taylor</td></tr>
+<tr>
+<td>Man of Steel</td>
+<td>Zack Snyder</td></tr>
+<tr>
+<td>Iron Man Three</td>
+<td>Shane Black</td></tr>
+<tr>
+<td>The Dark Knight Rises</td>
+<td>Christopher Nolan</td></tr>
+<tr>
+<td>The Avengers</td>
+<td>Joss Whedon</td></tr>
+<tr>
+<td>Captain America: The First Avenger</td>
+<td>Joe Johnston</td></tr>
+<tr>
+<td>Green Lantern</td>
+<td>Martin Campbell</td></tr>
+<tr>
+<td>Thor</td>
+<td>Kenneth Branagh</td></tr>
+<tr>
+<td>Jonah Hex</td>
+<td>Jimmy Hayward</td></tr>
+<tr>
+<td>Iron Man 2</td>
+<td>Jon Favreau</td></tr>
+<tr>
+<td>Watchmen</td>
+<td>Zack Snyder</td></tr>
+<tr>
+<td>The Dark Knight</td>
+<td>Christopher Nolan</td></tr>
+<tr>
+<td>The Incredible Hulk</td>
+<td>Louis Leterrier</td></tr>
+<tr>
+<td>Iron Man</td>
+<td>Jon Favreau</td></tr>
+<tr>
+<td>Superman Returns</td>
+<td>Bryan Singer</td></tr>
+<tr>
+<td>Batman Begins</td>
+<td>Christopher Nolan</td></tr>
+<tr>
+<td>Catwoman</td>
+<td>Pitof</td></tr>
+</tbody></table>
+
+    <button class="button is-small mt-4 has-text-weight-normal" id="viewSourceBtn">
+      Page source
+    </button>
+    
+  </div>
+
+
+
+
+
+</div>
+<div class="modal has-background-white" id="viewSource">
+  <div class="modal-background"></div>
+  <div class="modal-content px-2 py-2 has-background-white">
+    <div style="font-family: Menlo, monospace;font-size:0.8rem">---<br />
+title: Filter to_table <br />
+doc: to_table_flt_en<br />
+excerpt: |-<br />
+  The `to_table` filter is used to display tabular data as formatted tables, <br />
+  optionally with specified columns.<br />
+---<br />
+<br />
+{% raw %}<br />
+<br />
+```jinja<br />
+{{ data.dataset.myTable | to_table }}  <br />
+```<br />
+{% endraw %}<br />
+<br />
+The filter accepts an additional parameter—a list of columns to display. For example, you can output only a subset of columns from this table to fit them on the page:<br />
+<br />
+{% raw %}<br />
+```jinja<br />
+{{ data.datasets.examples.movies | to_table([&quot;name_en&quot;,&quot;director_en&quot;]) }}  <br />
+```<br />
+{% endraw %}<br />
+<br />
+The result will look like this:<br />
+<br />
+{{ data.datasets.examples.movies | to_table([&quot;name_en&quot;,&quot;director_en&quot;]) }}<br />
+</div>
+  </div>
+  <button class="modal-close is-large" id="unViewSource" aria-label="close"></button>
+</div>
+<script>
+  const B = document.getElementById("viewSourceBtn");
+  const M = document.getElementById("viewSource");
+  const C = document.getElementById("unViewSource");
+  B && B.addEventListener("click", () => M.classList.add("is-active"))
+  C && C.addEventListener("click", () => M.classList.remove("is-active"))
+
+</script>
+<footer class="footer has-background-dark mt-auto" style="color: silver">
+  <div class="content">
+    <div class="container is-max-desktop px-3 is-size-7">
+      <div class="columns">
+        <div class="column m-footer-column py-0 has-text-white content">
+          Made with Mukha</div>
+        <div class="column m-footer-column py-0 has-text-white content">
+          &copy; 2025...</div>
+        <div class="column m-footer-column py-0 has-text-white content"><p>
+</p></div>
+      </div>
+    </div>
+  </div>
+</footer>
+</body>
+
+</html>

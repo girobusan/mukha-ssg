@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Смена темы оформления :: Mukha SSG</title>
+  <meta property="og:title" content="Смена темы оформления" />
+  <meta property="og:description" content="Сайт по-умолчанию имеет очень простую тему, с ней можно поиграться, но не жить. Давайте скачаем и установим более интересную тему, notepad." />
+  <link href="../../_theme/style.css" rel="stylesheet">
+  <link href="../../_theme/highlight/styles/isbl-editor-dark.css" rel="stylesheet">
+  <script src="../../_theme/navbar.js">
+  </script>
+  <script data-location="/ru/docs/change_theme.html" src="../../_js/client.js" defer></script>
+  <script src="../../search_client.js"></script>
+  <script src="../../_theme/masonry.js"></script>
+  <script src="../../_theme/highlight/highlight.min.js"></script>
+  <script>hljs.highlightAll();</script>
+  <script type="module">
+    import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+    mermaid.initialize({startOnLoad: true});
+  </script>
+</head>
+
+<body>
+<nav class="navbar is-primary" role="navigation" aria-label="main navigation">
+  <div class="navbar-brand">
+    <span class="navbar-item has-text-weight-bold has-text-white">
+      <a href="../index.html" class="has-text-white">
+        Mukha SSG
+      </a>
+    </span>
+
+    <a role="button" class="navbar-burger" aria-label="menu" aria-expanded="false" data-target="navbarMenu">
+      <span aria-hidden="true"></span>
+      <span aria-hidden="true"></span>
+      <span aria-hidden="true"></span>
+      <span aria-hidden="true"></span>
+    </a>
+  </div>
+  <div id="navbarMenu" class="navbar-menu has-text-white">
+    <div class="navbar-start"></div>
+
+    <div class="navbar-end">
+      <a class="navbar-item has-text-white" href="index.html">
+        Документация
+      </a>
+      <a class="navbar-item has-text-white" href="../examples/index.html">
+        Примеры
+      </a>
+      <div class="navbar-item">
+        <input type="text" data-role="lunr-search" class="input is-small is-rounded"
+          placeholder="Поиск"></input>
+      </div></div>
+  </div>
+</nav>
+
+
+<div class="container my-6 px-3 is-max-tablet" data-pagefind-body>
+
+  <nav class="breadcrumb has-arrow-separator is-small" aria-label="breadcrumbs">
+  <ul>
+    <!-- <li><a href="../../index.html">🏠</a></li> -->
+    <li><a href="../index.html">Муха</a></li>
+    <li><a href="index.html">Документация</a></li>
+  </ul>
+</nav>
+
+<h1 class="title is-1">Смена темы оформления</h1>
+<!--ru-->
+
+  <div class="content mb-6">
+    <p>Сайт по-умолчанию имеет очень простую тему, с ней можно поиграться, но не жить.  Давайте скачаем и установим
+более интересную тему, <em>notepad</em>.</p>
+<h2>Скачиваем тему</h2>
+<p>Все версии темы можно скачать в релизах репозитория базового сайта, вот тут:</p>
+<ul>
+<li><a href="https://github.com/girobusan/mukha-basic-site/releases/">https://github.com/girobusan/mukha-basic-site/releases/</a></li>
+</ul>
+<p>Кликаем на последний релиз, и скачаваем файл с именем вида <code>notepad_theme.&lt;версия&gt;.dist.zip</code>.</p>
+<h2>Создаем директорию</h2>
+<p>В папке нашего сайта находим подпапку <code>config/themes</code>, в ней создаем папку <code>notepad</code>, в которую распаковываем
+содержимое скачанного архива, там должно оказаться две папки — <code>templates</code> и <code>assets</code>. В итоге должна получится
+примерно такая структура папок:</p>
+<pre><code class="language-yaml"><span class="hljs-string">site</span>
+   <span class="hljs-string">|
+   config
+        |
+        themes
+              |
+              bland     ← тема по-умолчанию
+              |
+              notepad
+                    |
+                    templates                    
+                    assets
+</span></code></pre>
+<h2>Конфигурация сайта</h2>
+<p>Открываем <a href="config.html">конфигурационный файл</a> <code>site/config/site.yaml</code>, находим в нем строчку:</p>
+<pre><code class="language-yaml"><span class="hljs-attr">theme:</span> <span class="hljs-string">bland</span>
+</code></pre>
+<p>И меняем на:</p>
+<pre><code class="language-yaml"><span class="hljs-attr">theme:</span> <span class="hljs-string">notepad</span>
+</code></pre>
+<p>Теперь можно запустить Муху в режиме предпросмотра, или сгенерировать статику — должна примениться новая тема.</p>
+<h2>Если тема не применилась</h2>
+<ul>
+<li>Проверьте имена директорий, они могут быть чувствительны к регистру (на Маке и Линуксе).</li>
+<li>Прочитайте сообщения об ошибках (для этого лучше запустить генерацию статики, в режиме предпросмотра некоторые ошибки не отображаются).</li>
+</ul>
+
+    <button class="button is-small mt-4 has-text-weight-normal" id="viewSourceBtn">
+      Исходный
+      текст
+    </button>
+    
+  </div>
+
+
+
+
+
+</div>
+<div class="modal has-background-white" id="viewSource">
+  <div class="modal-background"></div>
+  <div class="modal-content px-2 py-2 has-background-white">
+    <div style="font-family: Menlo, monospace;font-size:0.8rem">---<br />
+title: &quot;Смена темы оформления&quot;<br />
+tags: <br />
+date: &quot;2025.09.1 11:34&quot;<br />
+id: 48cae17a2cc742da624be2443be68233<br />
+---<br />
+<br />
+Сайт по-умолчанию имеет очень простую тему, с ней можно поиграться, но не жить.  Давайте скачаем и установим<br />
+более интересную тему, _notepad_.<br />
+<br />
+## Скачиваем тему<br />
+<br />
+Все версии темы можно скачать в релизах репозитория базового сайта, вот тут:<br />
+<br />
+ - [https://github.com/girobusan/mukha-basic-site/releases/](https://github.com/girobusan/mukha-basic-site/releases/)<br />
+ <br />
+Кликаем на последний релиз, и скачаваем файл с именем вида `notepad_theme.&lt;версия&gt;.dist.zip`.<br />
+<br />
+## Создаем директорию<br />
+<br />
+В папке нашего сайта находим подпапку `config/themes`, в ней создаем папку `notepad`, в которую распаковываем<br />
+содержимое скачанного архива, там должно оказаться две папки — `templates` и `assets`. В итоге должна получится <br />
+примерно такая структура папок:<br />
+<br />
+```yaml<br />
+site<br />
+   |<br />
+   config<br />
+        |<br />
+        themes<br />
+              |<br />
+              bland     ← тема по-умолчанию<br />
+              |<br />
+              notepad<br />
+                    |<br />
+                    templates                    <br />
+                    assets<br />
+```<br />
+<br />
+## Конфигурация сайта<br />
+<br />
+Открываем [конфигурационный файл](/+doc:config_file_ru) `site/config/site.yaml`, находим в нем строчку:<br />
+<br />
+```yaml<br />
+theme: bland<br />
+```<br />
+<br />
+И меняем на:<br />
+<br />
+```yaml<br />
+theme: notepad<br />
+```<br />
+<br />
+Теперь можно запустить Муху в режиме предпросмотра, или сгенерировать статику — должна примениться новая тема.<br />
+<br />
+## Если тема не применилась<br />
+<br />
+- Проверьте имена директорий, они могут быть чувствительны к регистру (на Маке и Линуксе).<br />
+- Прочитайте сообщения об ошибках (для этого лучше запустить генерацию статики, в режиме предпросмотра некоторые ошибки не отображаются).<br />
+<br />
+</div>
+  </div>
+  <button class="modal-close is-large" id="unViewSource" aria-label="close"></button>
+</div>
+<script>
+  const B = document.getElementById("viewSourceBtn");
+  const M = document.getElementById("viewSource");
+  const C = document.getElementById("unViewSource");
+  B && B.addEventListener("click", () => M.classList.add("is-active"))
+  C && C.addEventListener("click", () => M.classList.remove("is-active"))
+
+</script>
+<footer class="footer has-background-dark mt-auto" style="color: silver">
+  <div class="content">
+    <div class="container is-max-desktop px-3 is-size-7">
+      <div class="columns">
+        <div class="column m-footer-column py-0 has-text-white content">
+          Сделано Мухой</div>
+        <div class="column m-footer-column py-0 has-text-white content">
+          &copy; 2025...</div>
+        <div class="column m-footer-column py-0 has-text-white content"><p>
+</p></div>
+      </div>
+    </div>
+  </div>
+</footer>
+</body>
+
+</html>

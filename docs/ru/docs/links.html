@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ссылки :: Mukha SSG</title>
+  <meta property="og:title" content="Ссылки" />
+  <meta property="og:description" content="Обычные и «умные»." />
+  <link href="../../_theme/style.css" rel="stylesheet">
+  <link href="../../_theme/highlight/styles/isbl-editor-dark.css" rel="stylesheet">
+  <script src="../../_theme/navbar.js">
+  </script>
+  <script data-location="/ru/docs/links.html" src="../../_js/client.js" defer></script>
+  <script src="../../search_client.js"></script>
+  <script src="../../_theme/masonry.js"></script>
+  <script src="../../_theme/highlight/highlight.min.js"></script>
+  <script>hljs.highlightAll();</script>
+  <script type="module">
+    import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+    mermaid.initialize({startOnLoad: true});
+  </script>
+</head>
+
+<body>
+<nav class="navbar is-primary" role="navigation" aria-label="main navigation">
+  <div class="navbar-brand">
+    <span class="navbar-item has-text-weight-bold has-text-white">
+      <a href="../index.html" class="has-text-white">
+        Mukha SSG
+      </a>
+    </span>
+
+    <a role="button" class="navbar-burger" aria-label="menu" aria-expanded="false" data-target="navbarMenu">
+      <span aria-hidden="true"></span>
+      <span aria-hidden="true"></span>
+      <span aria-hidden="true"></span>
+      <span aria-hidden="true"></span>
+    </a>
+  </div>
+  <div id="navbarMenu" class="navbar-menu has-text-white">
+    <div class="navbar-start"></div>
+
+    <div class="navbar-end">
+      <a class="navbar-item has-text-white" href="index.html">
+        Документация
+      </a>
+      <a class="navbar-item has-text-white" href="../examples/index.html">
+        Примеры
+      </a>
+      <div class="navbar-item">
+        <input type="text" data-role="lunr-search" class="input is-small is-rounded"
+          placeholder="Поиск"></input>
+      </div></div>
+  </div>
+</nav>
+
+
+<div class="container my-6 px-3 is-max-tablet" data-pagefind-body>
+
+  <nav class="breadcrumb has-arrow-separator is-small" aria-label="breadcrumbs">
+  <ul>
+    <!-- <li><a href="../../index.html">🏠</a></li> -->
+    <li><a href="../index.html">Муха</a></li>
+    <li><a href="index.html">Документация</a></li>
+  </ul>
+</nav>
+
+<h1 class="title is-1">Ссылки</h1>
+<!--ru-->
+
+  <div class="content mb-6">
+    <p>В аргументах функций, в метаданных и текстах ссылки на документы на сайте
+Муха распознает ссылки от корня (root-relative):</p>
+<pre><code class="language-html">/path/to/file.html
+</code></pre>
+<p>Такие ссылки при постобработке будут заменены на относительные.Ссылки в другом формате не распознаются. Не забывайте про слеш в начале!</p>
+<h2>«Умные» ссылки</h2>
+<p>В текстах также можно использовать «умные» ссылки — чтобы сослаться на документ
+не по его положению на сайте, а по значению метаданных. Например, так:</p>
+<pre><code class="language-markdown">[<span class="hljs-string">Link</span>](<span class="hljs-link">/+id:1001</span>)
+</code></pre>
+<p>Это ссылка на документ, в метаданных которого есть что-то вроде:</p>
+<pre><code class="language-yaml"><span class="hljs-meta">---</span>
+<span class="hljs-attr">title:</span> <span class="hljs-string">One</span> <span class="hljs-string">thousand</span> <span class="hljs-string">one</span>
+<span class="hljs-attr">id:</span> <span class="hljs-number">1001</span>
+<span class="hljs-meta">---
+</span></code></pre>
+<p>В начале идет <code>/+</code>, потом название поля метаданных и после двоеточия <strong>без пробела</strong> —
+значение. При постобработке HTML Муха будет искать файл с таким сочетанием поле/значение,
+и если он найдется, ссылка будет заменена на актуальную.</p>
+
+    <button class="button is-small mt-4 has-text-weight-normal" id="viewSourceBtn">
+      Исходный
+      текст
+    </button>
+    
+  </div>
+
+
+
+
+
+</div>
+<div class="modal has-background-white" id="viewSource">
+  <div class="modal-background"></div>
+  <div class="modal-content px-2 py-2 has-background-white">
+    <div style="font-family: Menlo, monospace;font-size:0.8rem">---<br />
+title: &quot;Ссылки&quot;<br />
+tags: <br />
+date: &quot;2025.07.21 18:48&quot;<br />
+id: c18ce128da9181719b1d4c2924a6d1f4<br />
+excerpt: |-<br />
+  Обычные и «умные».<br />
+---<br />
+<br />
+В аргументах функций, в метаданных и текстах ссылки на документы на сайте <br />
+Муха распознает ссылки от корня (root-relative):<br />
+<br />
+```html<br />
+/path/to/file.html<br />
+```<br />
+<br />
+Такие ссылки при постобработке будут заменены на относительные.Ссылки в другом формате не распознаются. Не забывайте про слеш в начале!<br />
+<br />
+## «Умные» ссылки<br />
+<br />
+В текстах также можно использовать «умные» ссылки — чтобы сослаться на документ<br />
+не по его положению на сайте, а по значению метаданных. Например, так:<br />
+<br />
+```markdown<br />
+[Link](/+id:1001)<br />
+```<br />
+Это ссылка на документ, в метаданных которого есть что-то вроде:<br />
+<br />
+```yaml<br />
+---<br />
+title: One thousand one<br />
+id: 1001<br />
+---<br />
+```<br />
+<br />
+В начале идет `/+`, потом название поля метаданных и после двоеточия **без пробела** —<br />
+значение. При постобработке HTML Муха будет искать файл с таким сочетанием поле/значение,<br />
+и если он найдется, ссылка будет заменена на актуальную.<br />
+<br />
+</div>
+  </div>
+  <button class="modal-close is-large" id="unViewSource" aria-label="close"></button>
+</div>
+<script>
+  const B = document.getElementById("viewSourceBtn");
+  const M = document.getElementById("viewSource");
+  const C = document.getElementById("unViewSource");
+  B && B.addEventListener("click", () => M.classList.add("is-active"))
+  C && C.addEventListener("click", () => M.classList.remove("is-active"))
+
+</script>
+<footer class="footer has-background-dark mt-auto" style="color: silver">
+  <div class="content">
+    <div class="container is-max-desktop px-3 is-size-7">
+      <div class="columns">
+        <div class="column m-footer-column py-0 has-text-white content">
+          Сделано Мухой</div>
+        <div class="column m-footer-column py-0 has-text-white content">
+          &copy; 2025...</div>
+        <div class="column m-footer-column py-0 has-text-white content"><p>
+</p></div>
+      </div>
+    </div>
+  </div>
+</footer>
+</body>
+
+</html>

@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Объект page (страница) :: Mukha SSG</title>
+  <meta property="og:title" content="Объект page (страница)" />
+  <meta property="og:description" content="Объект page представляет страницу на сайте. В нем доступны следующие поля:" />
+  <link href="../../_theme/style.css" rel="stylesheet">
+  <link href="../../_theme/highlight/styles/isbl-editor-dark.css" rel="stylesheet">
+  <script src="../../_theme/navbar.js">
+  </script>
+  <script data-location="/ru/docs/page_obj.html" src="../../_js/client.js" defer></script>
+  <script src="../../search_client.js"></script>
+  <script src="../../_theme/masonry.js"></script>
+  <script src="../../_theme/highlight/highlight.min.js"></script>
+  <script>hljs.highlightAll();</script>
+  <script type="module">
+    import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+    mermaid.initialize({startOnLoad: true});
+  </script>
+</head>
+
+<body>
+<nav class="navbar is-primary" role="navigation" aria-label="main navigation">
+  <div class="navbar-brand">
+    <span class="navbar-item has-text-weight-bold has-text-white">
+      <a href="../index.html" class="has-text-white">
+        Mukha SSG
+      </a>
+    </span>
+
+    <a role="button" class="navbar-burger" aria-label="menu" aria-expanded="false" data-target="navbarMenu">
+      <span aria-hidden="true"></span>
+      <span aria-hidden="true"></span>
+      <span aria-hidden="true"></span>
+      <span aria-hidden="true"></span>
+    </a>
+  </div>
+  <div id="navbarMenu" class="navbar-menu has-text-white">
+    <div class="navbar-start"></div>
+
+    <div class="navbar-end">
+      <a class="navbar-item has-text-white" href="index.html">
+        Документация
+      </a>
+      <a class="navbar-item has-text-white" href="../examples/index.html">
+        Примеры
+      </a>
+      <div class="navbar-item">
+        <input type="text" data-role="lunr-search" class="input is-small is-rounded"
+          placeholder="Поиск"></input>
+      </div></div>
+  </div>
+</nav>
+
+
+<div class="container my-6 px-3 is-max-tablet" data-pagefind-body>
+
+  <nav class="breadcrumb has-arrow-separator is-small" aria-label="breadcrumbs">
+  <ul>
+    <!-- <li><a href="../../index.html">🏠</a></li> -->
+    <li><a href="../index.html">Муха</a></li>
+    <li><a href="index.html">Документация</a></li>
+  </ul>
+</nav>
+
+<h1 class="title is-1">Объект page (страница)</h1>
+<!--ru-->
+<div class="tags">
+  <a class="tag is-medium" href="../../tags/shablony.html">шаблоны</a>
+  <a class="tag is-medium" href="../../tags/obekty.html">Объекты</a>
+</div>
+
+  <div class="content mb-6">
+    <p>Объект page представляет страницу на сайте. В нем доступны следующие поля:</p>
+<h3>Общие</h3>
+<ul>
+<li><code>content</code> — необработанное содержимое страницы в markdown</li>
+<li><code>html</code> — после обработки, отрендеренный в html текст (доступен только в шаблонах).</li>
+<li><code>meta</code> —  метаданные страницы (см. ниже)</li>
+<li><code>file</code> —  <a href="file_obj.html"> объект, представляющий файл </a>. Из важного —  <code>file.path</code> содержит путь до файла <strong>на сайте.</strong></li>
+<li><code>permalink</code> — ссылка на страницу на сайте, то же, что и <code>file.path</code>, но у виртуальных страниц указывает на соответствующую реальную (у многостраничных — на первую страницу)</li>
+<li><code>virtual</code> —  true у виртуальных страниц</li>
+<li><code>index</code> — true, если страница является файлом <code>index.md</code> или любой из его подстраниц</li>
+<li><code>list</code> — поле определено, если основным контентом страницы является список. У страниц тегов в этом поле находится список страниц, помеченных тегом.</li>
+</ul>
+<h3>Эти — только у многостраничных:</h3>
+<ul>
+<li><code>page_count</code> — после разбивки на страницы — количество подстраниц</li>
+<li><code>page_links</code> — список ссылок на подстраницы</li>
+<li><code>page_number</code> — номер текущей подстраницы, нумерация с 1</li>
+<li><code>list_page</code> — часть разбитого на подстраницы списка, которую надо вывести на текущей подстранице</li>
+</ul>
+<h3>Только у страниц, сгенерированных из данных:</h3>
+<ul>
+<li><code>local_data</code> — если страница была сгенерирована из данных — данные этой страницы</li>
+</ul>
+<h2>Метаданные (page.meta)</h2>
+<p>В метаданных можно указывать любые дополнительные поля,
+например, идентификаторы страниц или групп.
+Вот список полей, которые используются Мухой:</p>
+<ul>
+<li><code>title</code> — заголовок, обязательное поле</li>
+<li><code>date</code> — дата, вводится в формате YYYY.MM.DD HH:SS, заменяется на объект Date</li>
+<li><code>tags</code> — список тегов через запятую, преобразуется в список страниц тегов.</li>
+<li><code>image</code> — картинка для страницы, если не определена, Муха попытается найти первую картинку в тексте</li>
+<li><code>excerpt</code> — выдержка, если не определена, может быть заполнена первым абзацем текста</li>
+<li><code>draft</code> — если истинно, файл пропускается при обработке</li>
+<li><code>keywords</code>— списко ключевых слов для встроенного поиска (необязательно)</li>
+</ul>
+
+    <button class="button is-small mt-4 has-text-weight-normal" id="viewSourceBtn">
+      Исходный
+      текст
+    </button>
+    
+  </div>
+
+
+
+
+
+</div>
+<div class="modal has-background-white" id="viewSource">
+  <div class="modal-background"></div>
+  <div class="modal-content px-2 py-2 has-background-white">
+    <div style="font-family: Menlo, monospace;font-size:0.8rem">---<br />
+title: Объект page (страница)<br />
+tags:  шаблоны, объекты<br />
+doc: page_obj_ru<br />
+---<br />
+<br />
+Объект page представляет страницу на сайте. В нем доступны следующие поля:<br />
+<br />
+### Общие<br />
+<br />
+- `content` — необработанное содержимое страницы в markdown<br />
+- `html` — после обработки, отрендеренный в html текст (доступен только в шаблонах).<br />
+- `meta` —  метаданные страницы (см. ниже)<br />
+- `file` —  [ объект, представляющий файл ](/+doc:file_obj_ru). Из важного —  `file.path` содержит путь до файла **на сайте.**<br />
+- `permalink` — ссылка на страницу на сайте, то же, что и `file.path`, но у виртуальных страниц указывает на соответствующую реальную (у многостраничных — на первую страницу)<br />
+- `virtual` —  true у виртуальных страниц<br />
+- `index` — true, если страница является файлом `index.md` или любой из его подстраниц<br />
+- `list` — поле определено, если основным контентом страницы является список. У страниц тегов в этом поле находится список страниц, помеченных тегом.<br />
+<br />
+### Эти — только у многостраничных:<br />
+<br />
+- `page_count` — после разбивки на страницы — количество подстраниц<br />
+- `page_links` — список ссылок на подстраницы<br />
+- `page_number` — номер текущей подстраницы, нумерация с 1<br />
+- `list_page` — часть разбитого на подстраницы списка, которую надо вывести на текущей подстранице<br />
+<br />
+### Только у страниц, сгенерированных из данных:<br />
+<br />
+- `local_data` — если страница была сгенерирована из данных — данные этой страницы<br />
+<br />
+## Метаданные (page.meta)<br />
+<br />
+В метаданных можно указывать любые дополнительные поля,<br />
+например, идентификаторы страниц или групп.<br />
+Вот список полей, которые используются Мухой:<br />
+<br />
+- `title` — заголовок, обязательное поле<br />
+- `date` — дата, вводится в формате YYYY.MM.DD HH:SS, заменяется на объект Date<br />
+- `tags` — список тегов через запятую, преобразуется в список страниц тегов.<br />
+- `image` — картинка для страницы, если не определена, Муха попытается найти первую картинку в тексте<br />
+- `excerpt` — выдержка, если не определена, может быть заполнена первым абзацем текста<br />
+- `draft` — если истинно, файл пропускается при обработке<br />
+- `keywords`— списко ключевых слов для встроенного поиска (необязательно)<br />
+</div>
+  </div>
+  <button class="modal-close is-large" id="unViewSource" aria-label="close"></button>
+</div>
+<script>
+  const B = document.getElementById("viewSourceBtn");
+  const M = document.getElementById("viewSource");
+  const C = document.getElementById("unViewSource");
+  B && B.addEventListener("click", () => M.classList.add("is-active"))
+  C && C.addEventListener("click", () => M.classList.remove("is-active"))
+
+</script>
+<footer class="footer has-background-dark mt-auto" style="color: silver">
+  <div class="content">
+    <div class="container is-max-desktop px-3 is-size-7">
+      <div class="columns">
+        <div class="column m-footer-column py-0 has-text-white content">
+          Сделано Мухой</div>
+        <div class="column m-footer-column py-0 has-text-white content">
+          &copy; 2025...</div>
+        <div class="column m-footer-column py-0 has-text-white content"><p>
+</p></div>
+      </div>
+    </div>
+  </div>
+</footer>
+</body>
+
+</html>

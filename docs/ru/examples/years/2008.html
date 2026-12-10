@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>2008 :: Mukha SSG</title>
+  <meta property="og:title" content="2008" />
+  <meta property="og:description" content="Вышло фильмов: 3" />
+  <link href="../../../_theme/style.css" rel="stylesheet">
+  <link href="../../../_theme/highlight/styles/isbl-editor-dark.css" rel="stylesheet">
+  <script src="../../../_theme/navbar.js">
+  </script>
+  <script data-location="/ru/examples/years/2008.html" src="../../../_js/client.js" defer></script>
+  <script src="../../../search_client.js"></script>
+  <script src="../../../_theme/masonry.js"></script>
+  <script src="../../../_theme/highlight/highlight.min.js"></script>
+  <script>hljs.highlightAll();</script>
+  <script type="module">
+    import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+    mermaid.initialize({startOnLoad: true});
+  </script>
+</head>
+
+<body>
+<nav class="navbar is-primary" role="navigation" aria-label="main navigation">
+  <div class="navbar-brand">
+    <span class="navbar-item has-text-weight-bold has-text-white">
+      <a href="../../index.html" class="has-text-white">
+        Mukha SSG
+      </a>
+    </span>
+
+    <a role="button" class="navbar-burger" aria-label="menu" aria-expanded="false" data-target="navbarMenu">
+      <span aria-hidden="true"></span>
+      <span aria-hidden="true"></span>
+      <span aria-hidden="true"></span>
+      <span aria-hidden="true"></span>
+    </a>
+  </div>
+  <div id="navbarMenu" class="navbar-menu has-text-white">
+    <div class="navbar-start"></div>
+
+    <div class="navbar-end">
+      <a class="navbar-item has-text-white" href="../../docs/index.html">
+        Документация
+      </a>
+      <a class="navbar-item has-text-white" href="../index.html">
+        Примеры
+      </a>
+      <div class="navbar-item">
+        <input type="text" data-role="lunr-search" class="input is-small is-rounded"
+          placeholder="Поиск"></input>
+      </div></div>
+  </div>
+</nav>
+
+
+<div class="container my-6 px-3 is-max-tablet" data-pagefind-body>
+
+  <nav class="breadcrumb has-arrow-separator is-small" aria-label="breadcrumbs">
+  <ul>
+    <!-- <li><a href="../../../index.html">🏠</a></li> -->
+    <li><a href="../../index.html">Муха</a></li>
+    <li><a href="../index.html">Примеры</a></li>
+    <li><a href="index.html">Фильмы по годам</a></li>
+  </ul>
+</nav>
+
+<h1 class="title is-1">2008</h1>
+<!--ru-->
+
+  <div class="content mb-6">
+    <ul>
+<li>DC : <a href="../movies/the_dark_knight.html">Темный рыцарь</a></li>
+<li>Marvel : <a href="../movies/the_incredible_hulk.html">Невероятный Халк</a></li>
+<li>Marvel : <a href="../movies/iron_man.html">Железный Человек</a></li>
+</ul>
+
+    <button class="button is-small mt-4 has-text-weight-normal" id="viewSourceBtn">
+      Исходный
+      текст
+    </button>
+    
+  </div>
+
+
+
+
+
+</div>
+<div class="modal has-background-white" id="viewSource">
+  <div class="modal-background"></div>
+  <div class="modal-content px-2 py-2 has-background-white">
+    <div style="font-family: Menlo, monospace;font-size:0.8rem">{% for row in page.local_data %}<br />
+- {{row.company}} : [{{ row.name_ru }}](/ru/examples/movies/{{row.movie_slug}}.html)<br />
+{% endfor %}<br />
+{{ saveData(&quot;test&quot; , page.local_data) }}</div>
+  </div>
+  <button class="modal-close is-large" id="unViewSource" aria-label="close"></button>
+</div>
+<script>
+  const B = document.getElementById("viewSourceBtn");
+  const M = document.getElementById("viewSource");
+  const C = document.getElementById("unViewSource");
+  B && B.addEventListener("click", () => M.classList.add("is-active"))
+  C && C.addEventListener("click", () => M.classList.remove("is-active"))
+
+</script>
+<footer class="footer has-background-dark mt-auto" style="color: silver">
+  <div class="content">
+    <div class="container is-max-desktop px-3 is-size-7">
+      <div class="columns">
+        <div class="column m-footer-column py-0 has-text-white content">
+          Сделано Мухой</div>
+        <div class="column m-footer-column py-0 has-text-white content">
+          &copy; 2025...</div>
+        <div class="column m-footer-column py-0 has-text-white content"><p>
+</p></div>
+      </div>
+    </div>
+  </div>
+</footer>
+<script type="application/json" id="mukha_page_data" data-size-kib="0.7">
+{"page":{"test":[{"name_en":"The Dark Knight","name_ru":"Темный рыцарь","company":"DC","rating_IMDB":"9,0","year":"2008","director_ru":"Кристофер Нолан","director_en":"Christopher Nolan","movie_slug":"the_dark_knight","movies_year":3},{"name_en":"The Incredible Hulk","name_ru":"Невероятный Халк","company":"Marvel","rating_IMDB":"6,7","year":"2008","director_ru":"Луи Летерье","director_en":"Louis Leterrier","movie_slug":"the_incredible_hulk","movies_year":3},{"name_en":"Iron Man","name_ru":"Железный Человек","company":"Marvel","rating_IMDB":"7,9","year":"2008","director_ru":"Джон Фавро","director_en":"Jon Favreau","movie_slug":"iron_man","movies_year":3}]},"components":{}}
+</script></body></html>

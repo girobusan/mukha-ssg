@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Системный модуль :: Mukha SSG</title>
+  <meta property="og:title" content="Системный модуль" />
+  <meta property="og:description" content="mukha-system: доступ к данным, странице и сохранение состояния между сервером и браузером." />
+  <link href="../../_theme/style.css" rel="stylesheet">
+  <link href="../../_theme/highlight/styles/isbl-editor-dark.css" rel="stylesheet">
+  <script src="../../_theme/navbar.js">
+  </script>
+  <script data-location="/ru/docs/components_system.html" src="../../_js/client.js" defer></script>
+  <script src="../../search_client.js"></script>
+  <script src="../../_theme/masonry.js"></script>
+  <script src="../../_theme/highlight/highlight.min.js"></script>
+  <script>hljs.highlightAll();</script>
+  <script type="module">
+    import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+    mermaid.initialize({startOnLoad: true});
+  </script>
+</head>
+
+<body>
+<nav class="navbar is-primary" role="navigation" aria-label="main navigation">
+  <div class="navbar-brand">
+    <span class="navbar-item has-text-weight-bold has-text-white">
+      <a href="../index.html" class="has-text-white">
+        Mukha SSG
+      </a>
+    </span>
+
+    <a role="button" class="navbar-burger" aria-label="menu" aria-expanded="false" data-target="navbarMenu">
+      <span aria-hidden="true"></span>
+      <span aria-hidden="true"></span>
+      <span aria-hidden="true"></span>
+      <span aria-hidden="true"></span>
+    </a>
+  </div>
+  <div id="navbarMenu" class="navbar-menu has-text-white">
+    <div class="navbar-start"></div>
+
+    <div class="navbar-end">
+      <a class="navbar-item has-text-white" href="index.html">
+        Документация
+      </a>
+      <a class="navbar-item has-text-white" href="../examples/index.html">
+        Примеры
+      </a>
+      <div class="navbar-item">
+        <input type="text" data-role="lunr-search" class="input is-small is-rounded"
+          placeholder="Поиск"></input>
+      </div></div>
+  </div>
+</nav>
+
+
+<div class="container my-6 px-3 is-max-tablet" data-pagefind-body>
+
+  <nav class="breadcrumb has-arrow-separator is-small" aria-label="breadcrumbs">
+  <ul>
+    <!-- <li><a href="../../index.html">🏠</a></li> -->
+    <li><a href="../index.html">Муха</a></li>
+    <li><a href="index.html">Документация</a></li>
+  </ul>
+</nav>
+
+<h1 class="title is-1">Системный модуль</h1>
+<!--ru-->
+
+  <div class="content mb-6">
+    <p>При генерации сайта компонент — обычная функция без доступа к браузеру. Но
+ему часто нужно то, что знает только генератор: метаданные страницы, список
+всех страниц, глобальные данные. Для этого есть встроенный модуль
+<code>mukha-system</code>.</p>
+<p>Он же — единственный способ передать данные от генерации к браузеру.</p>
+<pre><code class="language-javascript"><span class="hljs-keyword">const</span> sys = <span class="hljs-built_in">require</span>(<span class="hljs-string">&quot;mukha-system&quot;</span>);
+</code></pre>
+<hr>
+<h2>Одно API — два окружения</h2>
+<p>Компонент выполняется дважды: при генерации (в Node.js) и при оживлении (в
+браузере). <code>mukha-system</code> выглядит по-разному в каждом.</p>
+<p>Отличить окружение можно по флагу:</p>
+<pre><code class="language-javascript"><span class="hljs-keyword">if</span> (sys.<span class="hljs-property">static_render</span>) {
+  <span class="hljs-comment">// выполняется при генерации сайта</span>
+} <span class="hljs-keyword">else</span> {
+  <span class="hljs-comment">// выполняется в браузере</span>
+}
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>поле</th>
+<th>при генерации</th>
+<th>в браузере</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>static_render</code></td>
+<td><code>true</code></td>
+<td><code>false</code></td>
+</tr>
+<tr>
+<td><code>module_state</code></td>
+<td><code>&quot;static&quot;</code></td>
+<td><code>&quot;frontend&quot;</code></td>
+</tr>
+<tr>
+<td><code>context</code></td>
+<td>есть</td>
+<td>нет</td>
+</tr>
+<tr>
+<td><code>location</code></td>
+<td>ссылка на страницу</td>
+<td>не задано</td>
+</tr>
+<tr>
+<td><code>_cid</code></td>
+<td>номер компонента на странице</td>
+<td>номер компонента на странице</td>
+</tr>
+<tr>
+<td><code>data.getGlobal</code></td>
+<td>Promise</td>
+<td>Promise</td>
+</tr>
+<tr>
+<td><code>data.getGlobalSync</code></td>
+<td>функция</td>
+<td>нет</td>
+</tr>
+<tr>
+<td><code>data.saveLocal</code></td>
+<td>функция</td>
+<td>нет</td>
+</tr>
+<tr>
+<td><code>data.getLocal</code></td>
+<td>нет</td>
+<td>функция</td>
+</tr>
+</tbody>
+</table>
+<p>Проверять окружение нужно <strong>всегда</strong>, если код обращается к <code>context</code>,
+<code>saveLocal</code> или <code>getLocal</code> — в другом окружении их просто нет.</p>
+<hr>
+<h2><code>context</code>: данные страницы</h2>
+<p>Доступен только при генерации. Содержит то же, что и переменные шаблона:</p>
+<table>
+<thead>
+<tr>
+<th>поле</th>
+<th>что</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>context.page</code></td>
+<td><a href="page_obj.html">объект страницы</a>, включая <code>meta</code>, <code>permalink</code>, <code>file</code></td>
+</tr>
+<tr>
+<td><code>context.lister</code></td>
+<td><a href="lister.html">Lister</a> всех страниц сайта</td>
+</tr>
+<tr>
+<td><code>context.file</code></td>
+<td>то же, что <code>context.page</code> (устаревшее имя)</td>
+</tr>
+</tbody>
+</table>
+<p>Типичное использование — метаданные страницы:</p>
+<pre><code class="language-javascript"><span class="hljs-keyword">const</span> sys = <span class="hljs-built_in">require</span>(<span class="hljs-string">&quot;mukha-system&quot;</span>);
+
+<span class="hljs-keyword">function</span> <span class="hljs-title function_">PageTags</span>(<span class="hljs-params"></span>) {
+  <span class="hljs-keyword">const</span> tags = sys.<span class="hljs-property">context</span>.<span class="hljs-property">page</span>.<span class="hljs-property">meta</span>.<span class="hljs-property">tags</span> || [];
+  <span class="hljs-keyword">return</span> html`<span class="language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">ul</span> <span class="hljs-attr">class</span>=<span class="hljs-string">&quot;tags&quot;</span>&gt;</span>
+    </span><span class="hljs-subst">${tags.map(t =&gt; html`<span class="language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">li</span>&gt;</span><span class="hljs-tag">&lt;<span class="hljs-name">a</span> <span class="hljs-attr">href</span>=</span></span><span class="hljs-subst">${t.permalink}</span><span class="language-xml"><span class="hljs-tag">&gt;</span></span><span class="hljs-subst">${t.meta.title}</span><span class="language-xml"><span class="hljs-tag">&lt;/<span class="hljs-name">a</span>&gt;</span><span class="hljs-tag">&lt;/<span class="hljs-name">li</span>&gt;</span>`</span>)}</span><span class="language-xml">
+  <span class="hljs-tag">&lt;/<span class="hljs-name">ul</span>&gt;</span>`</span>;
+}
+</code></pre>
+<p>Или навигация по сайту:</p>
+<pre><code class="language-javascript"><span class="hljs-keyword">function</span> <span class="hljs-title function_">Siblings</span>(<span class="hljs-params"></span>) {
+  <span class="hljs-keyword">const</span> near = sys.<span class="hljs-property">context</span>.<span class="hljs-property">lister</span>.<span class="hljs-title function_">getNearFiles</span>(sys.<span class="hljs-property">context</span>.<span class="hljs-property">page</span>.<span class="hljs-property">file</span>.<span class="hljs-property">path</span>);
+  <span class="hljs-keyword">return</span> html`<span class="language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">ul</span>&gt;</span>
+    </span><span class="hljs-subst">${near.unwrap().map(p =&gt; html`<span class="language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">li</span>&gt;</span><span class="hljs-tag">&lt;<span class="hljs-name">a</span> <span class="hljs-attr">href</span>=</span></span><span class="hljs-subst">${p.file.path}</span><span class="language-xml"><span class="hljs-tag">&gt;</span></span><span class="hljs-subst">${p.meta.title}</span><span class="language-xml"><span class="hljs-tag">&lt;/<span class="hljs-name">a</span>&gt;</span><span class="hljs-tag">&lt;/<span class="hljs-name">li</span>&gt;</span>`</span>)}</span><span class="language-xml">
+  <span class="hljs-tag">&lt;/<span class="hljs-name">ul</span>&gt;</span>`</span>;
+}
+</code></pre>
+<blockquote>
+<p><strong>Важно:</strong> <code>getNearFiles</code> и другие методы <code>context.lister</code> возвращают
+<strong>Lister</strong>, а не массив. У него есть свой <code>.map()</code>, но он ожидает на входе
+страницы и возвращает снова Lister — перебирать результат в JavaScript
+неудобно, а на неподходящих значениях он падает. Внутри компонента всегда
+вызывайте <code>.unwrap()</code> или <code>Array.from(...)</code>.</p>
+</blockquote>
+<p><code>context</code> — самый мощный инструмент, потому что даёт доступ ко всей модели
+сайта, а не только к текущей странице. Но помните: <strong>в браузере <code>context</code>
+нет</strong>, поэтому разметка, построенная из него, должна быть полностью готова
+при генерации.</p>
+<hr>
+<h2><code>data</code>: глобальные данные</h2>
+<p>Глобальные данные — это файлы из <a href="data_basic.html">директории <code>data</code></a>,
+доступные на любой странице под именами из <code>datasets</code>.</p>
+<h3>Чтение</h3>
+<pre><code class="language-javascript"><span class="hljs-keyword">const</span> sys = <span class="hljs-built_in">require</span>(<span class="hljs-string">&quot;mukha-system&quot;</span>);
+
+<span class="hljs-comment">// при генерации — синхронно</span>
+<span class="hljs-keyword">const</span> rows = sys.<span class="hljs-property">data</span>.<span class="hljs-title function_">getGlobalSync</span>(<span class="hljs-string">&quot;examples.movies&quot;</span>);
+
+<span class="hljs-comment">// в браузере — асинхронно</span>
+sys.<span class="hljs-property">data</span>.<span class="hljs-title function_">getGlobal</span>(<span class="hljs-string">&quot;examples.movies&quot;</span>).<span class="hljs-title function_">then</span>(<span class="hljs-function"><span class="hljs-params">rows</span> =&gt;</span> { <span class="hljs-comment">/* ... */</span> });
+</code></pre>
+<p><code>getGlobal</code> возвращает Promise в обоих окружениях, но при генерации он уже
+разрешён. <code>getGlobalSync</code> доступен <strong>только</strong> при генерации.</p>
+<h3>Приём «два рендера»</h3>
+<p>Самый частый шаблон: отрисовать данные при генерации, чтобы страница была
+непустой без JavaScript, и обновить их в браузере, если данные изменились.</p>
+<pre><code class="language-javascript"><span class="hljs-keyword">const</span> { html } = <span class="hljs-built_in">require</span>(<span class="hljs-string">&quot;htm/preact&quot;</span>);
+<span class="hljs-keyword">const</span> { useState } = <span class="hljs-built_in">require</span>(<span class="hljs-string">&quot;preact/hooks&quot;</span>);
+<span class="hljs-keyword">const</span> sys = <span class="hljs-built_in">require</span>(<span class="hljs-string">&quot;mukha-system&quot;</span>);
+
+<span class="hljs-keyword">function</span> <span class="hljs-title function_">DataReader</span>(<span class="hljs-params"></span>) {
+  <span class="hljs-keyword">const</span> [data, setData] = <span class="hljs-title function_">useState</span>(
+    <span class="hljs-comment">// 1. при генерации: данные уже здесь</span>
+    sys.<span class="hljs-property">static_render</span> ? sys.<span class="hljs-property">data</span>.<span class="hljs-title function_">getGlobalSync</span>(<span class="hljs-string">&quot;letters&quot;</span>) : <span class="hljs-literal">null</span>
+  );
+
+  <span class="hljs-comment">// 2. в браузере: догружаем асинхронно</span>
+  <span class="hljs-keyword">if</span> (!sys.<span class="hljs-property">static_render</span> &amp;&amp; data === <span class="hljs-literal">null</span>) {
+    sys.<span class="hljs-property">data</span>.<span class="hljs-title function_">getGlobal</span>(<span class="hljs-string">&quot;letters&quot;</span>).<span class="hljs-title function_">then</span>(setData);
+  }
+
+  <span class="hljs-keyword">if</span> (!data) <span class="hljs-keyword">return</span> html`<span class="language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">div</span>&gt;</span>Загрузка...<span class="hljs-tag">&lt;/<span class="hljs-name">div</span>&gt;</span>`</span>;
+
+  <span class="hljs-keyword">return</span> html`<span class="language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">ul</span>&gt;</span>
+    </span><span class="hljs-subst">${data.map(row =&gt; html`<span class="language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">li</span>&gt;</span></span><span class="hljs-subst">${row.letter}</span><span class="language-xml"> — </span><span class="hljs-subst">${row.count}</span><span class="language-xml"><span class="hljs-tag">&lt;/<span class="hljs-name">li</span>&gt;</span>`</span>)}</span><span class="language-xml">
+  <span class="hljs-tag">&lt;/<span class="hljs-name">ul</span>&gt;</span>`</span>;
+}
+
+<span class="hljs-variable language_">module</span>.<span class="hljs-property">exports</span> = { <span class="hljs-title class_">DataReader</span> };
+</code></pre>
+<p>В готовом HTML уже будет список — его увидят и поисковики, и браузеры без
+JavaScript.</p>
+<hr>
+<h2><code>saveLocal</code> и <code>getLocal</code>: свои данные</h2>
+<p>Иногда компоненту нужно передать в браузер не готовую разметку, а данные —
+например, чтобы клиентский код мог их фильтровать.</p>
+<h3>Сохранить при генерации</h3>
+<pre><code class="language-javascript"><span class="hljs-keyword">if</span> (sys.<span class="hljs-property">static_render</span>) {
+  sys.<span class="hljs-property">data</span>.<span class="hljs-title function_">saveLocal</span>(<span class="hljs-string">&quot;myData&quot;</span>, someArray);
+}
+</code></pre>
+<p>Данные складываются в служебный блок <code>&lt;script type=&quot;application/json&quot; id=&quot;mukha_page_data&quot;&gt;</code> в конце страницы.</p>
+<h3>Прочитать в браузере</h3>
+<pre><code class="language-javascript"><span class="hljs-keyword">if</span> (!sys.<span class="hljs-property">static_render</span>) {
+  <span class="hljs-keyword">const</span> myData = sys.<span class="hljs-property">data</span>.<span class="hljs-title function_">getLocal</span>(<span class="hljs-string">&quot;myData&quot;</span>);
+  <span class="hljs-comment">// массив, без Promise</span>
+}
+</code></pre>
+<p><code>getLocal</code> — <strong>синхронный</strong>, данные уже встроены в страницу. Он читает их
+из <code>mukha_page_data</code> и возвращает значение напрямую (или <code>null</code>, если данных
+нет).</p>
+<h3>Пространства имён</h3>
+<p>Данные каждого компонента хранятся отдельно, в пространстве имён
+<code>components.c&lt;номер компонента&gt;</code>. Номер совпадает с <code>data-component-id</code> в
+разметке, поэтому <code>saveLocal</code> и <code>getLocal</code> из одного компонента всегда
+находят друг друга — ничего настраивать не нужно.</p>
+<p>При необходимости можно указать пространство имён явно, вторым аргументом:</p>
+<pre><code class="language-javascript">sys.<span class="hljs-property">data</span>.<span class="hljs-title function_">getLocal</span>(<span class="hljs-string">&quot;myData&quot;</span>, <span class="hljs-string">&quot;components.c3&quot;</span>);
+</code></pre>
+<p>Это стоит использовать только если компонент читает данные другого
+компонента на той же странице.</p>
+<h3>Осторожно с объёмом</h3>
+<p><code>saveLocal</code> встраивает данные прямо в HTML. Большие таблицы заметно
+увеличивают вес страницы. Если данных много, лучше сохранить их один раз
+как <a href="data2js.html">глобальные</a> — они загружаются отдельным файлом
+и по запросу.</p>
+<hr>
+<h2><code>location</code> и ссылки</h2>
+<p><code>sys.location</code> содержит ссылку на текущую страницу от корня сайта
+(<code>/docs/page.html</code>). При генерации это удобно, а вот в браузере поле <strong>не
+заполняется</strong> — для относительных ссылок используйте
+<a href="js_api.html"><code>Mukha.relPath</code></a> или <code>Mukha.permalink</code>.</p>
+<p><code>sys.path.relative</code> объявлен, но <strong>не работает</strong> — выводит <code>Not implemented</code>
+и возвращает <code>undefined</code>. Не используйте его.</p>
+<hr>
+<h2>Итоговая памятка</h2>
+<table>
+<thead>
+<tr>
+<th>что нужно</th>
+<th>когда доступно</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>метаданные страницы</td>
+<td>генерация: <code>sys.context.page</code></td>
+</tr>
+<tr>
+<td>список всех страниц</td>
+<td>генерация: <code>sys.context.lister</code></td>
+</tr>
+<tr>
+<td>глобальные данные</td>
+<td>сервер: <code>getGlobalSync</code>; браузер: <code>getGlobal</code></td>
+</tr>
+<tr>
+<td>свои данные на страницу</td>
+<td>сервер: <code>saveLocal</code>; браузер: <code>getLocal</code></td>
+</tr>
+<tr>
+<td>отличить окружение</td>
+<td>всегда: <code>sys.static_render</code></td>
+</tr>
+</tbody>
+</table>
+<h2>Известные ограничения</h2>
+<ul>
+<li><code>context</code> доступен только при генерации — в браузере его нет.</li>
+<li><code>getGlobalSync</code> недоступен в браузере.</li>
+<li><code>sys.location</code> не заполняется в браузере.</li>
+<li><code>sys.path.relative</code> не реализован.</li>
+<li>Асинхронный код при генерации не выполнится: рендер синхронный, поэтому
+используйте <code>getGlobalSync</code>, а не <code>await</code>.</li>
+</ul>
+
+    <button class="button is-small mt-4 has-text-weight-normal" id="viewSourceBtn">
+      Исходный
+      текст
+    </button>
+    
+  </div>
+
+
+
+
+
+</div>
+<div class="modal has-background-white" id="viewSource">
+  <div class="modal-background"></div>
+  <div class="modal-content px-2 py-2 has-background-white">
+    <div style="font-family: Menlo, monospace;font-size:0.8rem">---<br />
+title: &quot;Системный модуль&quot;<br />
+doc: components_system_ru<br />
+excerpt: |-<br />
+  mukha-system: доступ к данным, странице<br />
+  и сохранение состояния между сервером и браузером.<br />
+---<br />
+<br />
+При генерации сайта компонент — обычная функция без доступа к браузеру. Но<br />
+ему часто нужно то, что знает только генератор: метаданные страницы, список<br />
+всех страниц, глобальные данные. Для этого есть встроенный модуль<br />
+`mukha-system`.<br />
+<br />
+Он же — единственный способ передать данные от генерации к браузеру.<br />
+<br />
+```javascript<br />
+const sys = require(&quot;mukha-system&quot;);<br />
+```<br />
+<br />
+---<br />
+<br />
+## Одно API — два окружения<br />
+<br />
+Компонент выполняется дважды: при генерации (в Node.js) и при оживлении (в<br />
+браузере). `mukha-system` выглядит по-разному в каждом.<br />
+<br />
+Отличить окружение можно по флагу:<br />
+<br />
+```javascript<br />
+if (sys.static_render) {<br />
+  // выполняется при генерации сайта<br />
+} else {<br />
+  // выполняется в браузере<br />
+}<br />
+```<br />
+<br />
+| поле | при генерации | в браузере |<br />
+|---|---|---|<br />
+| `static_render` | `true` | `false` |<br />
+| `module_state` | `&quot;static&quot;` | `&quot;frontend&quot;` |<br />
+| `context` | есть | нет |<br />
+| `location` | ссылка на страницу | не задано |<br />
+| `_cid` | номер компонента на странице | номер компонента на странице |<br />
+| `data.getGlobal` | Promise | Promise |<br />
+| `data.getGlobalSync` | функция | нет |<br />
+| `data.saveLocal` | функция | нет |<br />
+| `data.getLocal` | нет | функция |<br />
+<br />
+Проверять окружение нужно **всегда**, если код обращается к `context`,<br />
+`saveLocal` или `getLocal` — в другом окружении их просто нет.<br />
+<br />
+---<br />
+<br />
+## `context`: данные страницы<br />
+<br />
+Доступен только при генерации. Содержит то же, что и переменные шаблона:<br />
+<br />
+| поле | что |<br />
+|---|---|<br />
+| `context.page` | [объект страницы](/+doc:page_obj_ru), включая `meta`, `permalink`, `file` |<br />
+| `context.lister` | [Lister](/+doc:lister_ru) всех страниц сайта |<br />
+| `context.file` | то же, что `context.page` (устаревшее имя) |<br />
+<br />
+Типичное использование — метаданные страницы:<br />
+<br />
+```javascript<br />
+const sys = require(&quot;mukha-system&quot;);<br />
+<br />
+function PageTags() {<br />
+  const tags = sys.context.page.meta.tags || [];<br />
+  return html`&lt;ul class=&quot;tags&quot;&gt;<br />
+    ${tags.map(t =&gt; html`&lt;li&gt;&lt;a href=${t.permalink}&gt;${t.meta.title}&lt;/a&gt;&lt;/li&gt;`)}<br />
+  &lt;/ul&gt;`;<br />
+}<br />
+```<br />
+<br />
+Или навигация по сайту:<br />
+<br />
+```javascript<br />
+function Siblings() {<br />
+  const near = sys.context.lister.getNearFiles(sys.context.page.file.path);<br />
+  return html`&lt;ul&gt;<br />
+    ${near.unwrap().map(p =&gt; html`&lt;li&gt;&lt;a href=${p.file.path}&gt;${p.meta.title}&lt;/a&gt;&lt;/li&gt;`)}<br />
+  &lt;/ul&gt;`;<br />
+}<br />
+```<br />
+<br />
+&gt; **Важно:** `getNearFiles` и другие методы `context.lister` возвращают<br />
+&gt; **Lister**, а не массив. У него есть свой `.map()`, но он ожидает на входе<br />
+&gt; страницы и возвращает снова Lister — перебирать результат в JavaScript<br />
+&gt; неудобно, а на неподходящих значениях он падает. Внутри компонента всегда<br />
+&gt; вызывайте `.unwrap()` или `Array.from(...)`.<br />
+<br />
+`context` — самый мощный инструмент, потому что даёт доступ ко всей модели<br />
+сайта, а не только к текущей странице. Но помните: **в браузере `context`<br />
+нет**, поэтому разметка, построенная из него, должна быть полностью готова<br />
+при генерации.<br />
+<br />
+---<br />
+<br />
+## `data`: глобальные данные<br />
+<br />
+Глобальные данные — это файлы из [директории `data`](/ru/docs/data_basic.html),<br />
+доступные на любой странице под именами из `datasets`.<br />
+<br />
+### Чтение<br />
+<br />
+```javascript<br />
+const sys = require(&quot;mukha-system&quot;);<br />
+<br />
+// при генерации — синхронно<br />
+const rows = sys.data.getGlobalSync(&quot;examples.movies&quot;);<br />
+<br />
+// в браузере — асинхронно<br />
+sys.data.getGlobal(&quot;examples.movies&quot;).then(rows =&gt; { /* ... */ });<br />
+```<br />
+<br />
+`getGlobal` возвращает Promise в обоих окружениях, но при генерации он уже<br />
+разрешён. `getGlobalSync` доступен **только** при генерации.<br />
+<br />
+### Приём «два рендера»<br />
+<br />
+Самый частый шаблон: отрисовать данные при генерации, чтобы страница была<br />
+непустой без JavaScript, и обновить их в браузере, если данные изменились.<br />
+<br />
+```javascript<br />
+const { html } = require(&quot;htm/preact&quot;);<br />
+const { useState } = require(&quot;preact/hooks&quot;);<br />
+const sys = require(&quot;mukha-system&quot;);<br />
+<br />
+function DataReader() {<br />
+  const [data, setData] = useState(<br />
+    // 1. при генерации: данные уже здесь<br />
+    sys.static_render ? sys.data.getGlobalSync(&quot;letters&quot;) : null<br />
+  );<br />
+<br />
+  // 2. в браузере: догружаем асинхронно<br />
+  if (!sys.static_render &amp;&amp; data === null) {<br />
+    sys.data.getGlobal(&quot;letters&quot;).then(setData);<br />
+  }<br />
+<br />
+  if (!data) return html`&lt;div&gt;Загрузка...&lt;/div&gt;`;<br />
+<br />
+  return html`&lt;ul&gt;<br />
+    ${data.map(row =&gt; html`&lt;li&gt;${row.letter} — ${row.count}&lt;/li&gt;`)}<br />
+  &lt;/ul&gt;`;<br />
+}<br />
+<br />
+module.exports = { DataReader };<br />
+```<br />
+<br />
+В готовом HTML уже будет список — его увидят и поисковики, и браузеры без<br />
+JavaScript.<br />
+<br />
+---<br />
+<br />
+## `saveLocal` и `getLocal`: свои данные<br />
+<br />
+Иногда компоненту нужно передать в браузер не готовую разметку, а данные —<br />
+например, чтобы клиентский код мог их фильтровать.<br />
+<br />
+### Сохранить при генерации<br />
+<br />
+```javascript<br />
+if (sys.static_render) {<br />
+  sys.data.saveLocal(&quot;myData&quot;, someArray);<br />
+}<br />
+```<br />
+<br />
+Данные складываются в служебный блок `&lt;script type=&quot;application/json&quot;<br />
+id=&quot;mukha_page_data&quot;&gt;` в конце страницы.<br />
+<br />
+### Прочитать в браузере<br />
+<br />
+```javascript<br />
+if (!sys.static_render) {<br />
+  const myData = sys.data.getLocal(&quot;myData&quot;);<br />
+  // массив, без Promise<br />
+}<br />
+```<br />
+<br />
+`getLocal` — **синхронный**, данные уже встроены в страницу. Он читает их<br />
+из `mukha_page_data` и возвращает значение напрямую (или `null`, если данных<br />
+нет).<br />
+<br />
+### Пространства имён<br />
+<br />
+Данные каждого компонента хранятся отдельно, в пространстве имён<br />
+`components.c&lt;номер компонента&gt;`. Номер совпадает с `data-component-id` в<br />
+разметке, поэтому `saveLocal` и `getLocal` из одного компонента всегда<br />
+находят друг друга — ничего настраивать не нужно.<br />
+<br />
+При необходимости можно указать пространство имён явно, вторым аргументом:<br />
+<br />
+```javascript<br />
+sys.data.getLocal(&quot;myData&quot;, &quot;components.c3&quot;);<br />
+```<br />
+<br />
+Это стоит использовать только если компонент читает данные другого<br />
+компонента на той же странице.<br />
+<br />
+### Осторожно с объёмом<br />
+<br />
+`saveLocal` встраивает данные прямо в HTML. Большие таблицы заметно<br />
+увеличивают вес страницы. Если данных много, лучше сохранить их один раз<br />
+как [глобальные](/ru/docs/data2js.html) — они загружаются отдельным файлом<br />
+и по запросу.<br />
+<br />
+---<br />
+<br />
+## `location` и ссылки<br />
+<br />
+`sys.location` содержит ссылку на текущую страницу от корня сайта<br />
+(`/docs/page.html`). При генерации это удобно, а вот в браузере поле **не<br />
+заполняется** — для относительных ссылок используйте<br />
+[`Mukha.relPath`](/+doc:jsapi_ru) или `Mukha.permalink`.<br />
+<br />
+`sys.path.relative` объявлен, но **не работает** — выводит `Not implemented`<br />
+и возвращает `undefined`. Не используйте его.<br />
+<br />
+---<br />
+<br />
+## Итоговая памятка<br />
+<br />
+| что нужно | когда доступно |<br />
+|---|---|<br />
+| метаданные страницы | генерация: `sys.context.page` |<br />
+| список всех страниц | генерация: `sys.context.lister` |<br />
+| глобальные данные | сервер: `getGlobalSync`; браузер: `getGlobal` |<br />
+| свои данные на страницу | сервер: `saveLocal`; браузер: `getLocal` |<br />
+| отличить окружение | всегда: `sys.static_render` |<br />
+<br />
+## Известные ограничения<br />
+<br />
+- `context` доступен только при генерации — в браузере его нет.<br />
+- `getGlobalSync` недоступен в браузере.<br />
+- `sys.location` не заполняется в браузере.<br />
+- `sys.path.relative` не реализован.<br />
+- Асинхронный код при генерации не выполнится: рендер синхронный, поэтому<br />
+  используйте `getGlobalSync`, а не `await`.<br />
+</div>
+  </div>
+  <button class="modal-close is-large" id="unViewSource" aria-label="close"></button>
+</div>
+<script>
+  const B = document.getElementById("viewSourceBtn");
+  const M = document.getElementById("viewSource");
+  const C = document.getElementById("unViewSource");
+  B && B.addEventListener("click", () => M.classList.add("is-active"))
+  C && C.addEventListener("click", () => M.classList.remove("is-active"))
+
+</script>
+<footer class="footer has-background-dark mt-auto" style="color: silver">
+  <div class="content">
+    <div class="container is-max-desktop px-3 is-size-7">
+      <div class="columns">
+        <div class="column m-footer-column py-0 has-text-white content">
+          Сделано Мухой</div>
+        <div class="column m-footer-column py-0 has-text-white content">
+          &copy; 2025...</div>
+        <div class="column m-footer-column py-0 has-text-white content"><p>
+</p></div>
+      </div>
+    </div>
+  </div>
+</footer>
+</body>
+
+</html>

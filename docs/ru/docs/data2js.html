@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Сохранение данных для клиентских скриптов :: Mukha SSG</title>
+  <meta property="og:title" content="Сохранение данных для клиентских скриптов" />
+  <meta property="og:description" content="При помощи Java Script API данные можно пробросить в клиентский скрипт. Они будут сохранены, а после могут быть асинхронно загружены по запросу. При этом табличные данные будут сохранены в компактном формате." />
+  <link href="../../_theme/style.css" rel="stylesheet">
+  <link href="../../_theme/highlight/styles/isbl-editor-dark.css" rel="stylesheet">
+  <script src="../../_theme/navbar.js">
+  </script>
+  <script data-location="/ru/docs/data2js.html" src="../../_js/client.js" defer></script>
+  <script src="../../search_client.js"></script>
+  <script src="../../_theme/masonry.js"></script>
+  <script src="../../_theme/highlight/highlight.min.js"></script>
+  <script>hljs.highlightAll();</script>
+  <script type="module">
+    import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+    mermaid.initialize({startOnLoad: true});
+  </script>
+</head>
+
+<body>
+<nav class="navbar is-primary" role="navigation" aria-label="main navigation">
+  <div class="navbar-brand">
+    <span class="navbar-item has-text-weight-bold has-text-white">
+      <a href="../index.html" class="has-text-white">
+        Mukha SSG
+      </a>
+    </span>
+
+    <a role="button" class="navbar-burger" aria-label="menu" aria-expanded="false" data-target="navbarMenu">
+      <span aria-hidden="true"></span>
+      <span aria-hidden="true"></span>
+      <span aria-hidden="true"></span>
+      <span aria-hidden="true"></span>
+    </a>
+  </div>
+  <div id="navbarMenu" class="navbar-menu has-text-white">
+    <div class="navbar-start"></div>
+
+    <div class="navbar-end">
+      <a class="navbar-item has-text-white" href="index.html">
+        Документация
+      </a>
+      <a class="navbar-item has-text-white" href="../examples/index.html">
+        Примеры
+      </a>
+      <div class="navbar-item">
+        <input type="text" data-role="lunr-search" class="input is-small is-rounded"
+          placeholder="Поиск"></input>
+      </div></div>
+  </div>
+</nav>
+
+
+<div class="container my-6 px-3 is-max-tablet" data-pagefind-body>
+
+  <nav class="breadcrumb has-arrow-separator is-small" aria-label="breadcrumbs">
+  <ul>
+    <!-- <li><a href="../../index.html">🏠</a></li> -->
+    <li><a href="../index.html">Муха</a></li>
+    <li><a href="index.html">Документация</a></li>
+  </ul>
+</nav>
+
+<h1 class="title is-1">Сохранение данных для клиентских скриптов</h1>
+<!--ru-->
+
+  <div class="content mb-6">
+    <p>Данные, добавляемые на сайт или полученные в результате обработкт шаблонов, можно сохранить для использования
+в Java Script на сайте. И это удобнее, чем сохранять их отдельно, потому что:</p>
+<ul>
+<li>Табличные данные сохраняются в компактном формате.</li>
+<li>Данных загружаются только по необходимости.</li>
+<li>Загрузка происходит асинхронно.</li>
+</ul>
+<h2>Два типа данных</h2>
+<p>С точки зрения API существуют два типа данных — <em>глобальные</em> и <em>локальные.</em><br>
+Они сохранаяются по-разному.</p>
+<p>Глобальные данные сгенерированы из файлов в
+директории <code>data</code>. У них есть однозначное имя, эти данные
+доступны при генерации любой страницы.</p>
+<p>Локальные данные — это данные, которые создаются в процессе генерации. Они, как правило,
+связаны с определенной страницей и могут не иметь имени.</p>
+<h2>Как это делается</h2>
+<h3>Проброс глобальных данных</h3>
+<p>Для пробороса глобальных данных в JS используется действие save2js в <a href="data_config_tasks.html">файле конфигурации данных</a>.</p>
+<pre><code class="language-yaml"><span class="hljs-bullet">-</span> <span class="hljs-attr">task:</span> <span class="hljs-string">save2js</span>
+  <span class="hljs-attr">dataset:</span> <span class="hljs-string">your.dataset.name</span>
+</code></pre>
+<p>В клиентском скрипте нужно будет обратиться к функции API <code>getData()</code>:</p>
+<pre><code class="language-javascript"><span class="hljs-variable language_">window</span>.<span class="hljs-property">Mukha</span>.<span class="hljs-title function_">getData</span>(<span class="hljs-string">&quot;your.dataset.name&quot;</span>)
+.<span class="hljs-title function_">then</span>(<span class="hljs-function"><span class="hljs-params">d</span>=&gt;</span>...ваш код... )
+.<span class="hljs-title function_">catch</span>(<span class="hljs-function"><span class="hljs-params">e</span>=&gt;</span><span class="hljs-variable language_">console</span>.<span class="hljs-title function_">error</span>(e))
+</code></pre>
+<h3>Проброс локальных данных</h3>
+<p>Для проброса локальных данных служит функция шаблона, ее можно вызвать как в шаблонах, так и в контенте.
+В примере мы сохраняем поле <code>local_data</code>, в котором хранятся данные страниц, сгенерированных из датасетов.
+В отличие от глобальных данных, нам нужно задать произвольное имя, под которым данные сохранятся.</p>
+<pre><code class="language-jinja">{{ saveData(&quot;myData&quot; , page.local_data) }}
+</code></pre>
+<p>В клиентском скрипте:</p>
+<pre><code class="language-javascript"><span class="hljs-variable language_">window</span>.<span class="hljs-property">Mykha</span>.<span class="hljs-title function_">getLocalData</span>(<span class="hljs-string">&quot;myData&quot;</span>)
+.<span class="hljs-title function_">then</span>(<span class="hljs-function"><span class="hljs-params">d</span>=&gt;</span>...ваш код...)
+.<span class="hljs-title function_">catch</span>(<span class="hljs-function"><span class="hljs-params">e</span>=&gt;</span><span class="hljs-variable language_">console</span>.<span class="hljs-title function_">error</span>(e))
+</code></pre>
+<p>Функция <code>getLocalData()</code> вернет Promise с данными, которые были сохранены для текущей страницы. В функцию можно
+вторым параметром передать адрес страницы, тогда мы получим данные, сохраненные с указанным именем,
+на указанной странице (если они там есть).</p>
+
+    <button class="button is-small mt-4 has-text-weight-normal" id="viewSourceBtn">
+      Исходный
+      текст
+    </button>
+    
+  </div>
+
+
+
+
+
+</div>
+<div class="modal has-background-white" id="viewSource">
+  <div class="modal-background"></div>
+  <div class="modal-content px-2 py-2 has-background-white">
+    <div style="font-family: Menlo, monospace;font-size:0.8rem">---<br />
+title: Сохранение данных для клиентских скриптов<br />
+tags: <br />
+date: &quot;2025.07.27 15:19&quot;<br />
+id: 3bdc2ee41c89ce343733367f6895abb5<br />
+excerpt: |-<br />
+  При помощи Java Script API данные можно пробросить в клиентский скрипт. Они будут сохранены, а после <br />
+  могут быть асинхронно  загружены по запросу. При этом табличные данные будут<br />
+  сохранены в компактном формате. <br />
+---<br />
+<br />
+<br />
+<br />
+Данные, добавляемые на сайт или полученные в результате обработкт шаблонов, можно сохранить для использования<br />
+в Java Script на сайте. И это удобнее, чем сохранять их отдельно, потому что:<br />
+<br />
+- Табличные данные сохраняются в компактном формате.<br />
+- Данных загружаются только по необходимости.<br />
+- Загрузка происходит асинхронно.<br />
+<br />
+## Два типа данных<br />
+<br />
+С точки зрения API существуют два типа данных — _глобальные_ и _локальные._  <br />
+Они сохранаяются по-разному.<br />
+<br />
+Глобальные данные сгенерированы из файлов в <br />
+директории `data`. У них есть однозначное имя, эти данные<br />
+доступны при генерации любой страницы. <br />
+<br />
+Локальные данные — это данные, которые создаются в процессе генерации. Они, как правило,<br />
+связаны с определенной страницей и могут не иметь имени.<br />
+<br />
+## Как это делается<br />
+<br />
+### Проброс глобальных данных<br />
+<br />
+Для пробороса глобальных данных в JS используется действие save2js в [файле конфигурации данных]( /+doc:data_config_ru).<br />
+<br />
+```yaml<br />
+- task: save2js<br />
+  dataset: your.dataset.name<br />
+```<br />
+<br />
+В клиентском скрипте нужно будет обратиться к функции API `getData()`:<br />
+<br />
+```javascript<br />
+window.Mukha.getData(&quot;your.dataset.name&quot;)<br />
+.then(d=&gt;...ваш код... )<br />
+.catch(e=&gt;console.error(e))<br />
+```<br />
+### Проброс локальных данных<br />
+<br />
+Для проброса локальных данных служит функция шаблона, ее можно вызвать как в шаблонах, так и в контенте.<br />
+В примере мы сохраняем поле `local_data`, в котором хранятся данные страниц, сгенерированных из датасетов. <br />
+В отличие от глобальных данных, нам нужно задать произвольное имя, под которым данные сохранятся.<br />
+<br />
+{% raw %}<br />
+```jinja<br />
+{{ saveData(&quot;myData&quot; , page.local_data) }}<br />
+```<br />
+{% endraw %}<br />
+<br />
+В клиентском скрипте:<br />
+<br />
+```javascript<br />
+window.Mykha.getLocalData(&quot;myData&quot;)<br />
+.then(d=&gt;...ваш код...)<br />
+.catch(e=&gt;console.error(e))<br />
+```<br />
+Функция `getLocalData()` вернет Promise с данными, которые были сохранены для текущей страницы. В функцию можно <br />
+вторым параметром передать адрес страницы, тогда мы получим данные, сохраненные с указанным именем,<br />
+на указанной странице (если они там есть).<br />
+<br />
+<br />
+</div>
+  </div>
+  <button class="modal-close is-large" id="unViewSource" aria-label="close"></button>
+</div>
+<script>
+  const B = document.getElementById("viewSourceBtn");
+  const M = document.getElementById("viewSource");
+  const C = document.getElementById("unViewSource");
+  B && B.addEventListener("click", () => M.classList.add("is-active"))
+  C && C.addEventListener("click", () => M.classList.remove("is-active"))
+
+</script>
+<footer class="footer has-background-dark mt-auto" style="color: silver">
+  <div class="content">
+    <div class="container is-max-desktop px-3 is-size-7">
+      <div class="columns">
+        <div class="column m-footer-column py-0 has-text-white content">
+          Сделано Мухой</div>
+        <div class="column m-footer-column py-0 has-text-white content">
+          &copy; 2025...</div>
+        <div class="column m-footer-column py-0 has-text-white content"><p>
+</p></div>
+      </div>
+    </div>
+  </div>
+</footer>
+</body>
+
+</html>

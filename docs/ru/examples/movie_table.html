@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Табличка :: Mukha SSG</title>
+  <meta property="og:title" content="Табличка" />
+  <meta property="og:description" content="Тут табличка, из которой сделаны генерации." />
+  <link href="../../_theme/style.css" rel="stylesheet">
+  <link href="../../_theme/highlight/styles/isbl-editor-dark.css" rel="stylesheet">
+  <script src="../../_theme/navbar.js">
+  </script>
+  <script data-location="/ru/examples/movie_table.html" src="../../_js/client.js" defer></script>
+  <script src="../../search_client.js"></script>
+  <script src="../../_theme/masonry.js"></script>
+  <script src="../../_theme/highlight/highlight.min.js"></script>
+  <script>hljs.highlightAll();</script>
+  <script type="module">
+    import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+    mermaid.initialize({startOnLoad: true});
+  </script>
+</head>
+
+<body>
+<nav class="navbar is-primary" role="navigation" aria-label="main navigation">
+  <div class="navbar-brand">
+    <span class="navbar-item has-text-weight-bold has-text-white">
+      <a href="../index.html" class="has-text-white">
+        Mukha SSG
+      </a>
+    </span>
+
+    <a role="button" class="navbar-burger" aria-label="menu" aria-expanded="false" data-target="navbarMenu">
+      <span aria-hidden="true"></span>
+      <span aria-hidden="true"></span>
+      <span aria-hidden="true"></span>
+      <span aria-hidden="true"></span>
+    </a>
+  </div>
+  <div id="navbarMenu" class="navbar-menu has-text-white">
+    <div class="navbar-start"></div>
+
+    <div class="navbar-end">
+      <a class="navbar-item has-text-white" href="../docs/index.html">
+        Документация
+      </a>
+      <a class="navbar-item has-text-white" href="index.html">
+        Примеры
+      </a>
+      <div class="navbar-item">
+        <input type="text" data-role="lunr-search" class="input is-small is-rounded"
+          placeholder="Поиск"></input>
+      </div></div>
+  </div>
+</nav>
+
+
+<div class="container my-6 px-3 is-max-tablet" data-pagefind-body>
+
+  <nav class="breadcrumb has-arrow-separator is-small" aria-label="breadcrumbs">
+  <ul>
+    <!-- <li><a href="../../index.html">🏠</a></li> -->
+    <li><a href="../index.html">Муха</a></li>
+    <li><a href="index.html">Примеры</a></li>
+  </ul>
+</nav>
+
+<h1 class="title is-1">Табличка</h1>
+<!--ru-->
+
+  <div class="content mb-6">
+    <p>Таблица, из которой сделаны генерации в <a href="index.html"> примерах </a>.
+Возможен горизонтальный скролл, см. внизу. Табличка выведена
+непосредственно из данных, так что в ней видны столбцы, добавленные
+при обработке. Для вывода таблицы удобно <a href="../docs/to_table.html">использовать фильтр <code>to_table</code></a>.</p>
+<small class="wide_table">
+<table>
+<thead><tr><th>name_en</th><th>name_ru</th><th>company</th><th>rating_IMDB</th><th>year</th><th>director_ru</th><th>director_en</th><th>movie_slug</th><th>movies_year</th></tr></thead><tbody><tr>
+<td>Black Panther: Wakanda Forever</td>
+<td>Черная пантера: Ваканда навсегда</td>
+<td>Marvel</td>
+<td>6,4</td>
+<td>2022</td>
+<td>Райан Куглер</td>
+<td>Ryan Coogler</td>
+<td>black_panther_wakanda_forever</td>
+<td>5</td></tr>
+<tr>
+<td>Black Adam</td>
+<td>Черный Адам</td>
+<td>DC</td>
+<td>6,4</td>
+<td>2022</td>
+<td>Жауме Кольет-Серра</td>
+<td>Jaume Collet-Serra</td>
+<td>black_adam</td>
+<td>5</td></tr>
+<tr>
+<td>Thor: Love and Thunder</td>
+<td>Тор: Любовь и гром</td>
+<td>Marvel</td>
+<td>6,3</td>
+<td>2022</td>
+<td>Тайка Вайтити</td>
+<td>Taika Waititi</td>
+<td>thor_love_and_thunder</td>
+<td>5</td></tr>
+<tr>
+<td>Doctor Strange in the Multiverse of Madness</td>
+<td>Доктор Стрэндж в мультивселенной безумия</td>
+<td>Marvel</td>
+<td>6,9</td>
+<td>2022</td>
+<td>Сэм Рэйми</td>
+<td>Sam Raimi</td>
+<td>doctor_strange_in_the_multiverse_of_madness</td>
+<td>5</td></tr>
+<tr>
+<td>The Batman</td>
+<td>Бэтмен</td>
+<td>DC</td>
+<td>7,8</td>
+<td>2022</td>
+<td>Мэтт Ривз</td>
+<td>Matt Reeves</td>
+<td>the_batman</td>
+<td>5</td></tr>
+<tr>
+<td>Spider-Man: No Way Home</td>
+<td>Человек-паук: Нет пути домой</td>
+<td>Marvel</td>
+<td>8,2</td>
+<td>2021</td>
+<td>Джон Уоттс</td>
+<td>John Watts</td>
+<td>spider-man_no_way_home</td>
+<td>6</td></tr>
+<tr>
+<td>Eternals</td>
+<td>Вечные</td>
+<td>Marvel</td>
+<td>6,3</td>
+<td>2021</td>
+<td>Хлоя Чжао</td>
+<td>Chloe Zhao</td>
+<td>eternals</td>
+<td>6</td></tr>
+<tr>
+<td>Shang-Chi and the Legend of the Ten Rings</td>
+<td>Шан-Чи и легенда о десяти кольцах</td>
+<td>Marvel</td>
+<td>7,4</td>
+<td>2021</td>
+<td>Дестин Дэниел Креттон</td>
+<td>Destin Daniel Cretton</td>
+<td>shang-chi_and_the_legend_of_the_ten_rings</td>
+<td>6</td></tr>
+<tr>
+<td>The Suicide Squad</td>
+<td>Отряд Самоубийц</td>
+<td>DC</td>
+<td>7,2</td>
+<td>2021</td>
+<td>Джеймс Ганн</td>
+<td>James Gunn</td>
+<td>the_suicide_squad</td>
+<td>6</td></tr>
+<tr>
+<td>Black Widow</td>
+<td>Черная Вдова</td>
+<td>Marvel</td>
+<td>6,7</td>
+<td>2021</td>
+<td>Кейт Шортланд</td>
+<td>Cate Shortland</td>
+<td>black_widow</td>
+<td>6</td></tr>
+<tr>
+<td>Zack Snyder's Justice League</td>
+<td>Лига справедливости Зака ​​Снайдера</td>
+<td>DC</td>
+<td>8,0</td>
+<td>2021</td>
+<td>Зак Снайдер</td>
+<td>Zack Snyder</td>
+<td>zack_snyders_justice_league</td>
+<td>6</td></tr>
+<tr>
+<td>Wonder Woman 1984</td>
+<td>Чудо-женщина 1984</td>
+<td>DC</td>
+<td>5,4</td>
+<td>2020</td>
+<td>Пэтти Дженкинс</td>
+<td>Patty Jenkins</td>
+<td>wonder_woman_1984</td>
+<td>2</td></tr>
+<tr>
+<td>Birds of Prey and the Fantabulous Emancipation of One Harley Quinn</td>
+<td>Хищные птицы и Потрясающая история Харли Квинн</td>
+<td>DC</td>
+<td>6,0</td>
+<td>2020</td>
+<td>Кэти Янь</td>
+<td>Cathy Yan</td>
+<td>birds_of_prey_and_the_fantabulous_emancipation_of_one_harley_quinn</td>
+<td>2</td></tr>
+<tr>
+<td>Joker</td>
+<td>Джокер</td>
+<td>DC</td>
+<td>8,7</td>
+<td>2019</td>
+<td>Тодд Филлипс</td>
+<td>Todd Phillips</td>
+<td>joker</td>
+<td>5</td></tr>
+<tr>
+<td>Spider-Man: Far from Home</td>
+<td>Человек-паук: Вдали от дома</td>
+<td>Marvel</td>
+<td>7,6</td>
+<td>2019</td>
+<td>Джон Уоттс</td>
+<td>John Watts</td>
+<td>spider-man_far_from_home</td>
+<td>5</td></tr>
+<tr>
+<td>Avengers: Endgame</td>
+<td>Мстители: Финал</td>
+<td>Marvel</td>
+<td>8,5</td>
+<td>2019</td>
+<td>Энтони Руссо, Джо Руссо</td>
+<td>Anthony Russo, Joe Russo</td>
+<td>avengers_endgame</td>
+<td>5</td></tr>
+<tr>
+<td>Shazam!</td>
+<td>Шазам!</td>
+<td>DC</td>
+<td>7,1</td>
+<td>2019</td>
+<td>Дэвид Ф. Сандберг</td>
+<td>David F. Sandberg</td>
+<td>shazam</td>
+<td>5</td></tr>
+<tr>
+<td>Captain Marvel</td>
+<td>Капитан Марвел</td>
+<td>Marvel</td>
+<td>6,9</td>
+<td>2019</td>
+<td>Анна Боден, Райан Флек</td>
+<td>Anna Boden, Ryan Fleck</td>
+<td>captain_marvel</td>
+<td>5</td></tr>
+<tr>
+<td>Aquaman</td>
+<td>Аквамен</td>
+<td>DC</td>
+<td>7,0</td>
+<td>2018</td>
+<td>Джеймс Ван</td>
+<td>James Wan</td>
+<td>aquaman</td>
+<td>4</td></tr>
+<tr>
+<td>Ant-Man and the Wasp</td>
+<td>Человек-муравей и Оса</td>
+<td>Marvel</td>
+<td>7,1</td>
+<td>2018</td>
+<td>Пейтон Рид</td>
+<td>Peyton Reed</td>
+<td>ant-man_and_the_wasp</td>
+<td>4</td></tr>
+<tr>
+<td>Avengers: Infinity War</td>
+<td>Мстители: Война бесконечности</td>
+<td>Marvel</td>
+<td>8,5</td>
+<td>2018</td>
+<td>Энтони Руссо, Джо Руссо</td>
+<td>Anthony Russo, Joe Russo</td>
+<td>avengers_infinity_war</td>
+<td>4</td></tr>
+<tr>
+<td>Black Panther</td>
+<td>Черная пантера</td>
+<td>Marvel</td>
+<td>7,3</td>
+<td>2018</td>
+<td>Райан Куглер</td>
+<td>Ryan Coogler</td>
+<td>black_panther</td>
+<td>4</td></tr>
+<tr>
+<td>Justice League</td>
+<td>Лига Справедливости</td>
+<td>DC</td>
+<td>6,4</td>
+<td>2017</td>
+<td>Зак Снайдер</td>
+<td>Zack Snyder</td>
+<td>justice_league</td>
+<td>5</td></tr>
+<tr>
+<td>Thor: Ragnarok</td>
+<td>Тор: Рагнарёк</td>
+<td>Marvel</td>
+<td>7,9</td>
+<td>2017</td>
+<td>Тайка Вайтити</td>
+<td>Taika Waititi</td>
+<td>thor_ragnarok</td>
+<td>5</td></tr>
+<tr>
+<td>Wonder Woman</td>
+<td>Чудо-женщина</td>
+<td>DC</td>
+<td>7,4</td>
+<td>2017</td>
+<td>Пэтти Дженкинс</td>
+<td>Patty Jenkins</td>
+<td>wonder_woman</td>
+<td>5</td></tr>
+<tr>
+<td>Spider-Man: Homecoming</td>
+<td>Человек-паук: Возвращение домой</td>
+<td>Marvel</td>
+<td>7,4</td>
+<td>2017</td>
+<td>Джон Уоттс</td>
+<td>John Watts</td>
+<td>spider-man_homecoming</td>
+<td>5</td></tr>
+<tr>
+<td>Guardians of the Galaxy Vol. 2</td>
+<td>Стражи Галактики Том 2</td>
+<td>Marvel</td>
+<td>7,6</td>
+<td>2017</td>
+<td>Джеймс Ганн</td>
+<td>James Gunn</td>
+<td>guardians_of_the_galaxy_vol_2</td>
+<td>5</td></tr>
+<tr>
+<td>Doctor Strange</td>
+<td>Доктор Стрэндж</td>
+<td>Marvel</td>
+<td>7,5</td>
+<td>2016</td>
+<td>Скотт Дерриксон</td>
+<td>Scott Derrickson</td>
+<td>doctor_strange</td>
+<td>4</td></tr>
+<tr>
+<td>Suicide Squad</td>
+<td>Отряд Самоубийц</td>
+<td>DC</td>
+<td>6,0</td>
+<td>2016</td>
+<td>Дэвид Эйр</td>
+<td>David Ayer</td>
+<td>suicide_squad</td>
+<td>4</td></tr>
+<tr>
+<td>Captain America: Civil War</td>
+<td>Капитан Америка: Противостояние</td>
+<td>Marvel</td>
+<td>7,8</td>
+<td>2016</td>
+<td>Энтони Руссо, Джо Руссо</td>
+<td>Anthony Russo, Joe Russo</td>
+<td>captain_america_civil_war</td>
+<td>4</td></tr>
+<tr>
+<td>Batman v Superman: Dawn of Justice</td>
+<td>Бэтмен против Супермена: На заре справедливости</td>
+<td>DC</td>
+<td>6,5</td>
+<td>2016</td>
+<td>Зак Снайдер</td>
+<td>Zack Snyder</td>
+<td>batman_v_superman_dawn_of_justice</td>
+<td>4</td></tr>
+<tr>
+<td>Ant-Man</td>
+<td>Человек-муравей</td>
+<td>Marvel</td>
+<td>7,3</td>
+<td>2015</td>
+<td>Пейтон Рид</td>
+<td>Peyton Reed</td>
+<td>ant-man</td>
+<td>2</td></tr>
+<tr>
+<td>Avengers: Age of Ultron</td>
+<td>Мстители: Эра Альтрона</td>
+<td>Marvel</td>
+<td>7,3</td>
+<td>2015</td>
+<td>Джосс Уидон</td>
+<td>Joss Whedon</td>
+<td>avengers_age_of_ultron</td>
+<td>2</td></tr>
+<tr>
+<td>Guardians of the Galaxy</td>
+<td>Стражи Галактики</td>
+<td>Marvel</td>
+<td>8,0</td>
+<td>2014</td>
+<td>Джеймс Ганн</td>
+<td>James Gunn</td>
+<td>guardians_of_the_galaxy</td>
+<td>2</td></tr>
+<tr>
+<td>Captain America: The Winter Soldier</td>
+<td>Капитан Америка: Зимний Солдат</td>
+<td>Marvel</td>
+<td>7,7</td>
+<td>2014</td>
+<td>Энтони Руссо, Джо Руссо</td>
+<td>Anthony Russo, Joe Russo</td>
+<td>captain_america_the_winter_soldier</td>
+<td>2</td></tr>
+<tr>
+<td>Thor: The Dark World</td>
+<td>Тор: Царство тьмы</td>
+<td>Marvel</td>
+<td>6,9</td>
+<td>2013</td>
+<td>Алан Тейлор</td>
+<td>Alan Taylor</td>
+<td>thor_the_dark_world</td>
+<td>3</td></tr>
+<tr>
+<td>Man of Steel</td>
+<td>Еловек из стали</td>
+<td>DC</td>
+<td>7,1</td>
+<td>2013</td>
+<td>Зак Снайдер</td>
+<td>Zack Snyder</td>
+<td>man_of_steel</td>
+<td>3</td></tr>
+<tr>
+<td>Iron Man Three</td>
+<td>Железный человек 3</td>
+<td>Marvel</td>
+<td>7,2</td>
+<td>2013</td>
+<td>Шейн Блэк</td>
+<td>Shane Black</td>
+<td>iron_man_three</td>
+<td>3</td></tr>
+<tr>
+<td>The Dark Knight Rises</td>
+<td>Возрождение Темного Рыцаря</td>
+<td>DC</td>
+<td>8,4</td>
+<td>2012</td>
+<td>Кристофер Нолан</td>
+<td>Christopher Nolan</td>
+<td>the_dark_knight_rises</td>
+<td>2</td></tr>
+<tr>
+<td>The Avengers</td>
+<td>Мстители</td>
+<td>Marvel</td>
+<td>8,0</td>
+<td>2012</td>
+<td>Джосс Уидон</td>
+<td>Joss Whedon</td>
+<td>the_avengers</td>
+<td>2</td></tr>
+<tr>
+<td>Captain America: The First Avenger</td>
+<td>Капитан Америка: Первый мститель</td>
+<td>Marvel</td>
+<td>6,9</td>
+<td>2011</td>
+<td>Джо Джонстон</td>
+<td>Joe Johnston</td>
+<td>captain_america_the_first_avenger</td>
+<td>3</td></tr>
+<tr>
+<td>Green Lantern</td>
+<td>Зеленый Фонарь</td>
+<td>DC</td>
+<td>5,5</td>
+<td>2011</td>
+<td>Мартин Кэмпбелл</td>
+<td>Martin Campbell</td>
+<td>green_lantern</td>
+<td>3</td></tr>
+<tr>
+<td>Thor</td>
+<td>Тор</td>
+<td>Marvel</td>
+<td>7,0</td>
+<td>2011</td>
+<td>Кеннет Брана</td>
+<td>Kenneth Branagh</td>
+<td>thor</td>
+<td>3</td></tr>
+<tr>
+<td>Jonah Hex</td>
+<td>Джона Хекс</td>
+<td>DC</td>
+<td>4,7</td>
+<td>2010</td>
+<td>Джимми Хейуорд</td>
+<td>Jimmy Hayward</td>
+<td>jonah_hex</td>
+<td>2</td></tr>
+<tr>
+<td>Iron Man 2</td>
+<td>Железный человек 2</td>
+<td>Marvel</td>
+<td>7,0</td>
+<td>2010</td>
+<td>Джон Фавро</td>
+<td>Jon Favreau</td>
+<td>iron_man_2</td>
+<td>2</td></tr>
+<tr>
+<td>Watchmen</td>
+<td>Стражи</td>
+<td>DC</td>
+<td>7,6</td>
+<td>2009</td>
+<td>Зак Снайдер</td>
+<td>Zack Snyder</td>
+<td>watchmen</td>
+<td>1</td></tr>
+<tr>
+<td>The Dark Knight</td>
+<td>Темный рыцарь</td>
+<td>DC</td>
+<td>9,0</td>
+<td>2008</td>
+<td>Кристофер Нолан</td>
+<td>Christopher Nolan</td>
+<td>the_dark_knight</td>
+<td>3</td></tr>
+<tr>
+<td>The Incredible Hulk</td>
+<td>Невероятный Халк</td>
+<td>Marvel</td>
+<td>6,7</td>
+<td>2008</td>
+<td>Луи Летерье</td>
+<td>Louis Leterrier</td>
+<td>the_incredible_hulk</td>
+<td>3</td></tr>
+<tr>
+<td>Iron Man</td>
+<td>Железный Человек</td>
+<td>Marvel</td>
+<td>7,9</td>
+<td>2008</td>
+<td>Джон Фавро</td>
+<td>Jon Favreau</td>
+<td>iron_man</td>
+<td>3</td></tr>
+<tr>
+<td>Superman Returns</td>
+<td>Возвращение Супермена</td>
+<td>DC</td>
+<td>6,0</td>
+<td>2006</td>
+<td>Брайан Сингер</td>
+<td>Bryan Singer</td>
+<td>superman_returns</td>
+<td>1</td></tr>
+<tr>
+<td>Batman Begins</td>
+<td>Бэтмен начинается</td>
+<td>DC</td>
+<td>8,2</td>
+<td>2005</td>
+<td>Кристофер Нолан</td>
+<td>Christopher Nolan</td>
+<td>batman_begins</td>
+<td>1</td></tr>
+<tr>
+<td>Catwoman</td>
+<td>Женщина-кошка</td>
+<td>DC</td>
+<td>3,3</td>
+<td>2004</td>
+<td>Питоф</td>
+<td>Pitof</td>
+<td>catwoman</td>
+<td>1</td></tr>
+</tbody></table>
+</small>
+
+    <button class="button is-small mt-4 has-text-weight-normal" id="viewSourceBtn">
+      Исходный
+      текст
+    </button>
+    
+  </div>
+
+
+
+
+
+</div>
+<div class="modal has-background-white" id="viewSource">
+  <div class="modal-background"></div>
+  <div class="modal-content px-2 py-2 has-background-white">
+    <div style="font-family: Menlo, monospace;font-size:0.8rem">---<br />
+title: Табличка<br />
+name: movies_table_ru<br />
+excerpt: |-<br />
+  Тут табличка, из которой сделаны<br />
+  генерации.<br />
+---<br />
+<br />
+Таблица, из которой сделаны генерации в [ примерах ](/+name:examples_intro_ru).<br />
+Возможен горизонтальный скролл, см. внизу. Табличка выведена<br />
+непосредственно из данных, так что в ней видны столбцы, добавленные<br />
+при обработке. Для вывода таблицы удобно [использовать фильтр `to_table`](/+doc:to_table_flt_ru).<br />
+<br />
+<br />
+<br />
+&lt;small class=&quot;wide_table&quot;&gt;<br />
+{{ datasets.examples.movies | to_table }}<br />
+&lt;/small&gt;<br />
+</div>
+  </div>
+  <button class="modal-close is-large" id="unViewSource" aria-label="close"></button>
+</div>
+<script>
+  const B = document.getElementById("viewSourceBtn");
+  const M = document.getElementById("viewSource");
+  const C = document.getElementById("unViewSource");
+  B && B.addEventListener("click", () => M.classList.add("is-active"))
+  C && C.addEventListener("click", () => M.classList.remove("is-active"))
+
+</script>
+<footer class="footer has-background-dark mt-auto" style="color: silver">
+  <div class="content">
+    <div class="container is-max-desktop px-3 is-size-7">
+      <div class="columns">
+        <div class="column m-footer-column py-0 has-text-white content">
+          Сделано Мухой</div>
+        <div class="column m-footer-column py-0 has-text-white content">
+          &copy; 2025...</div>
+        <div class="column m-footer-column py-0 has-text-white content"><p>
+</p></div>
+      </div>
+    </div>
+  </div>
+</footer>
+</body>
+
+</html>

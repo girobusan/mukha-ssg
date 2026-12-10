@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Components :: Mukha SSG</title>
+  <meta property="og:title" content="Components" />
+  <meta property="og:description" content="Interactive Preact blocks that are rendered at build time and come alive in the browser." />
+  <link href="../../_theme/style.css" rel="stylesheet">
+  <link href="../../_theme/highlight/styles/isbl-editor-dark.css" rel="stylesheet">
+  <script src="../../_theme/navbar.js">
+  </script>
+  <script data-location="/en/docs/components_intro.html" src="../../_js/client.js" defer></script>
+  <script src="../../search_client.js"></script>
+  <script src="../../_theme/masonry.js"></script>
+  <script src="../../_theme/highlight/highlight.min.js"></script>
+  <script>hljs.highlightAll();</script>
+  <script type="module">
+    import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+    mermaid.initialize({startOnLoad: true});
+  </script>
+</head>
+
+<body>
+<nav class="navbar is-primary" role="navigation" aria-label="main navigation">
+  <div class="navbar-brand">
+    <span class="navbar-item has-text-weight-bold has-text-white">
+      <a href="../index.html" class="has-text-white">
+        Mukha SSG
+      </a>
+    </span>
+
+    <a role="button" class="navbar-burger" aria-label="menu" aria-expanded="false" data-target="navbarMenu">
+      <span aria-hidden="true"></span>
+      <span aria-hidden="true"></span>
+      <span aria-hidden="true"></span>
+      <span aria-hidden="true"></span>
+    </a>
+  </div>
+  <div id="navbarMenu" class="navbar-menu has-text-white">
+    <div class="navbar-start"></div>
+
+    <div class="navbar-end">
+      <a class="navbar-item has-text-white" href="index.html">
+        Documentation
+      </a>
+      <a class="navbar-item has-text-white" href="../examples/index.html">
+        Examples
+      </a>
+      <div class="navbar-item">
+        <input type="text" data-role="lunr-search" class="input is-small is-rounded"
+          placeholder="Search"></input>
+      </div></div>
+  </div>
+</nav>
+
+
+<div class="container my-6 px-3 is-max-tablet" data-pagefind-body>
+
+  <nav class="breadcrumb has-arrow-separator is-small" aria-label="breadcrumbs">
+  <ul>
+    <!-- <li><a href="../../index.html">🏠</a></li> -->
+    <li><a href="../index.html">Mukha</a></li>
+    <li><a href="index.html">Documentation</a></li>
+  </ul>
+</nav>
+
+<h1 class="title is-1">Components</h1>
+<!--en-->
+
+  <div class="content mb-6">
+    <p>Components are a way to put not just markup but a <strong>live interactive block</strong>
+into a page: a counter, a filter, a gallery with switching. They are written in
+<a href="https://preactjs.com/">Preact</a> with the
+<a href="https://github.com/developit/htm">htm</a> template literal, not in Nunjucks.</p>
+<p>They work in two stages:</p>
+<ol>
+<li><strong>At build time</strong> the component is called like an ordinary function and its
+result becomes an HTML string. That HTML ends up in the generated page, so
+the site stays static: search engines and browsers without JavaScript see
+finished markup.</li>
+<li><strong>In the browser</strong> a small client script finds such blocks, loads the
+required module and &quot;brings the markup to life&quot; — wiring event handlers and
+state. This process is called <strong>hydration</strong>.</li>
+</ol>
+<p>With JavaScript disabled the page still looks correct — the blocks simply will
+not react to input.</p>
+<h2>Requirements</h2>
+<ul>
+<li><strong>The Java Script API must be enabled.</strong> The
+<a href="config.html">configuration file</a> needs <code>js_api: true</code>, and the
+template needs the <code>{{ jsapi }}</code> tag. Without it components
+render but never come alive.</li>
+<li><strong>CommonJS only.</strong> Component modules use <code>require()</code> and <code>module.exports</code>.
+The <code>import</code>/<code>export</code> syntax is not supported.</li>
+<li>Components are part of theming and development, so they require some
+JavaScript knowledge. Ordinary content does not need them.</li>
+</ul>
+<h2>Where components live</h2>
+<p>The <a href="site_dir.html">site directory</a> has a <code>components</code> folder:</p>
+<pre><code>site
+  |
+  components
+       |
+       counter.js        ← module: exports components
+       counter.css       ← asset: just copied to the site
+       chart
+            |
+            chart.js     ← modules may be nested in subdirectories
+            data.json
+</code></pre>
+<p>Files with the <code>.js</code>, <code>.mjs</code> and <code>.cjs</code> extensions are <strong>modules</strong>: components
+are taken from them. Everything else is an <strong>asset</strong>: it is copied to the site
+under <code>/_js/lib/components/</code> and is available to components through
+<code>require()</code>. Subdirectories are supported at any depth.</p>
+<h2>The simplest component</h2>
+<p>The file <code>site/components/hello.js</code>:</p>
+<pre><code class="language-javascript"><span class="hljs-keyword">const</span> { html } = <span class="hljs-built_in">require</span>(<span class="hljs-string">&quot;htm/preact&quot;</span>);
+
+<span class="hljs-keyword">function</span> <span class="hljs-title function_">Hello</span>(<span class="hljs-params">{ name = <span class="hljs-string">&quot;nobody&quot;</span> }</span>) {
+  <span class="hljs-keyword">return</span> html`<span class="language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">p</span> <span class="hljs-attr">class</span>=<span class="hljs-string">&quot;hello&quot;</span>&gt;</span>Hello, </span><span class="hljs-subst">${name}</span><span class="language-xml">!<span class="hljs-tag">&lt;/<span class="hljs-name">p</span>&gt;</span>`</span>;
+}
+
+<span class="hljs-variable language_">module</span>.<span class="hljs-property">exports</span> = { <span class="hljs-title class_">Hello</span> };
+</code></pre>
+<p>Usage in page content or in a template:</p>
+<pre><code class="language-jinja">{% component &quot;Hello&quot; , name=&quot;World&quot; %}
+</code></pre>
+<p>The result in the generated HTML:</p>
+<pre><code class="language-html"><span class="hljs-tag">&lt;<span class="hljs-name">div</span> <span class="hljs-attr">class</span>=<span class="hljs-string">&quot;Mukha_hydration_required Hello_root&quot;</span>
+     <span class="hljs-attr">data-component-name</span>=<span class="hljs-string">&quot;Hello&quot;</span>
+     <span class="hljs-attr">data-component-id</span>=<span class="hljs-string">&quot;1&quot;</span>
+     <span class="hljs-attr">data-do-rehydrate</span>=<span class="hljs-string">&quot;true&quot;</span>
+     <span class="hljs-attr">data-props-encoded</span>=<span class="hljs-string">&quot;%7B%22name%22%3A%22World%22%7D&quot;</span>&gt;</span>
+  <span class="hljs-tag">&lt;<span class="hljs-name">p</span> <span class="hljs-attr">class</span>=<span class="hljs-string">&quot;hello&quot;</span>&gt;</span>Hello, World!<span class="hljs-tag">&lt;/<span class="hljs-name">p</span>&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">div</span>&gt;</span>
+</code></pre>
+<p>The wrapper contains ordinary HTML rendered at build time. The <code>data-*</code>
+attributes tell the client how to find the block, which component it is and
+with which parameters it should be brought to life.</p>
+<h2>What next</h2>
+<ul>
+<li>How to write components, include styles and images — <a href="components_writing.html">Writing a
+component</a>.</li>
+<li>How to access data and page context from a component — <a href="components_system.html">The system
+module</a>.</li>
+</ul>
+<h2>Known limitations</h2>
+<ul>
+<li><strong>A typo in a component name breaks the whole page.</strong> When a component is
+not found, Mukha prints a warning to the console, but the page content
+disappears entirely (an empty <code>&lt;body&gt;</code> is left in the HTML). Check names
+after renames.</li>
+<li><strong>Component CSS is only injected into templates that end with
+<code>&lt;/body&gt;&lt;/html&gt;</code>.</strong> If your <code>index.njk</code> has no closing tags, the styles never
+reach the page.</li>
+<li><strong>Components require <code>js_api: true</code>.</strong> Without it blocks stay static.</li>
+<li>In preview mode (<code>-w</code>) the internal component identifiers accumulate across
+rebuilds. This does not affect the rendered page, but the numbers in
+<code>data-component-id</code> keep growing.</li>
+</ul>
+
+    <button class="button is-small mt-4 has-text-weight-normal" id="viewSourceBtn">
+      Page source
+    </button>
+    
+  </div>
+
+
+
+
+
+</div>
+<div class="modal has-background-white" id="viewSource">
+  <div class="modal-background"></div>
+  <div class="modal-content px-2 py-2 has-background-white">
+    <div style="font-family: Menlo, monospace;font-size:0.8rem">---<br />
+title: &quot;Components&quot;<br />
+doc: components_intro_en<br />
+excerpt: |-<br />
+  Interactive Preact blocks that are rendered<br />
+  at build time and come alive in the browser.<br />
+---<br />
+<br />
+Components are a way to put not just markup but a **live interactive block**<br />
+into a page: a counter, a filter, a gallery with switching. They are written in<br />
+[Preact](https://preactjs.com/) with the<br />
+[htm](https://github.com/developit/htm) template literal, not in Nunjucks.<br />
+<br />
+They work in two stages:<br />
+<br />
+1. **At build time** the component is called like an ordinary function and its<br />
+   result becomes an HTML string. That HTML ends up in the generated page, so<br />
+   the site stays static: search engines and browsers without JavaScript see<br />
+   finished markup.<br />
+2. **In the browser** a small client script finds such blocks, loads the<br />
+   required module and &quot;brings the markup to life&quot; — wiring event handlers and<br />
+   state. This process is called **hydration**.<br />
+<br />
+With JavaScript disabled the page still looks correct — the blocks simply will<br />
+not react to input.<br />
+<br />
+## Requirements<br />
+<br />
+- **The Java Script API must be enabled.** The<br />
+  [configuration file](/+doc:config_file_en) needs `js_api: true`, and the<br />
+  template needs the {% raw %}`{{ jsapi }}`{% endraw %} tag. Without it components<br />
+  render but never come alive.<br />
+- **CommonJS only.** Component modules use `require()` and `module.exports`.<br />
+  The `import`/`export` syntax is not supported.<br />
+- Components are part of theming and development, so they require some<br />
+  JavaScript knowledge. Ordinary content does not need them.<br />
+<br />
+## Where components live<br />
+<br />
+The [site directory](/+doc:site_dir_en) has a `components` folder:<br />
+<br />
+```<br />
+site<br />
+  |<br />
+  components<br />
+       |<br />
+       counter.js        ← module: exports components<br />
+       counter.css       ← asset: just copied to the site<br />
+       chart<br />
+            |<br />
+            chart.js     ← modules may be nested in subdirectories<br />
+            data.json<br />
+```<br />
+<br />
+Files with the `.js`, `.mjs` and `.cjs` extensions are **modules**: components<br />
+are taken from them. Everything else is an **asset**: it is copied to the site<br />
+under `/_js/lib/components/` and is available to components through<br />
+`require()`. Subdirectories are supported at any depth.<br />
+<br />
+## The simplest component<br />
+<br />
+The file `site/components/hello.js`:<br />
+<br />
+```javascript<br />
+const { html } = require(&quot;htm/preact&quot;);<br />
+<br />
+function Hello({ name = &quot;nobody&quot; }) {<br />
+  return html`&lt;p class=&quot;hello&quot;&gt;Hello, ${name}!&lt;/p&gt;`;<br />
+}<br />
+<br />
+module.exports = { Hello };<br />
+```<br />
+<br />
+Usage in page content or in a template:<br />
+<br />
+{% raw %}<br />
+```jinja<br />
+{% component &quot;Hello&quot; , name=&quot;World&quot; %}<br />
+```<br />
+{% endraw %}<br />
+<br />
+The result in the generated HTML:<br />
+<br />
+```html<br />
+&lt;div class=&quot;Mukha_hydration_required Hello_root&quot;<br />
+     data-component-name=&quot;Hello&quot;<br />
+     data-component-id=&quot;1&quot;<br />
+     data-do-rehydrate=&quot;true&quot;<br />
+     data-props-encoded=&quot;%7B%22name%22%3A%22World%22%7D&quot;&gt;<br />
+  &lt;p class=&quot;hello&quot;&gt;Hello, World!&lt;/p&gt;<br />
+&lt;/div&gt;<br />
+```<br />
+<br />
+The wrapper contains ordinary HTML rendered at build time. The `data-*`<br />
+attributes tell the client how to find the block, which component it is and<br />
+with which parameters it should be brought to life.<br />
+<br />
+## What next<br />
+<br />
+- How to write components, include styles and images — [Writing a<br />
+  component](/+doc:components_writing_en).<br />
+- How to access data and page context from a component — [The system<br />
+  module](/+doc:components_system_en).<br />
+<br />
+## Known limitations<br />
+<br />
+- **A typo in a component name breaks the whole page.** When a component is<br />
+  not found, Mukha prints a warning to the console, but the page content<br />
+  disappears entirely (an empty `&lt;body&gt;` is left in the HTML). Check names<br />
+  after renames.<br />
+- **Component CSS is only injected into templates that end with<br />
+  `&lt;/body&gt;&lt;/html&gt;`.** If your `index.njk` has no closing tags, the styles never<br />
+  reach the page.<br />
+- **Components require `js_api: true`.** Without it blocks stay static.<br />
+- In preview mode (`-w`) the internal component identifiers accumulate across<br />
+  rebuilds. This does not affect the rendered page, but the numbers in<br />
+  `data-component-id` keep growing.<br />
+</div>
+  </div>
+  <button class="modal-close is-large" id="unViewSource" aria-label="close"></button>
+</div>
+<script>
+  const B = document.getElementById("viewSourceBtn");
+  const M = document.getElementById("viewSource");
+  const C = document.getElementById("unViewSource");
+  B && B.addEventListener("click", () => M.classList.add("is-active"))
+  C && C.addEventListener("click", () => M.classList.remove("is-active"))
+
+</script>
+<footer class="footer has-background-dark mt-auto" style="color: silver">
+  <div class="content">
+    <div class="container is-max-desktop px-3 is-size-7">
+      <div class="columns">
+        <div class="column m-footer-column py-0 has-text-white content">
+          Made with Mukha</div>
+        <div class="column m-footer-column py-0 has-text-white content">
+          &copy; 2025...</div>
+        <div class="column m-footer-column py-0 has-text-white content"><p>
+</p></div>
+      </div>
+    </div>
+  </div>
+</footer>
+</body>
+
+</html>

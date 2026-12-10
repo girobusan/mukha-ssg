@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Документация :: Mukha SSG</title>
+  <meta property="og:title" content="Документация" />
+  <meta property="og:description" content="Docs" />
+  <link href="../../_theme/style.css" rel="stylesheet">
+  <link href="../../_theme/highlight/styles/isbl-editor-dark.css" rel="stylesheet">
+  <script src="../../_theme/navbar.js">
+  </script>
+  <script data-location="/ru/docs/index.html" src="../../_js/client.js" defer></script>
+  <script src="../../search_client.js"></script>
+  <script src="../../_theme/masonry.js"></script>
+  <script src="../../_theme/highlight/highlight.min.js"></script>
+  <script>hljs.highlightAll();</script>
+  <script type="module">
+    import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+    mermaid.initialize({startOnLoad: true});
+  </script>
+</head>
+
+<body>
+<nav class="navbar is-primary" role="navigation" aria-label="main navigation">
+  <div class="navbar-brand">
+    <span class="navbar-item has-text-weight-bold has-text-white">
+      <a href="../index.html" class="has-text-white">
+        Mukha SSG
+      </a>
+    </span>
+
+    <a role="button" class="navbar-burger" aria-label="menu" aria-expanded="false" data-target="navbarMenu">
+      <span aria-hidden="true"></span>
+      <span aria-hidden="true"></span>
+      <span aria-hidden="true"></span>
+      <span aria-hidden="true"></span>
+    </a>
+  </div>
+  <div id="navbarMenu" class="navbar-menu has-text-white">
+    <div class="navbar-start"></div>
+
+    <div class="navbar-end">
+      <a class="navbar-item has-text-white" href="javascript:;">
+        Документация
+      </a>
+      <a class="navbar-item has-text-white" href="../examples/index.html">
+        Примеры
+      </a>
+      <div class="navbar-item">
+        <input type="text" data-role="lunr-search" class="input is-small is-rounded"
+          placeholder="Поиск"></input>
+      </div></div>
+  </div>
+</nav>
+
+
+<div class="container my-6 px-3 is-max-tablet" data-pagefind-body>
+
+  <nav class="breadcrumb has-arrow-separator is-small" aria-label="breadcrumbs">
+  <ul>
+    <!-- <li><a href="../../index.html">🏠</a></li> -->
+    <li><a href="../index.html">Муха</a></li>
+  </ul>
+</nav>
+
+<h1 class="title is-1">Документация</h1>
+<!--ru-->
+
+  <div class="content mb-6">
+    <h2>Начало работы</h2>
+<ul>
+<li><a href="intro.html">О проекте</a></li>
+<li><a href="install.html">Установка</a></li>
+<li><a href="create_site.html">Создание сайта</a></li>
+<li><a href="watch_mode.html">Режим предпросмотра</a></li>
+<li><a href="change_theme.html">Смена темы оформления</a></li>
+<li><a href="cli.html">Использование командной строки</a></li>
+<li><a href="site_dir.html">Структура директории сайта</a></li>
+<li><a href="config.html">Конфигурационный файл сайта</a></li>
+</ul>
+<h2>Редактирование контента</h2>
+<ul>
+<li><a href="markdown.html">Формат страницы</a></li>
+<li><a href="links.html">Ссылки</a></li>
+<li><a href="inserts.html">Вставки</a></li>
+</ul>
+<h2>Шаблоны</h2>
+<ul>
+<li><a href="templating.html">Темы и шаблоны</a></li>
+<li><a href="template_vars.html">Переменные шаблона</a></li>
+<li><a href="lister.html">Объект lister</a></li>
+<li><a href="file_obj.html">Объект file</a></li>
+<li><a href="page_obj.html">Объект page (страница)</a></li>
+<li><a href="pagination.html">Страницы и пагинация</a></li>
+<li><a href="to_table.html">Фильтр to_table</a></li>
+</ul>
+<h2>Компоненты</h2>
+<ul>
+<li><a href="components_intro.html">Компоненты</a></li>
+<li><a href="components_writing.html">Написание компонента</a></li>
+<li><a href="components_system.html">Системный модуль</a></li>
+</ul>
+<h2>Данные</h2>
+<ul>
+<li><a href="data_basic.html">Подключение данных</a></li>
+<li><a href="data_config_tasks.html">Обработка данных</a></li>
+<li><a href="data_config.html">Пример конфигурационного файла данных</a></li>
+<li style="color: silver">data_in_template.md</li>
+<li><a href="data2js.html">Сохранение данных для клиентских скриптов</a></li>
+<li><a href="data_config_short_syntax.html">Сокращенный синтаксис конфигурационного файла данных</a></li>
+</ul>
+<h2>Java Script API</h2>
+<ul>
+<li><a href="js_api.html">Java Script API</a></li>
+</ul>
+<h2>Встроенный поиск</h2>
+<ul>
+<li><a href="search.html">Встроенный поиск</a></li>
+</ul>
+<h2>Интеграции</h2>
+<ul>
+<li><a href="gulp_integration.html">Интеграция с gulp</a></li>
+<li><a href="hooks.html">Хуки</a></li>
+</ul>
+
+    <button class="button is-small mt-4 has-text-weight-normal" id="viewSourceBtn">
+      Исходный
+      текст
+    </button>
+    
+  </div>
+
+
+
+
+
+</div>
+<div class="modal has-background-white" id="viewSource">
+  <div class="modal-background"></div>
+  <div class="modal-content px-2 py-2 has-background-white">
+    <div style="font-family: Menlo, monospace;font-size:0.8rem">---<br />
+title: Документация<br />
+excerpt: Docs<br />
+menuitem: 2<br />
+hide_list: true<br />
+---<br />
+<br />
+{% for unit in datasets.contents %}<br />
+<br />
+&lt;h2&gt;{{ unit.title.ru }}&lt;/h2&gt;<br />
+&lt;ul&gt;<br />
+{% for P in unit.pages %}<br />
+{% set PPath = &quot;/ru/docs/&quot; + P.replace(&quot;.md&quot; , &quot;.html&quot;) %}<br />
+{% set PG = list.getByPath(PPath) %}<br />
+{% if PG %}<br />
+&lt;li&gt;&lt;a href=&quot;{{PPath}}&quot;&gt;{{PG.meta.title}}&lt;/a&gt;&lt;/li&gt;<br />
+{% else %}<br />
+&lt;li style=&quot;color: silver&quot;&gt;{{P}}&lt;/li&gt;<br />
+{% endif %}<br />
+{% endfor %}<br />
+&lt;/ul&gt;<br />
+{% endfor %}<br />
+</div>
+  </div>
+  <button class="modal-close is-large" id="unViewSource" aria-label="close"></button>
+</div>
+<script>
+  const B = document.getElementById("viewSourceBtn");
+  const M = document.getElementById("viewSource");
+  const C = document.getElementById("unViewSource");
+  B && B.addEventListener("click", () => M.classList.add("is-active"))
+  C && C.addEventListener("click", () => M.classList.remove("is-active"))
+
+</script>
+<footer class="footer has-background-dark mt-auto" style="color: silver">
+  <div class="content">
+    <div class="container is-max-desktop px-3 is-size-7">
+      <div class="columns">
+        <div class="column m-footer-column py-0 has-text-white content">
+          Сделано Мухой</div>
+        <div class="column m-footer-column py-0 has-text-white content">
+          &copy; 2025...</div>
+        <div class="column m-footer-column py-0 has-text-white content"><p>
+</p></div>
+      </div>
+    </div>
+  </div>
+</footer>
+</body>
+
+</html>

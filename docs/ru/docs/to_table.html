@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Фильтр to_table :: Mukha SSG</title>
+  <meta property="og:title" content="Фильтр to_table" />
+  <meta property="og:description" content="Кроме стандартных фильтров Nunjucks , в Мухе доступен фильтр, выводящий табличный набор данных в виде таблицы. В самом простом варианте используется так:" />
+  <link href="../../_theme/style.css" rel="stylesheet">
+  <link href="../../_theme/highlight/styles/isbl-editor-dark.css" rel="stylesheet">
+  <script src="../../_theme/navbar.js">
+  </script>
+  <script data-location="/ru/docs/to_table.html" src="../../_js/client.js" defer></script>
+  <script src="../../search_client.js"></script>
+  <script src="../../_theme/masonry.js"></script>
+  <script src="../../_theme/highlight/highlight.min.js"></script>
+  <script>hljs.highlightAll();</script>
+  <script type="module">
+    import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+    mermaid.initialize({startOnLoad: true});
+  </script>
+</head>
+
+<body>
+<nav class="navbar is-primary" role="navigation" aria-label="main navigation">
+  <div class="navbar-brand">
+    <span class="navbar-item has-text-weight-bold has-text-white">
+      <a href="../index.html" class="has-text-white">
+        Mukha SSG
+      </a>
+    </span>
+
+    <a role="button" class="navbar-burger" aria-label="menu" aria-expanded="false" data-target="navbarMenu">
+      <span aria-hidden="true"></span>
+      <span aria-hidden="true"></span>
+      <span aria-hidden="true"></span>
+      <span aria-hidden="true"></span>
+    </a>
+  </div>
+  <div id="navbarMenu" class="navbar-menu has-text-white">
+    <div class="navbar-start"></div>
+
+    <div class="navbar-end">
+      <a class="navbar-item has-text-white" href="index.html">
+        Документация
+      </a>
+      <a class="navbar-item has-text-white" href="../examples/index.html">
+        Примеры
+      </a>
+      <div class="navbar-item">
+        <input type="text" data-role="lunr-search" class="input is-small is-rounded"
+          placeholder="Поиск"></input>
+      </div></div>
+  </div>
+</nav>
+
+
+<div class="container my-6 px-3 is-max-tablet" data-pagefind-body>
+
+  <nav class="breadcrumb has-arrow-separator is-small" aria-label="breadcrumbs">
+  <ul>
+    <!-- <li><a href="../../index.html">🏠</a></li> -->
+    <li><a href="../index.html">Муха</a></li>
+    <li><a href="index.html">Документация</a></li>
+  </ul>
+</nav>
+
+<h1 class="title is-1">Фильтр to_table</h1>
+<!--ru-->
+
+  <div class="content mb-6">
+    <p>Кроме <a href="https://mozilla.github.io/nunjucks/templating.html#builtin-filters"> стандартных фильтров Nunjucks </a>, в Мухе доступен фильтр,
+выводящий табличный набор данных в виде таблицы. В самом простом
+варианте используется так:</p>
+<pre><code>{{ data.dataset.myTable | to_table }}
+</code></pre>
+<p> Фильтр принимает дополнительные параметр — список колонок, которые
+надо вывести и список заголовков (заголовки — с версии 0.1.8b, см. внизу). Например, можно вывести из <a href="../examples/movie_table.html"> этой таблички </a> только часть столбцов,
+чтобы уместить на странице:</p>
+<pre><code>{{ data.datasets.examples.movies | to_table([&quot;name_ru&quot;,&quot;director_ru&quot;]) }}
+</code></pre>
+<p>Получится так:</p>
+<p><small><table></p>
+<thead><tr><th>name_ru</th><th>director_ru</th></tr></thead><tbody><tr>
+<td>Черная пантера: Ваканда навсегда</td>
+<td>Райан Куглер</td></tr>
+<tr>
+<td>Черный Адам</td>
+<td>Жауме Кольет-Серра</td></tr>
+<tr>
+<td>Тор: Любовь и гром</td>
+<td>Тайка Вайтити</td></tr>
+<tr>
+<td>Доктор Стрэндж в мультивселенной безумия</td>
+<td>Сэм Рэйми</td></tr>
+<tr>
+<td>Бэтмен</td>
+<td>Мэтт Ривз</td></tr>
+<tr>
+<td>Человек-паук: Нет пути домой</td>
+<td>Джон Уоттс</td></tr>
+<tr>
+<td>Вечные</td>
+<td>Хлоя Чжао</td></tr>
+<tr>
+<td>Шан-Чи и легенда о десяти кольцах</td>
+<td>Дестин Дэниел Креттон</td></tr>
+<tr>
+<td>Отряд Самоубийц</td>
+<td>Джеймс Ганн</td></tr>
+<tr>
+<td>Черная Вдова</td>
+<td>Кейт Шортланд</td></tr>
+<tr>
+<td>Лига справедливости Зака ​​Снайдера</td>
+<td>Зак Снайдер</td></tr>
+<tr>
+<td>Чудо-женщина 1984</td>
+<td>Пэтти Дженкинс</td></tr>
+<tr>
+<td>Хищные птицы и Потрясающая история Харли Квинн</td>
+<td>Кэти Янь</td></tr>
+<tr>
+<td>Джокер</td>
+<td>Тодд Филлипс</td></tr>
+<tr>
+<td>Человек-паук: Вдали от дома</td>
+<td>Джон Уоттс</td></tr>
+<tr>
+<td>Мстители: Финал</td>
+<td>Энтони Руссо, Джо Руссо</td></tr>
+<tr>
+<td>Шазам!</td>
+<td>Дэвид Ф. Сандберг</td></tr>
+<tr>
+<td>Капитан Марвел</td>
+<td>Анна Боден, Райан Флек</td></tr>
+<tr>
+<td>Аквамен</td>
+<td>Джеймс Ван</td></tr>
+<tr>
+<td>Человек-муравей и Оса</td>
+<td>Пейтон Рид</td></tr>
+<tr>
+<td>Мстители: Война бесконечности</td>
+<td>Энтони Руссо, Джо Руссо</td></tr>
+<tr>
+<td>Черная пантера</td>
+<td>Райан Куглер</td></tr>
+<tr>
+<td>Лига Справедливости</td>
+<td>Зак Снайдер</td></tr>
+<tr>
+<td>Тор: Рагнарёк</td>
+<td>Тайка Вайтити</td></tr>
+<tr>
+<td>Чудо-женщина</td>
+<td>Пэтти Дженкинс</td></tr>
+<tr>
+<td>Человек-паук: Возвращение домой</td>
+<td>Джон Уоттс</td></tr>
+<tr>
+<td>Стражи Галактики Том 2</td>
+<td>Джеймс Ганн</td></tr>
+<tr>
+<td>Доктор Стрэндж</td>
+<td>Скотт Дерриксон</td></tr>
+<tr>
+<td>Отряд Самоубийц</td>
+<td>Дэвид Эйр</td></tr>
+<tr>
+<td>Капитан Америка: Противостояние</td>
+<td>Энтони Руссо, Джо Руссо</td></tr>
+<tr>
+<td>Бэтмен против Супермена: На заре справедливости</td>
+<td>Зак Снайдер</td></tr>
+<tr>
+<td>Человек-муравей</td>
+<td>Пейтон Рид</td></tr>
+<tr>
+<td>Мстители: Эра Альтрона</td>
+<td>Джосс Уидон</td></tr>
+<tr>
+<td>Стражи Галактики</td>
+<td>Джеймс Ганн</td></tr>
+<tr>
+<td>Капитан Америка: Зимний Солдат</td>
+<td>Энтони Руссо, Джо Руссо</td></tr>
+<tr>
+<td>Тор: Царство тьмы</td>
+<td>Алан Тейлор</td></tr>
+<tr>
+<td>Еловек из стали</td>
+<td>Зак Снайдер</td></tr>
+<tr>
+<td>Железный человек 3</td>
+<td>Шейн Блэк</td></tr>
+<tr>
+<td>Возрождение Темного Рыцаря</td>
+<td>Кристофер Нолан</td></tr>
+<tr>
+<td>Мстители</td>
+<td>Джосс Уидон</td></tr>
+<tr>
+<td>Капитан Америка: Первый мститель</td>
+<td>Джо Джонстон</td></tr>
+<tr>
+<td>Зеленый Фонарь</td>
+<td>Мартин Кэмпбелл</td></tr>
+<tr>
+<td>Тор</td>
+<td>Кеннет Брана</td></tr>
+<tr>
+<td>Джона Хекс</td>
+<td>Джимми Хейуорд</td></tr>
+<tr>
+<td>Железный человек 2</td>
+<td>Джон Фавро</td></tr>
+<tr>
+<td>Стражи</td>
+<td>Зак Снайдер</td></tr>
+<tr>
+<td>Темный рыцарь</td>
+<td>Кристофер Нолан</td></tr>
+<tr>
+<td>Невероятный Халк</td>
+<td>Луи Летерье</td></tr>
+<tr>
+<td>Железный Человек</td>
+<td>Джон Фавро</td></tr>
+<tr>
+<td>Возвращение Супермена</td>
+<td>Брайан Сингер</td></tr>
+<tr>
+<td>Бэтмен начинается</td>
+<td>Кристофер Нолан</td></tr>
+<tr>
+<td>Женщина-кошка</td>
+<td>Питоф</td></tr>
+</tbody></table></small>
+<p>А можно «переименовать» колонки:</p>
+<pre><code>{{ data.datasets.examples.movies | to_table([&quot;name_ru&quot;,&quot;director_ru&quot;] , [&quot;Название&quot; , &quot;Режиссер&quot;]) }}
+</code></pre>
+<p><small><table></p>
+<thead><tr><th>Название</th><th>Режиссер</th></tr></thead><tbody><tr>
+<td>Черная пантера: Ваканда навсегда</td>
+<td>Райан Куглер</td></tr>
+<tr>
+<td>Черный Адам</td>
+<td>Жауме Кольет-Серра</td></tr>
+<tr>
+<td>Тор: Любовь и гром</td>
+<td>Тайка Вайтити</td></tr>
+<tr>
+<td>Доктор Стрэндж в мультивселенной безумия</td>
+<td>Сэм Рэйми</td></tr>
+<tr>
+<td>Бэтмен</td>
+<td>Мэтт Ривз</td></tr>
+<tr>
+<td>Человек-паук: Нет пути домой</td>
+<td>Джон Уоттс</td></tr>
+<tr>
+<td>Вечные</td>
+<td>Хлоя Чжао</td></tr>
+<tr>
+<td>Шан-Чи и легенда о десяти кольцах</td>
+<td>Дестин Дэниел Креттон</td></tr>
+<tr>
+<td>Отряд Самоубийц</td>
+<td>Джеймс Ганн</td></tr>
+<tr>
+<td>Черная Вдова</td>
+<td>Кейт Шортланд</td></tr>
+<tr>
+<td>Лига справедливости Зака ​​Снайдера</td>
+<td>Зак Снайдер</td></tr>
+<tr>
+<td>Чудо-женщина 1984</td>
+<td>Пэтти Дженкинс</td></tr>
+<tr>
+<td>Хищные птицы и Потрясающая история Харли Квинн</td>
+<td>Кэти Янь</td></tr>
+<tr>
+<td>Джокер</td>
+<td>Тодд Филлипс</td></tr>
+<tr>
+<td>Человек-паук: Вдали от дома</td>
+<td>Джон Уоттс</td></tr>
+<tr>
+<td>Мстители: Финал</td>
+<td>Энтони Руссо, Джо Руссо</td></tr>
+<tr>
+<td>Шазам!</td>
+<td>Дэвид Ф. Сандберг</td></tr>
+<tr>
+<td>Капитан Марвел</td>
+<td>Анна Боден, Райан Флек</td></tr>
+<tr>
+<td>Аквамен</td>
+<td>Джеймс Ван</td></tr>
+<tr>
+<td>Человек-муравей и Оса</td>
+<td>Пейтон Рид</td></tr>
+<tr>
+<td>Мстители: Война бесконечности</td>
+<td>Энтони Руссо, Джо Руссо</td></tr>
+<tr>
+<td>Черная пантера</td>
+<td>Райан Куглер</td></tr>
+<tr>
+<td>Лига Справедливости</td>
+<td>Зак Снайдер</td></tr>
+<tr>
+<td>Тор: Рагнарёк</td>
+<td>Тайка Вайтити</td></tr>
+<tr>
+<td>Чудо-женщина</td>
+<td>Пэтти Дженкинс</td></tr>
+<tr>
+<td>Человек-паук: Возвращение домой</td>
+<td>Джон Уоттс</td></tr>
+<tr>
+<td>Стражи Галактики Том 2</td>
+<td>Джеймс Ганн</td></tr>
+<tr>
+<td>Доктор Стрэндж</td>
+<td>Скотт Дерриксон</td></tr>
+<tr>
+<td>Отряд Самоубийц</td>
+<td>Дэвид Эйр</td></tr>
+<tr>
+<td>Капитан Америка: Противостояние</td>
+<td>Энтони Руссо, Джо Руссо</td></tr>
+<tr>
+<td>Бэтмен против Супермена: На заре справедливости</td>
+<td>Зак Снайдер</td></tr>
+<tr>
+<td>Человек-муравей</td>
+<td>Пейтон Рид</td></tr>
+<tr>
+<td>Мстители: Эра Альтрона</td>
+<td>Джосс Уидон</td></tr>
+<tr>
+<td>Стражи Галактики</td>
+<td>Джеймс Ганн</td></tr>
+<tr>
+<td>Капитан Америка: Зимний Солдат</td>
+<td>Энтони Руссо, Джо Руссо</td></tr>
+<tr>
+<td>Тор: Царство тьмы</td>
+<td>Алан Тейлор</td></tr>
+<tr>
+<td>Еловек из стали</td>
+<td>Зак Снайдер</td></tr>
+<tr>
+<td>Железный человек 3</td>
+<td>Шейн Блэк</td></tr>
+<tr>
+<td>Возрождение Темного Рыцаря</td>
+<td>Кристофер Нолан</td></tr>
+<tr>
+<td>Мстители</td>
+<td>Джосс Уидон</td></tr>
+<tr>
+<td>Капитан Америка: Первый мститель</td>
+<td>Джо Джонстон</td></tr>
+<tr>
+<td>Зеленый Фонарь</td>
+<td>Мартин Кэмпбелл</td></tr>
+<tr>
+<td>Тор</td>
+<td>Кеннет Брана</td></tr>
+<tr>
+<td>Джона Хекс</td>
+<td>Джимми Хейуорд</td></tr>
+<tr>
+<td>Железный человек 2</td>
+<td>Джон Фавро</td></tr>
+<tr>
+<td>Стражи</td>
+<td>Зак Снайдер</td></tr>
+<tr>
+<td>Темный рыцарь</td>
+<td>Кристофер Нолан</td></tr>
+<tr>
+<td>Невероятный Халк</td>
+<td>Луи Летерье</td></tr>
+<tr>
+<td>Железный Человек</td>
+<td>Джон Фавро</td></tr>
+<tr>
+<td>Возвращение Супермена</td>
+<td>Брайан Сингер</td></tr>
+<tr>
+<td>Бэтмен начинается</td>
+<td>Кристофер Нолан</td></tr>
+<tr>
+<td>Женщина-кошка</td>
+<td>Питоф</td></tr>
+</tbody></table></small>
+
+    <button class="button is-small mt-4 has-text-weight-normal" id="viewSourceBtn">
+      Исходный
+      текст
+    </button>
+    
+  </div>
+
+
+
+
+
+</div>
+<div class="modal has-background-white" id="viewSource">
+  <div class="modal-background"></div>
+  <div class="modal-content px-2 py-2 has-background-white">
+    <div style="font-family: Menlo, monospace;font-size:0.8rem">---<br />
+title: Фильтр to_table<br />
+doc: to_table_flt_ru<br />
+---<br />
+<br />
+Кроме [ стандартных фильтров Nunjucks ](https://mozilla.github.io/nunjucks/templating.html#builtin-filters), в Мухе доступен фильтр,<br />
+выводящий табличный набор данных в виде таблицы. В самом простом<br />
+варианте используется так:<br />
+<br />
+{% raw %}<br />
+<br />
+```<br />
+{{ data.dataset.myTable | to_table }}<br />
+```<br />
+<br />
+{% endraw %}<br />
+<br />
+ Фильтр принимает дополнительные параметр — список колонок, которые<br />
+надо вывести и список заголовков (заголовки — с версии 0.1.8b, см. внизу). Например, можно вывести из [ этой таблички ](/+name:movies_table_ru) только часть столбцов,<br />
+чтобы уместить на странице:<br />
+{% raw %}<br />
+<br />
+```<br />
+{{ data.datasets.examples.movies | to_table([&quot;name_ru&quot;,&quot;director_ru&quot;]) }}<br />
+```<br />
+<br />
+{% endraw %}<br />
+<br />
+Получится так:<br />
+<br />
+&lt;small&gt;{{ data.datasets.examples.movies | to_table([&quot;name_ru&quot;,&quot;director_ru&quot;]) }}&lt;/small&gt;<br />
+<br />
+А можно «переименовать» колонки:<br />
+<br />
+{% raw %}<br />
+<br />
+```<br />
+{{ data.datasets.examples.movies | to_table([&quot;name_ru&quot;,&quot;director_ru&quot;] , [&quot;Название&quot; , &quot;Режиссер&quot;]) }}<br />
+```<br />
+<br />
+{% endraw %}<br />
+<br />
+&lt;small&gt;{{ data.datasets.examples.movies | to_table([&quot;name_ru&quot;,&quot;director_ru&quot;] , [&quot;Название&quot; , &quot;Режиссер&quot;]) }}&lt;/small&gt;<br />
+<br />
+<br />
+</div>
+  </div>
+  <button class="modal-close is-large" id="unViewSource" aria-label="close"></button>
+</div>
+<script>
+  const B = document.getElementById("viewSourceBtn");
+  const M = document.getElementById("viewSource");
+  const C = document.getElementById("unViewSource");
+  B && B.addEventListener("click", () => M.classList.add("is-active"))
+  C && C.addEventListener("click", () => M.classList.remove("is-active"))
+
+</script>
+<footer class="footer has-background-dark mt-auto" style="color: silver">
+  <div class="content">
+    <div class="container is-max-desktop px-3 is-size-7">
+      <div class="columns">
+        <div class="column m-footer-column py-0 has-text-white content">
+          Сделано Мухой</div>
+        <div class="column m-footer-column py-0 has-text-white content">
+          &copy; 2025...</div>
+        <div class="column m-footer-column py-0 has-text-white content"><p>
+</p></div>
+      </div>
+    </div>
+  </div>
+</footer>
+</body>
+
+</html>

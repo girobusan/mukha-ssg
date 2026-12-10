@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Компоненты :: Mukha SSG</title>
+  <meta property="og:title" content="Компоненты" />
+  <meta property="og:description" content="Интерактивные блоки на Preact, которые рендерятся при генерации сайта и «оживают» в браузере." />
+  <link href="../../_theme/style.css" rel="stylesheet">
+  <link href="../../_theme/highlight/styles/isbl-editor-dark.css" rel="stylesheet">
+  <script src="../../_theme/navbar.js">
+  </script>
+  <script data-location="/ru/docs/components_intro.html" src="../../_js/client.js" defer></script>
+  <script src="../../search_client.js"></script>
+  <script src="../../_theme/masonry.js"></script>
+  <script src="../../_theme/highlight/highlight.min.js"></script>
+  <script>hljs.highlightAll();</script>
+  <script type="module">
+    import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+    mermaid.initialize({startOnLoad: true});
+  </script>
+</head>
+
+<body>
+<nav class="navbar is-primary" role="navigation" aria-label="main navigation">
+  <div class="navbar-brand">
+    <span class="navbar-item has-text-weight-bold has-text-white">
+      <a href="../index.html" class="has-text-white">
+        Mukha SSG
+      </a>
+    </span>
+
+    <a role="button" class="navbar-burger" aria-label="menu" aria-expanded="false" data-target="navbarMenu">
+      <span aria-hidden="true"></span>
+      <span aria-hidden="true"></span>
+      <span aria-hidden="true"></span>
+      <span aria-hidden="true"></span>
+    </a>
+  </div>
+  <div id="navbarMenu" class="navbar-menu has-text-white">
+    <div class="navbar-start"></div>
+
+    <div class="navbar-end">
+      <a class="navbar-item has-text-white" href="index.html">
+        Документация
+      </a>
+      <a class="navbar-item has-text-white" href="../examples/index.html">
+        Примеры
+      </a>
+      <div class="navbar-item">
+        <input type="text" data-role="lunr-search" class="input is-small is-rounded"
+          placeholder="Поиск"></input>
+      </div></div>
+  </div>
+</nav>
+
+
+<div class="container my-6 px-3 is-max-tablet" data-pagefind-body>
+
+  <nav class="breadcrumb has-arrow-separator is-small" aria-label="breadcrumbs">
+  <ul>
+    <!-- <li><a href="../../index.html">🏠</a></li> -->
+    <li><a href="../index.html">Муха</a></li>
+    <li><a href="index.html">Документация</a></li>
+  </ul>
+</nav>
+
+<h1 class="title is-1">Компоненты</h1>
+<!--ru-->
+
+  <div class="content mb-6">
+    <p>Компоненты — это способ вставить в страницу не просто разметку, а <strong>живой
+интерактивный блок</strong>: счётчик, фильтр, галерею с переключением. Пишутся они
+на <a href="https://preactjs.com/">Preact</a> с шаблонным литералом
+<a href="https://github.com/developit/htm">htm</a>, а не на Nunjucks.</p>
+<p>Работают они в два этапа:</p>
+<ol>
+<li><strong>При генерации сайта</strong> компонент вызывается как обычная функция и его
+результат превращается в HTML-строку. Этот HTML попадает в готовую
+страницу — то есть сайт остаётся статическим, поисковики и браузеры без
+JavaScript видят готовую разметку.</li>
+<li><strong>В браузере</strong> небольшой клиентский скрипт находит такие блоки, загружает
+нужный модуль и «оживляет» разметку — подключает обработчики событий и
+состояние. Этот процесс называется <strong>гидратацией</strong> (hydration).</li>
+</ol>
+<p>Если JavaScript отключён, страница всё равно выглядит правильно — просто
+блоки не будут реагировать на действия.</p>
+<h2>Требования</h2>
+<ul>
+<li><strong>Java Script API должен быть включён.</strong> В <a href="config.html">конфигурационном
+файле</a> нужна опция <code>js_api: true</code>, а в шаблоне —
+тег <code>{{ jsapi }}</code>. Без этого компоненты отрендерятся,
+но не оживут.</li>
+<li><strong>Только CommonJS.</strong> Модули компонентов используют <code>require()</code> и
+<code>module.exports</code>. Синтаксис <code>import</code>/<code>export</code> не поддерживается.</li>
+<li>Компоненты — часть темы и разработки, поэтому требуют понимания
+JavaScript. Для обычного контента они не нужны.</li>
+</ul>
+<h2>Где лежат компоненты</h2>
+<p>В <a href="site_dir.html">директории сайта</a> есть каталог <code>components</code>:</p>
+<pre><code>site
+  |
+  components
+       |
+       counter.js        ← модуль: экспортирует компоненты
+       counter.css       ← ассет: просто копируется на сайт
+       chart
+            |
+            chart.js     ← модули можно раскладывать по подкаталогам
+            data.json
+</code></pre>
+<p>Файлы с расширением <code>.js</code>, <code>.mjs</code> и <code>.cjs</code> считаются <strong>модулями</strong>: из них
+берутся функции-компоненты. Всё остальное — <strong>ассеты</strong>: они копируются на
+сайт в <code>/_js/lib/components/</code> и доступны компонентам через <code>require()</code>.
+Подкаталоги поддерживаются на любую глубину.</p>
+<h2>Простейший компонент</h2>
+<p>Файл <code>site/components/hello.js</code>:</p>
+<pre><code class="language-javascript"><span class="hljs-keyword">const</span> { html } = <span class="hljs-built_in">require</span>(<span class="hljs-string">&quot;htm/preact&quot;</span>);
+
+<span class="hljs-keyword">function</span> <span class="hljs-title function_">Hello</span>(<span class="hljs-params">{ name = <span class="hljs-string">&quot;nobody&quot;</span> }</span>) {
+  <span class="hljs-keyword">return</span> html`<span class="language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">p</span> <span class="hljs-attr">class</span>=<span class="hljs-string">&quot;hello&quot;</span>&gt;</span>Hello, </span><span class="hljs-subst">${name}</span><span class="language-xml">!<span class="hljs-tag">&lt;/<span class="hljs-name">p</span>&gt;</span>`</span>;
+}
+
+<span class="hljs-variable language_">module</span>.<span class="hljs-property">exports</span> = { <span class="hljs-title class_">Hello</span> };
+</code></pre>
+<p>Использование в контенте страницы или в шаблоне:</p>
+<pre><code class="language-jinja">{% component &quot;Hello&quot; , name=&quot;World&quot; %}
+</code></pre>
+<p>Результат в готовом HTML:</p>
+<pre><code class="language-html"><span class="hljs-tag">&lt;<span class="hljs-name">div</span> <span class="hljs-attr">class</span>=<span class="hljs-string">&quot;Mukha_hydration_required Hello_root&quot;</span>
+     <span class="hljs-attr">data-component-name</span>=<span class="hljs-string">&quot;Hello&quot;</span>
+     <span class="hljs-attr">data-component-id</span>=<span class="hljs-string">&quot;1&quot;</span>
+     <span class="hljs-attr">data-do-rehydrate</span>=<span class="hljs-string">&quot;true&quot;</span>
+     <span class="hljs-attr">data-props-encoded</span>=<span class="hljs-string">&quot;%7B%22name%22%3A%22World%22%7D&quot;</span>&gt;</span>
+  <span class="hljs-tag">&lt;<span class="hljs-name">p</span> <span class="hljs-attr">class</span>=<span class="hljs-string">&quot;hello&quot;</span>&gt;</span>Hello, World!<span class="hljs-tag">&lt;/<span class="hljs-name">p</span>&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">div</span>&gt;</span>
+</code></pre>
+<p>Внутри обёртки — обычный HTML, отрендеренный на этапе генерации. Атрибуты
+<code>data-*</code> нужны клиенту, чтобы найти блок и понять, какой компонент и с
+какими параметрами его оживлять.</p>
+<h2>Что ещё нужно знать</h2>
+<ul>
+<li>Как писать компоненты, подключать стили и картинки — <a href="components_writing.html">Написание
+компонента</a>.</li>
+<li>Как получить доступ к данным и контексту страницы из компонента —
+<a href="components_system.html">Системный модуль</a>.</li>
+</ul>
+<h2>Известные ограничения</h2>
+<ul>
+<li><strong>Опечатка в имени компонента ломает всю страницу.</strong> Если компонент не
+найден, Муха выводит предупреждение в консоль, но контент страницы
+пропадает целиком (в HTML остаётся пустой <code>&lt;body&gt;</code>). Проверяйте имена
+после переименований.</li>
+<li><strong>CSS компонентов подключается только к шаблонам, которые заканчиваются
+на <code>&lt;/body&gt;&lt;/html&gt;</code>.</strong> Если у вашего <code>index.njk</code> нет закрывающих тегов,
+стили не попадут на страницу.</li>
+<li><strong>Компоненты требуют <code>js_api: true</code>.</strong> Без него блоки останутся
+статичными.</li>
+<li>В режиме предпросмотра (<code>-w</code>) внутренние идентификаторы компонентов
+накапливаются между пересборками. На вид страницы это не влияет, но
+номера <code>data-component-id</code> растут.</li>
+</ul>
+
+    <button class="button is-small mt-4 has-text-weight-normal" id="viewSourceBtn">
+      Исходный
+      текст
+    </button>
+    
+  </div>
+
+
+
+
+
+</div>
+<div class="modal has-background-white" id="viewSource">
+  <div class="modal-background"></div>
+  <div class="modal-content px-2 py-2 has-background-white">
+    <div style="font-family: Menlo, monospace;font-size:0.8rem">---<br />
+title: &quot;Компоненты&quot;<br />
+doc: components_intro_ru<br />
+excerpt: |-<br />
+  Интерактивные блоки на Preact, которые рендерятся<br />
+  при генерации сайта и «оживают» в браузере.<br />
+---<br />
+<br />
+Компоненты — это способ вставить в страницу не просто разметку, а **живой<br />
+интерактивный блок**: счётчик, фильтр, галерею с переключением. Пишутся они<br />
+на [Preact](https://preactjs.com/) с шаблонным литералом<br />
+[htm](https://github.com/developit/htm), а не на Nunjucks.<br />
+<br />
+Работают они в два этапа:<br />
+<br />
+1. **При генерации сайта** компонент вызывается как обычная функция и его<br />
+   результат превращается в HTML-строку. Этот HTML попадает в готовую<br />
+   страницу — то есть сайт остаётся статическим, поисковики и браузеры без<br />
+   JavaScript видят готовую разметку.<br />
+2. **В браузере** небольшой клиентский скрипт находит такие блоки, загружает<br />
+   нужный модуль и «оживляет» разметку — подключает обработчики событий и<br />
+   состояние. Этот процесс называется **гидратацией** (hydration).<br />
+<br />
+Если JavaScript отключён, страница всё равно выглядит правильно — просто<br />
+блоки не будут реагировать на действия.<br />
+<br />
+## Требования<br />
+<br />
+- **Java Script API должен быть включён.** В [конфигурационном<br />
+  файле](/+doc:config_file_ru) нужна опция `js_api: true`, а в шаблоне —<br />
+  тег {% raw %}`{{ jsapi }}`{% endraw %}. Без этого компоненты отрендерятся,<br />
+  но не оживут.<br />
+- **Только CommonJS.** Модули компонентов используют `require()` и<br />
+  `module.exports`. Синтаксис `import`/`export` не поддерживается.<br />
+- Компоненты — часть темы и разработки, поэтому требуют понимания<br />
+  JavaScript. Для обычного контента они не нужны.<br />
+<br />
+## Где лежат компоненты<br />
+<br />
+В [директории сайта](/+doc:site_dir_ru) есть каталог `components`:<br />
+<br />
+```<br />
+site<br />
+  |<br />
+  components<br />
+       |<br />
+       counter.js        ← модуль: экспортирует компоненты<br />
+       counter.css       ← ассет: просто копируется на сайт<br />
+       chart<br />
+            |<br />
+            chart.js     ← модули можно раскладывать по подкаталогам<br />
+            data.json<br />
+```<br />
+<br />
+Файлы с расширением `.js`, `.mjs` и `.cjs` считаются **модулями**: из них<br />
+берутся функции-компоненты. Всё остальное — **ассеты**: они копируются на<br />
+сайт в `/_js/lib/components/` и доступны компонентам через `require()`.<br />
+Подкаталоги поддерживаются на любую глубину.<br />
+<br />
+## Простейший компонент<br />
+<br />
+Файл `site/components/hello.js`:<br />
+<br />
+```javascript<br />
+const { html } = require(&quot;htm/preact&quot;);<br />
+<br />
+function Hello({ name = &quot;nobody&quot; }) {<br />
+  return html`&lt;p class=&quot;hello&quot;&gt;Hello, ${name}!&lt;/p&gt;`;<br />
+}<br />
+<br />
+module.exports = { Hello };<br />
+```<br />
+<br />
+Использование в контенте страницы или в шаблоне:<br />
+<br />
+{% raw %}<br />
+```jinja<br />
+{% component &quot;Hello&quot; , name=&quot;World&quot; %}<br />
+```<br />
+{% endraw %}<br />
+<br />
+Результат в готовом HTML:<br />
+<br />
+```html<br />
+&lt;div class=&quot;Mukha_hydration_required Hello_root&quot;<br />
+     data-component-name=&quot;Hello&quot;<br />
+     data-component-id=&quot;1&quot;<br />
+     data-do-rehydrate=&quot;true&quot;<br />
+     data-props-encoded=&quot;%7B%22name%22%3A%22World%22%7D&quot;&gt;<br />
+  &lt;p class=&quot;hello&quot;&gt;Hello, World!&lt;/p&gt;<br />
+&lt;/div&gt;<br />
+```<br />
+<br />
+Внутри обёртки — обычный HTML, отрендеренный на этапе генерации. Атрибуты<br />
+`data-*` нужны клиенту, чтобы найти блок и понять, какой компонент и с<br />
+какими параметрами его оживлять.<br />
+<br />
+## Что ещё нужно знать<br />
+<br />
+- Как писать компоненты, подключать стили и картинки — [Написание<br />
+  компонента](/+doc:components_writing_ru).<br />
+- Как получить доступ к данным и контексту страницы из компонента —<br />
+  [Системный модуль](/+doc:components_system_ru).<br />
+<br />
+## Известные ограничения<br />
+<br />
+- **Опечатка в имени компонента ломает всю страницу.** Если компонент не<br />
+  найден, Муха выводит предупреждение в консоль, но контент страницы<br />
+  пропадает целиком (в HTML остаётся пустой `&lt;body&gt;`). Проверяйте имена<br />
+  после переименований.<br />
+- **CSS компонентов подключается только к шаблонам, которые заканчиваются<br />
+  на `&lt;/body&gt;&lt;/html&gt;`.** Если у вашего `index.njk` нет закрывающих тегов,<br />
+  стили не попадут на страницу.<br />
+- **Компоненты требуют `js_api: true`.** Без него блоки останутся<br />
+  статичными.<br />
+- В режиме предпросмотра (`-w`) внутренние идентификаторы компонентов<br />
+  накапливаются между пересборками. На вид страницы это не влияет, но<br />
+  номера `data-component-id` растут.<br />
+</div>
+  </div>
+  <button class="modal-close is-large" id="unViewSource" aria-label="close"></button>
+</div>
+<script>
+  const B = document.getElementById("viewSourceBtn");
+  const M = document.getElementById("viewSource");
+  const C = document.getElementById("unViewSource");
+  B && B.addEventListener("click", () => M.classList.add("is-active"))
+  C && C.addEventListener("click", () => M.classList.remove("is-active"))
+
+</script>
+<footer class="footer has-background-dark mt-auto" style="color: silver">
+  <div class="content">
+    <div class="container is-max-desktop px-3 is-size-7">
+      <div class="columns">
+        <div class="column m-footer-column py-0 has-text-white content">
+          Сделано Мухой</div>
+        <div class="column m-footer-column py-0 has-text-white content">
+          &copy; 2025...</div>
+        <div class="column m-footer-column py-0 has-text-white content"><p>
+</p></div>
+      </div>
+    </div>
+  </div>
+</footer>
+</body>
+
+</html>

@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Links :: Mukha SSG</title>
+  <meta property="og:title" content="Links" />
+  <meta property="og:description" content="In function arguments, metadata, and texts, Mukha recognizes root-relative links to documents on the site:" />
+  <link href="../../_theme/style.css" rel="stylesheet">
+  <link href="../../_theme/highlight/styles/isbl-editor-dark.css" rel="stylesheet">
+  <script src="../../_theme/navbar.js">
+  </script>
+  <script data-location="/en/docs/links.html" src="../../_js/client.js" defer></script>
+  <script src="../../search_client.js"></script>
+  <script src="../../_theme/masonry.js"></script>
+  <script src="../../_theme/highlight/highlight.min.js"></script>
+  <script>hljs.highlightAll();</script>
+  <script type="module">
+    import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+    mermaid.initialize({startOnLoad: true});
+  </script>
+</head>
+
+<body>
+<nav class="navbar is-primary" role="navigation" aria-label="main navigation">
+  <div class="navbar-brand">
+    <span class="navbar-item has-text-weight-bold has-text-white">
+      <a href="../index.html" class="has-text-white">
+        Mukha SSG
+      </a>
+    </span>
+
+    <a role="button" class="navbar-burger" aria-label="menu" aria-expanded="false" data-target="navbarMenu">
+      <span aria-hidden="true"></span>
+      <span aria-hidden="true"></span>
+      <span aria-hidden="true"></span>
+      <span aria-hidden="true"></span>
+    </a>
+  </div>
+  <div id="navbarMenu" class="navbar-menu has-text-white">
+    <div class="navbar-start"></div>
+
+    <div class="navbar-end">
+      <a class="navbar-item has-text-white" href="index.html">
+        Documentation
+      </a>
+      <a class="navbar-item has-text-white" href="../examples/index.html">
+        Examples
+      </a>
+      <div class="navbar-item">
+        <input type="text" data-role="lunr-search" class="input is-small is-rounded"
+          placeholder="Search"></input>
+      </div></div>
+  </div>
+</nav>
+
+
+<div class="container my-6 px-3 is-max-tablet" data-pagefind-body>
+
+  <nav class="breadcrumb has-arrow-separator is-small" aria-label="breadcrumbs">
+  <ul>
+    <!-- <li><a href="../../index.html">🏠</a></li> -->
+    <li><a href="../index.html">Mukha</a></li>
+    <li><a href="index.html">Documentation</a></li>
+  </ul>
+</nav>
+
+<h1 class="title is-1">Links</h1>
+<!--en-->
+
+  <div class="content mb-6">
+    <p>In function arguments, metadata, and texts, Mukha recognizes root-relative links to documents on the site:</p>
+<pre><code class="language-html">/path/to/file.html
+</code></pre>
+<p>Such links will be replaced with relative ones during post-processing. Links in other formats are not recognized. Don't forget the leading slash!</p>
+<h2>&quot;Smart&quot; Links</h2>
+<p>In texts, you can also use &quot;smart&quot; links — to reference a document not by its location on the site, but by the value of its metadata. For example:</p>
+<pre><code class="language-markdown">[<span class="hljs-string">Link</span>](<span class="hljs-link">/+id:1001</span>)
+</code></pre>
+<p>This is a link to a document whose metadata contains something like:</p>
+<pre><code class="language-yaml"><span class="hljs-meta">---</span>
+<span class="hljs-attr">title:</span> <span class="hljs-string">One</span> <span class="hljs-string">thousand</span> <span class="hljs-string">one</span>
+<span class="hljs-attr">id:</span> <span class="hljs-number">1001</span>
+<span class="hljs-meta">---
+</span></code></pre>
+<p>It starts with <code>/+</code>, followed by the metadata field name and after the colon <strong>without a space</strong> — the value. During HTML post-processing, Mukha will search for a file with this field/value combination, and if found, the link will be replaced with the actual one.</p>
+
+    <button class="button is-small mt-4 has-text-weight-normal" id="viewSourceBtn">
+      Page source
+    </button>
+    
+  </div>
+
+
+
+
+
+</div>
+<div class="modal has-background-white" id="viewSource">
+  <div class="modal-background"></div>
+  <div class="modal-content px-2 py-2 has-background-white">
+    <div style="font-family: Menlo, monospace;font-size:0.8rem">---<br />
+title: &quot;Links&quot;<br />
+tags: <br />
+date: &quot;2025.07.21 18:48&quot;<br />
+id: c18ce128da9181719b1d4c2924a6d1f4<br />
+---<br />
+<br />
+In function arguments, metadata, and texts, Mukha recognizes root-relative links to documents on the site:<br />
+<br />
+```html<br />
+/path/to/file.html<br />
+```<br />
+<br />
+Such links will be replaced with relative ones during post-processing. Links in other formats are not recognized. Don&#39;t forget the leading slash!<br />
+<br />
+## &quot;Smart&quot; Links<br />
+<br />
+In texts, you can also use &quot;smart&quot; links — to reference a document not by its location on the site, but by the value of its metadata. For example:<br />
+<br />
+```markdown<br />
+[Link](/+id:1001)<br />
+```<br />
+This is a link to a document whose metadata contains something like:<br />
+<br />
+```yaml<br />
+---<br />
+title: One thousand one<br />
+id: 1001<br />
+---<br />
+```<br />
+<br />
+It starts with `/+`, followed by the metadata field name and after the colon **without a space** — the value. During HTML post-processing, Mukha will search for a file with this field/value combination, and if found, the link will be replaced with the actual one.<br />
+<br />
+</div>
+  </div>
+  <button class="modal-close is-large" id="unViewSource" aria-label="close"></button>
+</div>
+<script>
+  const B = document.getElementById("viewSourceBtn");
+  const M = document.getElementById("viewSource");
+  const C = document.getElementById("unViewSource");
+  B && B.addEventListener("click", () => M.classList.add("is-active"))
+  C && C.addEventListener("click", () => M.classList.remove("is-active"))
+
+</script>
+<footer class="footer has-background-dark mt-auto" style="color: silver">
+  <div class="content">
+    <div class="container is-max-desktop px-3 is-size-7">
+      <div class="columns">
+        <div class="column m-footer-column py-0 has-text-white content">
+          Made with Mukha</div>
+        <div class="column m-footer-column py-0 has-text-white content">
+          &copy; 2025...</div>
+        <div class="column m-footer-column py-0 has-text-white content"><p>
+</p></div>
+      </div>
+    </div>
+  </div>
+</footer>
+</body>
+
+</html>

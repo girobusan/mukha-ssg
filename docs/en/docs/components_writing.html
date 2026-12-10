@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Writing a component :: Mukha SSG</title>
+  <meta property="og:title" content="Writing a component" />
+  <meta property="og:image" content="https://example.site/_js/lib/components/pics/logo.png" />
+  <meta property="og:description" content="Modules, dependencies, assets, props and static components." />
+  <link href="../../_theme/style.css" rel="stylesheet">
+  <link href="../../_theme/highlight/styles/isbl-editor-dark.css" rel="stylesheet">
+  <script src="../../_theme/navbar.js">
+  </script>
+  <script data-location="/en/docs/components_writing.html" src="../../_js/client.js" defer></script>
+  <script src="../../search_client.js"></script>
+  <script src="../../_theme/masonry.js"></script>
+  <script src="../../_theme/highlight/highlight.min.js"></script>
+  <script>hljs.highlightAll();</script>
+  <script type="module">
+    import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+    mermaid.initialize({startOnLoad: true});
+  </script>
+</head>
+
+<body>
+<nav class="navbar is-primary" role="navigation" aria-label="main navigation">
+  <div class="navbar-brand">
+    <span class="navbar-item has-text-weight-bold has-text-white">
+      <a href="../index.html" class="has-text-white">
+        Mukha SSG
+      </a>
+    </span>
+
+    <a role="button" class="navbar-burger" aria-label="menu" aria-expanded="false" data-target="navbarMenu">
+      <span aria-hidden="true"></span>
+      <span aria-hidden="true"></span>
+      <span aria-hidden="true"></span>
+      <span aria-hidden="true"></span>
+    </a>
+  </div>
+  <div id="navbarMenu" class="navbar-menu has-text-white">
+    <div class="navbar-start"></div>
+
+    <div class="navbar-end">
+      <a class="navbar-item has-text-white" href="index.html">
+        Documentation
+      </a>
+      <a class="navbar-item has-text-white" href="../examples/index.html">
+        Examples
+      </a>
+      <div class="navbar-item">
+        <input type="text" data-role="lunr-search" class="input is-small is-rounded"
+          placeholder="Search"></input>
+      </div></div>
+  </div>
+</nav>
+
+
+<div class="container my-6 px-3 is-max-tablet" data-pagefind-body>
+
+  <nav class="breadcrumb has-arrow-separator is-small" aria-label="breadcrumbs">
+  <ul>
+    <!-- <li><a href="../../index.html">🏠</a></li> -->
+    <li><a href="../index.html">Mukha</a></li>
+    <li><a href="index.html">Documentation</a></li>
+  </ul>
+</nav>
+
+<h1 class="title is-1">Writing a component</h1>
+<!--en-->
+
+  <div class="content mb-6">
+    <p>Everything you need to write components. For the general introduction see
+<a href="components_intro.html">Components</a>.</p>
+<hr>
+<h2>The module</h2>
+<p>A component is a function exported from a module under a name. That export
+name is the component name used in templates:</p>
+<pre><code class="language-javascript"><span class="hljs-comment">// site/components/counter.js</span>
+<span class="hljs-keyword">const</span> { html } = <span class="hljs-built_in">require</span>(<span class="hljs-string">&quot;htm/preact&quot;</span>);
+<span class="hljs-keyword">const</span> { useState } = <span class="hljs-built_in">require</span>(<span class="hljs-string">&quot;preact/hooks&quot;</span>);
+
+<span class="hljs-keyword">function</span> <span class="hljs-title function_">Counter</span>(<span class="hljs-params">{ start = <span class="hljs-number">0</span> }</span>) {
+  <span class="hljs-keyword">const</span> [count, setCount] = <span class="hljs-title function_">useState</span>(start);
+  <span class="hljs-keyword">return</span> html`<span class="language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">div</span> <span class="hljs-attr">class</span>=<span class="hljs-string">&quot;counter&quot;</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">button</span> <span class="hljs-attr">onclick</span>=</span></span><span class="hljs-subst">${() =&gt; setCount(count - <span class="hljs-number">1</span>)}</span><span class="language-xml"><span class="hljs-tag">&gt;</span>−<span class="hljs-tag">&lt;/<span class="hljs-name">button</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">b</span>&gt;</span></span><span class="hljs-subst">${count}</span><span class="language-xml"><span class="hljs-tag">&lt;/<span class="hljs-name">b</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">button</span> <span class="hljs-attr">onclick</span>=</span></span><span class="hljs-subst">${() =&gt; setCount(count + <span class="hljs-number">1</span>)}</span><span class="language-xml"><span class="hljs-tag">&gt;</span>+<span class="hljs-tag">&lt;/<span class="hljs-name">button</span>&gt;</span>
+  <span class="hljs-tag">&lt;/<span class="hljs-name">div</span>&gt;</span>`</span>;
+}
+
+<span class="hljs-variable language_">module</span>.<span class="hljs-property">exports</span> = { <span class="hljs-title class_">Counter</span> };
+</code></pre>
+<pre><code class="language-jinja">{% component &quot;Counter&quot; , start=10 %}
+</code></pre>
+<p>A single module may export several functions — those are several different
+components.</p>
+<pre><code class="language-javascript"><span class="hljs-variable language_">module</span>.<span class="hljs-property">exports</span> = { <span class="hljs-title class_">Counter</span>, <span class="hljs-title class_">Digits</span>, <span class="hljs-title class_">Button</span> };
+</code></pre>
+<h3>CommonJS only</h3>
+<p>Component modules are executed as CommonJS. <code>import</code> and <code>export</code> fail during
+dependency parsing:</p>
+<pre><code>'import' and 'export' may appear only with 'sourceType: module'
+</code></pre>
+<p>Build aborts at that point. Use <code>require()</code> and <code>module.exports</code>.</p>
+<hr>
+<h2>Dependencies</h2>
+<p><code>require()</code> inside a component supports two kinds of paths.</p>
+<h3>Your own files</h3>
+<p>Relative paths are resolved from the file that calls them:</p>
+<pre><code class="language-javascript"><span class="hljs-keyword">const</span> { html } = <span class="hljs-built_in">require</span>(<span class="hljs-string">&quot;htm/preact&quot;</span>);
+<span class="hljs-keyword">const</span> { <span class="hljs-title class_">Digits</span> } = <span class="hljs-built_in">require</span>(<span class="hljs-string">&quot;./digits.js&quot;</span>);       <span class="hljs-comment">// neighbouring module</span>
+<span class="hljs-keyword">const</span> img = <span class="hljs-built_in">require</span>(<span class="hljs-string">&quot;./pics/logo.png&quot;</span>);           <span class="hljs-comment">// asset</span>
+<span class="hljs-built_in">require</span>(<span class="hljs-string">&quot;./counter.css&quot;</span>);                         <span class="hljs-comment">// styles</span>
+</code></pre>
+<p>Subdirectories work at any depth: <code>require(&quot;../shared/button.js&quot;)</code>.</p>
+<h3>Built-in modules</h3>
+<p>Available without installing:</p>
+<table>
+<thead>
+<tr>
+<th>module</th>
+<th>what it gives</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>preact</code></td>
+<td><code>h</code>, <code>render</code>, <code>hydrate</code></td>
+</tr>
+<tr>
+<td><code>preact/hooks</code></td>
+<td><code>useState</code>, <code>useEffect</code>, <code>useRef</code>, <code>useMemo</code> and the other hooks</td>
+</tr>
+<tr>
+<td><code>htm/preact</code></td>
+<td><code>html</code> — the template literal bound to <code>h</code></td>
+</tr>
+<tr>
+<td><code>mukha-system</code></td>
+<td>access to data and page context, see <a href="components_system.html">the system module</a></td>
+</tr>
+<tr>
+<td><code>do-not-hydrate</code></td>
+<td>disables hydration for a module, see below</td>
+</tr>
+</tbody>
+</table>
+<p>Note that <code>preact</code> is an <strong>object</strong> (<code>typeof require(&quot;preact&quot;)</code> gives
+<code>&quot;object&quot;</code>), while <code>preact/hooks</code> and <code>htm/preact</code> are modules with functions.</p>
+<p><strong>An unresolvable <code>require()</code> breaks module loading.</strong> Mukha prints:</p>
+<pre><code>Some components are not loaded:
+can not satisfy requirements for mycomponent.js
+Not found or circular deps: some-package
+</code></pre>
+<p>and the module is not loaded — the component does not render and the page
+content disappears. External npm packages are not supported: only the built-in
+modules and files inside <code>components/</code>.</p>
+<hr>
+<h2>Assets</h2>
+<p>Anything inside <code>components/</code> without a <code>.js</code>, <code>.mjs</code> or <code>.cjs</code> extension is an
+asset. Assets are copied to the site under <code>/_js/lib/components/</code>, keeping the
+subdirectory structure.</p>
+<p><code>require()</code> of an asset returns <strong>the site path</strong>, not its content:</p>
+<pre><code class="language-javascript"><span class="hljs-keyword">const</span> img = <span class="hljs-built_in">require</span>(<span class="hljs-string">&quot;./pics/logo.png&quot;</span>);
+<span class="hljs-comment">// img === &quot;/_js/lib/components/pics/logo.png&quot;</span>
+
+<span class="hljs-keyword">function</span> <span class="hljs-title function_">Logo</span>(<span class="hljs-params"></span>) {
+  <span class="hljs-keyword">return</span> html`<span class="language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">img</span> <span class="hljs-attr">src</span>=</span></span><span class="hljs-subst">${img}</span><span class="language-xml"><span class="hljs-tag"> <span class="hljs-attr">alt</span>=<span class="hljs-string">&quot;logo&quot;</span> /&gt;</span>`</span>;
+}
+</code></pre>
+<p>The path is root-relative, which is fine here: at build time Mukha rewrites
+<code>src</code>, <code>href</code> and <code>poster</code> into relative paths — including inside components.
+On a page below the first level you get
+<code>../_js/lib/components/pics/logo.png</code>, and the image loads.</p>
+<p><strong>The same path must not be used in JavaScript code</strong>, for example to inject
+into <code>style</code> or to pass to <code>fetch()</code>. There it stays absolute and breaks if the
+site lives in a subdirectory. For markup links use it as is; for code use
+<a href="js_api.html"><code>Mukha.relPath</code></a>.</p>
+<hr>
+<h2>Styles</h2>
+<p>There are two ways to include CSS.</p>
+<h3>Required from a component</h3>
+<pre><code class="language-javascript"><span class="hljs-built_in">require</span>(<span class="hljs-string">&quot;./counter.css&quot;</span>);
+</code></pre>
+<p>Mukha collects every CSS file required by the components <strong>of that page</strong> and
+adds a <code>&lt;link rel=&quot;stylesheet&quot;&gt;</code> to the end of the document. Styles of one page
+do not leak into another.</p>
+<p><strong>Limitation:</strong> injection happens before the <code>&lt;/body&gt;&lt;/html&gt;</code> at the end of the
+file. If your <code>index.njk</code> does not end with those tags, styles are not
+included. Check the generated HTML when styling does not apply.</p>
+<h3>Put the file into the theme</h3>
+<p>If the styles are needed site-wide, it is simpler to put them into
+<code>config/themes/&lt;theme&gt;/assets/</code> and link them from the template, like ordinary
+theme CSS. That way does not depend on components.</p>
+<hr>
+<h2>Props</h2>
+<p>Props are passed in the tag as named arguments:</p>
+<pre><code class="language-jinja">{% component &quot;Card&quot; , title=&quot;Heading&quot;, weight=3, tags=page.meta.tags %}
+</code></pre>
+<p>Note the <strong>comma</strong> between arguments. Value types are ordinary: strings,
+numbers, arrays, page objects and listers.</p>
+<pre><code class="language-javascript"><span class="hljs-keyword">function</span> <span class="hljs-title function_">Card</span>(<span class="hljs-params">{ title, weight = <span class="hljs-number">1</span>, tags = [] }</span>) {
+  <span class="hljs-keyword">return</span> html`<span class="language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">div</span> <span class="hljs-attr">class</span>=<span class="hljs-string">&quot;card&quot;</span> <span class="hljs-attr">data-weight</span>=</span></span><span class="hljs-subst">${weight}</span><span class="language-xml"><span class="hljs-tag">&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">h3</span>&gt;</span></span><span class="hljs-subst">${title}</span><span class="language-xml"><span class="hljs-tag">&lt;/<span class="hljs-name">h3</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">ul</span>&gt;</span></span><span class="hljs-subst">${tags.map(t =&gt; html`<span class="language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">li</span>&gt;</span></span><span class="hljs-subst">${t.meta.title}</span><span class="language-xml"><span class="hljs-tag">&lt;/<span class="hljs-name">li</span>&gt;</span>`</span>)}</span><span class="language-xml"><span class="hljs-tag">&lt;/<span class="hljs-name">ul</span>&gt;</span>
+  <span class="hljs-tag">&lt;/<span class="hljs-name">div</span>&gt;</span>`</span>;
+}
+</code></pre>
+<h3>How props reach the browser</h3>
+<ul>
+<li>If the serialized props are shorter than 300 characters, they are encoded
+right into the <code>data-props-encoded</code> attribute.</li>
+<li>If longer, they are stored in the global data under a hash and the markup
+keeps only <code>data-props-id</code>. <strong>This requires <code>js_api: true</code></strong>; otherwise the
+data file is never written and the props are lost on hydration.</li>
+</ul>
+<p>The practical conclusion: large objects in props work but increase page weight.
+If a component needs a whole table, pass the dataset name instead and load the
+data through <a href="components_system.html">the system module</a>.</p>
+<h3>Syntax mistakes</h3>
+<p>These do <strong>not</strong> work:</p>
+<pre><code class="language-jinja">{% component &quot;Card&quot; %}{% endcomponent %}      {# no such block #}
+{% component &quot;Card&quot;, {&quot;title&quot;: &quot;x&quot;} %}        {# positional object is ignored #}
+</code></pre>
+<p>The first raises a Nunjucks error (<code>unknown block tag</code>), the second renders the
+component <strong>without props</strong>, silently. Always use named arguments.</p>
+<hr>
+<h2>Nested content: <code>componentWrap</code></h2>
+<p>When a component has to wrap arbitrary content, the <code>componentWrap</code> tag is
+used:</p>
+<pre><code class="language-jinja">{% componentWrap &quot;Box&quot; %}
+  &lt;b&gt;any HTML&lt;/b&gt;
+{% endcomponentWrap %}
+</code></pre>
+<p>The content arrives in the <code>body</code> prop as a <strong>string containing HTML</strong>:</p>
+<pre><code class="language-javascript"><span class="hljs-keyword">function</span> <span class="hljs-title function_">Box</span>(<span class="hljs-params">{ body = <span class="hljs-string">&quot;&quot;</span> }</span>) {
+  <span class="hljs-comment">// body === &quot;&lt;b&gt;any HTML&lt;/b&gt;&quot;</span>
+  <span class="hljs-keyword">return</span> html`<span class="language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">div</span> <span class="hljs-attr">class</span>=<span class="hljs-string">&quot;box&quot;</span>&gt;</span></span><span class="hljs-subst">${body}</span><span class="language-xml"><span class="hljs-tag">&lt;/<span class="hljs-name">div</span>&gt;</span>`</span>;
+}
+</code></pre>
+<p>The catch: used like that the string is <strong>escaped</strong>, and the page shows the
+literal text <code>&lt;b&gt;any HTML&lt;/b&gt;</code>. To insert markup, use
+<code>dangerouslySetInnerHTML</code>:</p>
+<pre><code class="language-javascript"><span class="hljs-keyword">function</span> <span class="hljs-title function_">Box</span>(<span class="hljs-params">{ body = <span class="hljs-string">&quot;&quot;</span> }</span>) {
+  <span class="hljs-keyword">return</span> html`<span class="language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">div</span> <span class="hljs-attr">class</span>=<span class="hljs-string">&quot;box&quot;</span> <span class="hljs-attr">dangerouslySetInnerHTML</span>=</span></span><span class="hljs-subst">${{ __html: body }}</span><span class="language-xml"><span class="hljs-tag"> /&gt;</span>`</span>;
+}
+</code></pre>
+<p>This works both at build time and on hydration. Only wrap trusted content this
+way — it is your own page content.</p>
+<hr>
+<h2>Static components</h2>
+<p>Sometimes interactivity is not needed: a component merely produces markup (a
+table from data, for example). Such a block does not need hydration, which
+saves load time.</p>
+<p>Two ways to disable it.</p>
+<h3>For the whole module</h3>
+<pre><code class="language-javascript"><span class="hljs-built_in">require</span>(<span class="hljs-string">&quot;do-not-hydrate&quot;</span>);
+</code></pre>
+<h3>For a single function</h3>
+<pre><code class="language-javascript"><span class="hljs-keyword">function</span> <span class="hljs-title function_">StaticTable</span>(<span class="hljs-params">{ rows }</span>) {
+  <span class="hljs-keyword">return</span> html`<span class="language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">table</span>&gt;</span>...<span class="hljs-tag">&lt;/<span class="hljs-name">table</span>&gt;</span>`</span>;
+}
+
+<span class="hljs-title class_">StaticTable</span>.<span class="hljs-property">_static</span> = <span class="hljs-literal">true</span>;
+
+<span class="hljs-variable language_">module</span>.<span class="hljs-property">exports</span> = { <span class="hljs-title class_">StaticTable</span> };
+</code></pre>
+<p>In both cases the <code>Mukha_hydration_required</code> wrapper is <strong>absent</strong> from the
+HTML — the component renders as ordinary HTML and the client script leaves it
+alone.</p>
+<hr>
+<h2>Names and conflicts</h2>
+<p>Components are looked up by export name, regardless of the module. So two
+modules exporting the same function name conflict:</p>
+<pre><code>Globally duplicated name: Counter
+This function can not be used as a component.
+</code></pre>
+<p>Despite that message the component keeps working — but which module wins
+depends on load order. That is unreliable: rename one of the exports.</p>
+<hr>
+<h2>Known limitations</h2>
+<ul>
+<li><strong>No browser globals.</strong> At build time <code>window</code>, <code>process</code>, <code>fetch</code>,
+<code>setTimeout</code> and the like are unavailable inside a component. <code>JSON</code>,
+<code>Promise</code> and <code>globalThis</code> are available. Asynchronous code does not run
+during build — rendering is synchronous.</li>
+<li><strong>An error in a component kills the page.</strong> A typo in the name, an exception
+inside the function or an unresolvable <code>require()</code> make the page content
+disappear entirely.</li>
+<li><strong>Props longer than 300 characters require <code>js_api: true</code></strong>, otherwise they
+are lost on hydration.</li>
+<li><strong>CommonJS only</strong>, see above.</li>
+</ul>
+
+    <button class="button is-small mt-4 has-text-weight-normal" id="viewSourceBtn">
+      Page source
+    </button>
+    
+  </div>
+
+
+
+
+
+</div>
+<div class="modal has-background-white" id="viewSource">
+  <div class="modal-background"></div>
+  <div class="modal-content px-2 py-2 has-background-white">
+    <div style="font-family: Menlo, monospace;font-size:0.8rem">---<br />
+title: &quot;Writing a component&quot;<br />
+doc: components_writing_en<br />
+excerpt: |-<br />
+  Modules, dependencies, assets, props<br />
+  and static components.<br />
+---<br />
+<br />
+Everything you need to write components. For the general introduction see<br />
+[Components](/+doc:components_intro_en).<br />
+<br />
+---<br />
+<br />
+## The module<br />
+<br />
+A component is a function exported from a module under a name. That export<br />
+name is the component name used in templates:<br />
+<br />
+```javascript<br />
+// site/components/counter.js<br />
+const { html } = require(&quot;htm/preact&quot;);<br />
+const { useState } = require(&quot;preact/hooks&quot;);<br />
+<br />
+function Counter({ start = 0 }) {<br />
+  const [count, setCount] = useState(start);<br />
+  return html`&lt;div class=&quot;counter&quot;&gt;<br />
+    &lt;button onclick=${() =&gt; setCount(count - 1)}&gt;−&lt;/button&gt;<br />
+    &lt;b&gt;${count}&lt;/b&gt;<br />
+    &lt;button onclick=${() =&gt; setCount(count + 1)}&gt;+&lt;/button&gt;<br />
+  &lt;/div&gt;`;<br />
+}<br />
+<br />
+module.exports = { Counter };<br />
+```<br />
+<br />
+{% raw %}<br />
+```jinja<br />
+{% component &quot;Counter&quot; , start=10 %}<br />
+```<br />
+{% endraw %}<br />
+<br />
+A single module may export several functions — those are several different<br />
+components.<br />
+<br />
+{% raw %}<br />
+```javascript<br />
+module.exports = { Counter, Digits, Button };<br />
+```<br />
+{% endraw %}<br />
+<br />
+### CommonJS only<br />
+<br />
+Component modules are executed as CommonJS. `import` and `export` fail during<br />
+dependency parsing:<br />
+<br />
+```<br />
+&#39;import&#39; and &#39;export&#39; may appear only with &#39;sourceType: module&#39;<br />
+```<br />
+<br />
+Build aborts at that point. Use `require()` and `module.exports`.<br />
+<br />
+---<br />
+<br />
+## Dependencies<br />
+<br />
+`require()` inside a component supports two kinds of paths.<br />
+<br />
+### Your own files<br />
+<br />
+Relative paths are resolved from the file that calls them:<br />
+<br />
+```javascript<br />
+const { html } = require(&quot;htm/preact&quot;);<br />
+const { Digits } = require(&quot;./digits.js&quot;);       // neighbouring module<br />
+const img = require(&quot;./pics/logo.png&quot;);           // asset<br />
+require(&quot;./counter.css&quot;);                         // styles<br />
+```<br />
+<br />
+Subdirectories work at any depth: `require(&quot;../shared/button.js&quot;)`.<br />
+<br />
+### Built-in modules<br />
+<br />
+Available without installing:<br />
+<br />
+| module | what it gives |<br />
+|---|---|<br />
+| `preact` | `h`, `render`, `hydrate` |<br />
+| `preact/hooks` | `useState`, `useEffect`, `useRef`, `useMemo` and the other hooks |<br />
+| `htm/preact` | `html` — the template literal bound to `h` |<br />
+| `mukha-system` | access to data and page context, see [the system module](/+doc:components_system_en) |<br />
+| `do-not-hydrate` | disables hydration for a module, see below |<br />
+<br />
+Note that `preact` is an **object** (`typeof require(&quot;preact&quot;)` gives<br />
+`&quot;object&quot;`), while `preact/hooks` and `htm/preact` are modules with functions.<br />
+<br />
+**An unresolvable `require()` breaks module loading.** Mukha prints:<br />
+<br />
+```<br />
+Some components are not loaded:<br />
+can not satisfy requirements for mycomponent.js<br />
+Not found or circular deps: some-package<br />
+```<br />
+<br />
+and the module is not loaded — the component does not render and the page<br />
+content disappears. External npm packages are not supported: only the built-in<br />
+modules and files inside `components/`.<br />
+<br />
+---<br />
+<br />
+## Assets<br />
+<br />
+Anything inside `components/` without a `.js`, `.mjs` or `.cjs` extension is an<br />
+asset. Assets are copied to the site under `/_js/lib/components/`, keeping the<br />
+subdirectory structure.<br />
+<br />
+`require()` of an asset returns **the site path**, not its content:<br />
+<br />
+```javascript<br />
+const img = require(&quot;./pics/logo.png&quot;);<br />
+// img === &quot;/_js/lib/components/pics/logo.png&quot;<br />
+<br />
+function Logo() {<br />
+  return html`&lt;img src=${img} alt=&quot;logo&quot; /&gt;`;<br />
+}<br />
+```<br />
+<br />
+The path is root-relative, which is fine here: at build time Mukha rewrites<br />
+`src`, `href` and `poster` into relative paths — including inside components.<br />
+On a page below the first level you get<br />
+`../_js/lib/components/pics/logo.png`, and the image loads.<br />
+<br />
+**The same path must not be used in JavaScript code**, for example to inject<br />
+into `style` or to pass to `fetch()`. There it stays absolute and breaks if the<br />
+site lives in a subdirectory. For markup links use it as is; for code use<br />
+[`Mukha.relPath`](/+doc:jsapi_en).<br />
+<br />
+---<br />
+<br />
+## Styles<br />
+<br />
+There are two ways to include CSS.<br />
+<br />
+### Required from a component<br />
+<br />
+```javascript<br />
+require(&quot;./counter.css&quot;);<br />
+```<br />
+<br />
+Mukha collects every CSS file required by the components **of that page** and<br />
+adds a `&lt;link rel=&quot;stylesheet&quot;&gt;` to the end of the document. Styles of one page<br />
+do not leak into another.<br />
+<br />
+**Limitation:** injection happens before the `&lt;/body&gt;&lt;/html&gt;` at the end of the<br />
+file. If your `index.njk` does not end with those tags, styles are not<br />
+included. Check the generated HTML when styling does not apply.<br />
+<br />
+### Put the file into the theme<br />
+<br />
+If the styles are needed site-wide, it is simpler to put them into<br />
+`config/themes/&lt;theme&gt;/assets/` and link them from the template, like ordinary<br />
+theme CSS. That way does not depend on components.<br />
+<br />
+---<br />
+<br />
+## Props<br />
+<br />
+Props are passed in the tag as named arguments:<br />
+<br />
+{% raw %}<br />
+```jinja<br />
+{% component &quot;Card&quot; , title=&quot;Heading&quot;, weight=3, tags=page.meta.tags %}<br />
+```<br />
+{% endraw %}<br />
+<br />
+Note the **comma** between arguments. Value types are ordinary: strings,<br />
+numbers, arrays, page objects and listers.<br />
+<br />
+```javascript<br />
+function Card({ title, weight = 1, tags = [] }) {<br />
+  return html`&lt;div class=&quot;card&quot; data-weight=${weight}&gt;<br />
+    &lt;h3&gt;${title}&lt;/h3&gt;<br />
+    &lt;ul&gt;${tags.map(t =&gt; html`&lt;li&gt;${t.meta.title}&lt;/li&gt;`)}&lt;/ul&gt;<br />
+  &lt;/div&gt;`;<br />
+}<br />
+```<br />
+<br />
+### How props reach the browser<br />
+<br />
+- If the serialized props are shorter than 300 characters, they are encoded<br />
+  right into the `data-props-encoded` attribute.<br />
+- If longer, they are stored in the global data under a hash and the markup<br />
+  keeps only `data-props-id`. **This requires `js_api: true`**; otherwise the<br />
+  data file is never written and the props are lost on hydration.<br />
+<br />
+The practical conclusion: large objects in props work but increase page weight.<br />
+If a component needs a whole table, pass the dataset name instead and load the<br />
+data through [the system module](/+doc:components_system_en).<br />
+<br />
+### Syntax mistakes<br />
+<br />
+These do **not** work:<br />
+<br />
+{% raw %}<br />
+```jinja<br />
+{% component &quot;Card&quot; %}{% endcomponent %}      {# no such block #}<br />
+{% component &quot;Card&quot;, {&quot;title&quot;: &quot;x&quot;} %}        {# positional object is ignored #}<br />
+```<br />
+{% endraw %}<br />
+<br />
+The first raises a Nunjucks error (`unknown block tag`), the second renders the<br />
+component **without props**, silently. Always use named arguments.<br />
+<br />
+---<br />
+<br />
+## Nested content: `componentWrap`<br />
+<br />
+When a component has to wrap arbitrary content, the `componentWrap` tag is<br />
+used:<br />
+<br />
+{% raw %}<br />
+```jinja<br />
+{% componentWrap &quot;Box&quot; %}<br />
+  &lt;b&gt;any HTML&lt;/b&gt;<br />
+{% endcomponentWrap %}<br />
+```<br />
+{% endraw %}<br />
+<br />
+The content arrives in the `body` prop as a **string containing HTML**:<br />
+<br />
+```javascript<br />
+function Box({ body = &quot;&quot; }) {<br />
+  // body === &quot;&lt;b&gt;any HTML&lt;/b&gt;&quot;<br />
+  return html`&lt;div class=&quot;box&quot;&gt;${body}&lt;/div&gt;`;<br />
+}<br />
+```<br />
+<br />
+The catch: used like that the string is **escaped**, and the page shows the<br />
+literal text `&lt;b&gt;any HTML&lt;/b&gt;`. To insert markup, use<br />
+`dangerouslySetInnerHTML`:<br />
+<br />
+{% raw %}<br />
+```javascript<br />
+function Box({ body = &quot;&quot; }) {<br />
+  return html`&lt;div class=&quot;box&quot; dangerouslySetInnerHTML=${{ __html: body }} /&gt;`;<br />
+}<br />
+```<br />
+{% endraw %}<br />
+<br />
+This works both at build time and on hydration. Only wrap trusted content this<br />
+way — it is your own page content.<br />
+<br />
+---<br />
+<br />
+## Static components<br />
+<br />
+Sometimes interactivity is not needed: a component merely produces markup (a<br />
+table from data, for example). Such a block does not need hydration, which<br />
+saves load time.<br />
+<br />
+Two ways to disable it.<br />
+<br />
+### For the whole module<br />
+<br />
+```javascript<br />
+require(&quot;do-not-hydrate&quot;);<br />
+```<br />
+<br />
+### For a single function<br />
+<br />
+```javascript<br />
+function StaticTable({ rows }) {<br />
+  return html`&lt;table&gt;...&lt;/table&gt;`;<br />
+}<br />
+<br />
+StaticTable._static = true;<br />
+<br />
+module.exports = { StaticTable };<br />
+```<br />
+<br />
+In both cases the `Mukha_hydration_required` wrapper is **absent** from the<br />
+HTML — the component renders as ordinary HTML and the client script leaves it<br />
+alone.<br />
+<br />
+---<br />
+<br />
+## Names and conflicts<br />
+<br />
+Components are looked up by export name, regardless of the module. So two<br />
+modules exporting the same function name conflict:<br />
+<br />
+```<br />
+Globally duplicated name: Counter<br />
+This function can not be used as a component.<br />
+```<br />
+<br />
+Despite that message the component keeps working — but which module wins<br />
+depends on load order. That is unreliable: rename one of the exports.<br />
+<br />
+---<br />
+<br />
+## Known limitations<br />
+<br />
+- **No browser globals.** At build time `window`, `process`, `fetch`,<br />
+  `setTimeout` and the like are unavailable inside a component. `JSON`,<br />
+  `Promise` and `globalThis` are available. Asynchronous code does not run<br />
+  during build — rendering is synchronous.<br />
+- **An error in a component kills the page.** A typo in the name, an exception<br />
+  inside the function or an unresolvable `require()` make the page content<br />
+  disappear entirely.<br />
+- **Props longer than 300 characters require `js_api: true`**, otherwise they<br />
+  are lost on hydration.<br />
+- **CommonJS only**, see above.<br />
+</div>
+  </div>
+  <button class="modal-close is-large" id="unViewSource" aria-label="close"></button>
+</div>
+<script>
+  const B = document.getElementById("viewSourceBtn");
+  const M = document.getElementById("viewSource");
+  const C = document.getElementById("unViewSource");
+  B && B.addEventListener("click", () => M.classList.add("is-active"))
+  C && C.addEventListener("click", () => M.classList.remove("is-active"))
+
+</script>
+<footer class="footer has-background-dark mt-auto" style="color: silver">
+  <div class="content">
+    <div class="container is-max-desktop px-3 is-size-7">
+      <div class="columns">
+        <div class="column m-footer-column py-0 has-text-white content">
+          Made with Mukha</div>
+        <div class="column m-footer-column py-0 has-text-white content">
+          &copy; 2025...</div>
+        <div class="column m-footer-column py-0 has-text-white content"><p>
+</p></div>
+      </div>
+    </div>
+  </div>
+</footer>
+</body>
+
+</html>

@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Страницы и пагинация :: Mukha SSG</title>
+  <meta property="og:title" content="Страницы и пагинация" />
+  <meta property="og:description" content="Муха позволяет разбить на страницы произвольный список, как правило, эта функция нужна для вывода длинного списка страниц." />
+  <link href="../../_theme/style.css" rel="stylesheet">
+  <link href="../../_theme/highlight/styles/isbl-editor-dark.css" rel="stylesheet">
+  <script src="../../_theme/navbar.js">
+  </script>
+  <script data-location="/ru/docs/pagination.html" src="../../_js/client.js" defer></script>
+  <script src="../../search_client.js"></script>
+  <script src="../../_theme/masonry.js"></script>
+  <script src="../../_theme/highlight/highlight.min.js"></script>
+  <script>hljs.highlightAll();</script>
+  <script type="module">
+    import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+    mermaid.initialize({startOnLoad: true});
+  </script>
+</head>
+
+<body>
+<nav class="navbar is-primary" role="navigation" aria-label="main navigation">
+  <div class="navbar-brand">
+    <span class="navbar-item has-text-weight-bold has-text-white">
+      <a href="../index.html" class="has-text-white">
+        Mukha SSG
+      </a>
+    </span>
+
+    <a role="button" class="navbar-burger" aria-label="menu" aria-expanded="false" data-target="navbarMenu">
+      <span aria-hidden="true"></span>
+      <span aria-hidden="true"></span>
+      <span aria-hidden="true"></span>
+      <span aria-hidden="true"></span>
+    </a>
+  </div>
+  <div id="navbarMenu" class="navbar-menu has-text-white">
+    <div class="navbar-start"></div>
+
+    <div class="navbar-end">
+      <a class="navbar-item has-text-white" href="index.html">
+        Документация
+      </a>
+      <a class="navbar-item has-text-white" href="../examples/index.html">
+        Примеры
+      </a>
+      <div class="navbar-item">
+        <input type="text" data-role="lunr-search" class="input is-small is-rounded"
+          placeholder="Поиск"></input>
+      </div></div>
+  </div>
+</nav>
+
+
+<div class="container my-6 px-3 is-max-tablet" data-pagefind-body>
+
+  <nav class="breadcrumb has-arrow-separator is-small" aria-label="breadcrumbs">
+  <ul>
+    <!-- <li><a href="../../index.html">🏠</a></li> -->
+    <li><a href="../index.html">Муха</a></li>
+    <li><a href="index.html">Документация</a></li>
+  </ul>
+</nav>
+
+<h1 class="title is-1">Страницы и пагинация</h1>
+<!--ru-->
+
+  <div class="content mb-6">
+    <p>Муха позволяет разбить на страницы произвольный список, как правило, эта функция
+нужна для вывода длинного списка страниц.</p>
+<p>При разбиении дополнительные страницы генерируются автоматически, предусмотрена
+сервисная функция для генерации <em>правильного</em> виджета ппагинации.</p>
+<h2>Разбиение на страницы</h2>
+<p>Для разбиения служит функция шаблонизатора <code>splitToPages(array, byNumber)</code>. Первый аргумент — список,
+второй, необязательный — сколько элементов должно быть на одной странице. Если второй аргумент не
+опеределен, используется значение из <a href="config.html">конфигурационного файла</a>.</p>
+<p>После вызова этой функции создаются «виртуальные» страницы для вывода списка,  у них выставляются поля <code>page_count</code>, <code>page_links</code>, <code>page_number</code>
+и <code>list_page</code>. В последнем находится часть списка для вывода на текущей странице. Целиком разбиение
+списка и вывод будет выглядеть так:</p>
+<pre><code class="language-jinja">&lt;!-- код из шаблона --&gt;
+&lt;!-- забираем все файлы в подразделе: --&gt;
+{% set my_list=list.getNearFiles(&quot;/docs/index.html&quot;) %}
+&lt;!-- разбиваем на страницы --&gt;
+{{ splitToPages(my_list) }}
+&lt;!--выводим текущую страницу списка--&gt;
+  &lt;ul&gt;
+    {% for P in page.list_page %}
+    &lt;li&gt;
+     &lt;strong&gt;&lt;a href=&quot;{{ P.file.path }}&quot;&gt;{{ P.meta.title }}&lt;/a&gt;&lt;/strong&gt;
+      &lt;div&gt;&lt;small&gt;{{ P.meta.excerpt }}&lt;/small&gt;&lt;/div&gt;
+    &lt;/li&gt;
+    {% endfor %}
+  &lt;/ul&gt;
+</code></pre>
+<p>Список будет разбит на страницы, для каждой части списка будет сгенерирована отдельная страница,
+но нужно еще предусмотреть листалку, иначе у пользователя не будет возможности полистать список.</p>
+<h2>Виджет пагинации</h2>
+<p>Используя поля <code>page_count</code>, <code>page_links</code>, <code>page_number</code>, можно построить собственный виджет
+пагинации любого вида, а для  «классической» пагинации в шаблонизаторе есть сервисная функция <code>util.paginate(edge, center)</code>.</p>
+<figure class="image ">
+    
+  <img src="../../pix/pagination.png" alt="Вот такой виджет" />
+       
+<figcaption>Вот такой виджет</figcaption>
+</figure > 
+<p>Параметр <code>edge</code> определяет, сколько ссылок на странцы будет видно по краям виджета, а <code>center</code> — в середине. Алгоритм
+будет стремиться вывести виджет одной длины (количества кнопок) на всех страницах. Функция возвращает список объектов
+с полями:</p>
+<ul>
+<li><code>link</code> — ссылка (может быть null)</li>
+<li><code>label</code> — номер страницы или многоточие (пропуск)</li>
+<li><code>type</code> — тип кнопки: <code>ellipsis</code> для пропусков, <code>current</code> — для текущей страницы, <code>link</code> — для обычной ссылки.</li>
+</ul>
+<pre><code class="language-jinja">{% set paginator = util.paginate() %}
+{% if paginator.length&gt;1 %}
+&lt;div class=&quot;container pagination&quot;&gt;
+  {% for pagina in paginator %}
+  &lt;a href=&quot;{{ pagina.link }}&quot;&gt;{{ pagina.label }}&lt;/a&gt;
+  {% endfor %}
+&lt;/div&gt;
+{% endif %}
+
+</code></pre>
+
+    <button class="button is-small mt-4 has-text-weight-normal" id="viewSourceBtn">
+      Исходный
+      текст
+    </button>
+    
+  </div>
+
+
+
+
+
+</div>
+<div class="modal has-background-white" id="viewSource">
+  <div class="modal-background"></div>
+  <div class="modal-content px-2 py-2 has-background-white">
+    <div style="font-family: Menlo, monospace;font-size:0.8rem">---<br />
+title: &quot;Страницы и пагинация&quot;<br />
+tags: <br />
+date: &quot;2025.09.1 9:32&quot;<br />
+id: 7d267c5cd224679544feee60ef49c157<br />
+doc: pagination_ru<br />
+---<br />
+<br />
+Муха позволяет разбить на страницы произвольный список, как правило, эта функция<br />
+нужна для вывода длинного списка страниц.  <br />
+<br />
+При разбиении дополнительные страницы генерируются автоматически, предусмотрена <br />
+сервисная функция для генерации _правильного_ виджета ппагинации.<br />
+<br />
+## Разбиение на страницы<br />
+<br />
+Для разбиения служит функция шаблонизатора `splitToPages(array, byNumber)`. Первый аргумент — список,<br />
+второй, необязательный — сколько элементов должно быть на одной странице. Если второй аргумент не <br />
+опеределен, используется значение из [конфигурационного файла](/+doc:config_file_ru).<br />
+<br />
+После вызова этой функции создаются «виртуальные» страницы для вывода списка,  у них выставляются поля `page_count`, `page_links`, `page_number` <br />
+и `list_page`. В последнем находится часть списка для вывода на текущей странице. Целиком разбиение<br />
+списка и вывод будет выглядеть так:<br />
+<br />
+{% raw %}<br />
+```jinja<br />
+&lt;!-- код из шаблона --&gt;<br />
+&lt;!-- забираем все файлы в подразделе: --&gt;<br />
+{% set my_list=list.getNearFiles(&quot;/docs/index.html&quot;) %}<br />
+&lt;!-- разбиваем на страницы --&gt;<br />
+{{ splitToPages(my_list) }}<br />
+&lt;!--выводим текущую страницу списка--&gt;<br />
+  &lt;ul&gt;<br />
+    {% for P in page.list_page %}<br />
+    &lt;li&gt;<br />
+     &lt;strong&gt;&lt;a href=&quot;{{ P.file.path }}&quot;&gt;{{ P.meta.title }}&lt;/a&gt;&lt;/strong&gt;<br />
+      &lt;div&gt;&lt;small&gt;{{ P.meta.excerpt }}&lt;/small&gt;&lt;/div&gt;<br />
+    &lt;/li&gt;<br />
+    {% endfor %}<br />
+  &lt;/ul&gt;<br />
+```<br />
+{% endraw %}<br />
+<br />
+Список будет разбит на страницы, для каждой части списка будет сгенерирована отдельная страница, <br />
+но нужно еще предусмотреть листалку, иначе у пользователя не будет возможности полистать список.<br />
+<br />
+## Виджет пагинации<br />
+<br />
+Используя поля `page_count`, `page_links`, `page_number`, можно построить собственный виджет <br />
+пагинации любого вида, а для  «классической» пагинации в шаблонизаторе есть сервисная функция `util.paginate(edge, center)`.<br />
+<br />
+```@image<br />
+src: /pix/pagination.png<br />
+caption: &quot;Вот такой виджет&quot;<br />
+```<br />
+<br />
+Параметр `edge` определяет, сколько ссылок на странцы будет видно по краям виджета, а `center` — в середине. Алгоритм<br />
+будет стремиться вывести виджет одной длины (количества кнопок) на всех страницах. Функция возвращает список объектов<br />
+с полями:<br />
+<br />
+- `link` — ссылка (может быть null)<br />
+- `label` — номер страницы или многоточие (пропуск)<br />
+- `type` — тип кнопки: `ellipsis` для пропусков, `current` — для текущей страницы, `link` — для обычной ссылки.<br />
+<br />
+{% raw %}<br />
+```jinja<br />
+{% set paginator = util.paginate() %}<br />
+{% if paginator.length&gt;1 %}<br />
+&lt;div class=&quot;container pagination&quot;&gt;<br />
+  {% for pagina in paginator %}<br />
+  &lt;a href=&quot;{{ pagina.link }}&quot;&gt;{{ pagina.label }}&lt;/a&gt;<br />
+  {% endfor %}<br />
+&lt;/div&gt;<br />
+{% endif %}<br />
+<br />
+```<br />
+<br />
+{% endraw %}<br />
+<br />
+<br />
+<br />
+<br />
+<br />
+</div>
+  </div>
+  <button class="modal-close is-large" id="unViewSource" aria-label="close"></button>
+</div>
+<script>
+  const B = document.getElementById("viewSourceBtn");
+  const M = document.getElementById("viewSource");
+  const C = document.getElementById("unViewSource");
+  B && B.addEventListener("click", () => M.classList.add("is-active"))
+  C && C.addEventListener("click", () => M.classList.remove("is-active"))
+
+</script>
+<footer class="footer has-background-dark mt-auto" style="color: silver">
+  <div class="content">
+    <div class="container is-max-desktop px-3 is-size-7">
+      <div class="columns">
+        <div class="column m-footer-column py-0 has-text-white content">
+          Сделано Мухой</div>
+        <div class="column m-footer-column py-0 has-text-white content">
+          &copy; 2025...</div>
+        <div class="column m-footer-column py-0 has-text-white content"><p>
+</p></div>
+      </div>
+    </div>
+  </div>
+</footer>
+</body>
+
+</html>
