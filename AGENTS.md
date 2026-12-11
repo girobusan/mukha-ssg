@@ -15,8 +15,10 @@ site/           сайт документации на самой Мухе (эт
 site_tpl/       шаблон нового сайта (для `mukha -n`)
 test/           рабочая площадка, НЕ тесты (в .gitignore)
 notes/          рабочие заметки по аудиту: баги и правки документации
-scripts/        сборка дистрибутива
+scripts/        сборка дистрибутива и postbuild
 dist/           собранные бандлы (в .gitignore)
+docs/           собранный сайт документации (в .gitignore, публикует CI)
+.github/        workflow публикации документации на GitHub Pages
 ```
 
 ## С чего начать
@@ -84,6 +86,19 @@ node test/mukha.js -i test/site -o /tmp/testbuild -S -l info
 Полная сборка (`dist/`) — `npm run build`. Учтите порядок: правка
 `src/lib/js_api/client.js` требует сначала `npm run prebuild`
 (собирает `src/lib/js_api/prebuild/js_api_client.js`), потом `npm run build`.
+`src/lib/js_api/prebuild/` **в `.gitignore`**, поэтому в чистом клоне
+`npm run build` без prebuild падает с `Can't resolve './prebuild/js_api_client.js'`.
+
+Собрать сайт документации так же, как это делает CI:
+
+```bash
+npm run build_site    # prebuild → build → node dist/mukha.js -o docs
+```
+
+`docs/` в `.gitignore`; собранный сайт публикуется workflow
+[`.github/workflows/docs.yml`](.github/workflows/docs.yml) на GitHub Pages
+при пуше в `master`. Локальное имя `mukha` может указывать на устаревший
+глобальный бандл — скрипт поэтому вызывает `dist/mukha.js` напрямую.
 
 **Тестов нет.** `npm test` печатает «No tests». `test/` — это площадка с
 фикстурами, а `__tests__/util.test.mjs` — черновик. Любая правка проверяется
@@ -91,7 +106,8 @@ node test/mukha.js -i test/site -o /tmp/testbuild -S -l info
 
 ## Документация
 
-- Живёт в `site/src/{ru,en}/docs/`, **не** в корневом `docs/` (там заглушка).
+- Живёт в `site/src/{ru,en}/docs/`. Корневой `docs/` — **собранный** сайт,
+  он в `.gitignore` и публикуется CI, править его руками бессмысленно.
 - Русская версия — основная и полная. Английская отстаёт на 11 страниц.
 - Оглавление — `site/data/contents.yaml`, одно на два языка. Если добавили
   страницу только на одном языке, второй покажет серый пункт в списке.

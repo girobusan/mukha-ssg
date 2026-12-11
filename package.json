@@ -32,9 +32,9 @@
     "prebuild": "npx webpack -c prebuild.config.js --mode production",
     "watch_prebuild": "npx webpack -c prebuild.config.js --mode development",
     "watch_site": "cd site_tpl ; mukha-ssg -w",
-    "build_site": "mukha -o docs",
+    "build_site": "npm run prebuild && npm run build && node dist/mukha.js -o docs",
     "dist": "node scripts/makedist.mjs",
-    "postbuild": "shx chmod +x dist/mukha.js && shx chmod +x dist/latid2mukha.js ; shx cp LICENSE.txt dist/"
+    "postbuild": "node scripts/postbuild.mjs"
   },
   "babel": {
     "plugins": [

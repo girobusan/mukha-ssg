@@ -31,3 +31,6 @@ pids
 *.pid
 *.seed
 *.pid.lock
+
+# built documentation site (published by CI from site/)
+docs/
