@@ -43,27 +43,45 @@ Parameters:
 - `input_col` - column based on which the new column will be created
 - `output_col` - name of the new column
 
+### idfy **(0.1.7)**
+
+Creates a new column, or rewrites the given one, replacing unique values with
+numeric identifiers (ids) starting from one. Numbering follows the order in
+which the values first appear in the column.
+
+```yaml
+- task: idfy
+  dataset: tables.movies
+  input_col: actor_name
+```
+
+- `input_col` — column whose content the ids are generated from
+- `output_col` — if given, the column the ids go into. If omitted, the source
+  column is rewritten.
+- `type` — optional ordering of the ids: `asis` (default), `sorted`,
+  `revsorted` or `down`
+
 
 ### hash **(0.1.4)**
 
 Creates a new column based on the selected one, containing the hash of the selected column’s content.
-Useful when you need to use values that are too long in a URL. By default, a hash is generated 
-using the sha-256 algorithm with a length of 43 characters. When the `short` option is enabled, 
-a shortened 22-character hash is generated. 
+Useful when you need to use values that are too long in a URL. By default a
+**21–22 character** hash is generated; with the `long` option it is
+**about 43 characters**.
 
 ```yaml
 - task: hash
   dataset: tables.movies
-  short: true
+  long: true
   input_col: very_long_name
   output_col: name_hash
-````
+```
 
 #### Parameters:
 
 * `input_col` — the column from which the new column will be created
 * `output_col` — the name of the new column
-* `short` — use a shorter hash
+* `long` — use the longer hash
 
 
 
@@ -76,13 +94,13 @@ you might want to create a subsection for each director, and within it, pages fo
 In this case, you need to combine the values of two columns and generate pages based on the contents of the new column —
 it will contain all unique director/actor combinations.
 
-By default, a 43-character hash is generated. When the `short` option is enabled,
-a shortened hash is generated.
+The hash is the same as for `hash`: **21–22 characters** by default,
+**about 43** with the `long` option.
 
 ```yaml
 - task: combine
   dataset: tables.movies
-  short: false
+  long: false
   input_cols:
     - actor_name
     - director_name
@@ -93,11 +111,7 @@ a shortened hash is generated.
 
 * `input_cols` — the list of columns from which the new column will be created
 * `output_col` — the name of the new column
-* `short` — use a shorter hash
-
-```
-
-
+* `long` — use the longer hash
 
 ### sort
 
@@ -105,7 +119,7 @@ Sorts the dataset by the specified column.
 Parameters:
 
 - `col` - column to sort by
-- `as_number` - boolean value - whether to interpret column content as a number. The result may be unexpected (for now) as locale is not taken into account.
+- `as_number` - boolean value - whether to interpret column content as a number. Locale is not taken into account here; convert the column first with the `number` task if the values use locale-specific separators.
 - `desc` - boolean value, sort in descending order.
 
 ### del_cols
@@ -120,6 +134,27 @@ Deletes columns from the table. Useful when you want to save the table for JavaS
   dataset: examples.movies
   cols: ["minutes_long", "budget", "rating_metacritic"]
 ```
+
+### number
+
+Converts column contents to numbers. Needed when numbers in a `csv` are written
+the human way, with group separators and a decimal comma: the same table, run
+through `aggregate`, `sort` or `number`, has to see numbers rather than strings.
+
+```yaml
+- task: number
+  dataset: examples.movies
+  cols: ["budget"]
+  locale: "ru"     # optional, "en" by default
+```
+
+Group and decimal separators are taken from the given locale, so `"1 234,5"`
+with `locale: "ru"` becomes `1234.5`. A value that cannot be converted is left
+untouched.
+
+- `cols` — _list_ of columns to convert
+- `locale` — locale the separators come from (`en` by default)
+
 ### aggregate
 
 Warning: it's better to prepare data in advance using more suitable tools! The aggregate action allows simple aggregations - sum, count, median. For example, this can be used to add to a table listing actors and movies they starred in, the number of movies each actor appeared in:
@@ -136,10 +171,53 @@ Warning: it's better to prepare data in advance using more suitable tools! The a
 
 #### Parameters:
 
-- `type` - aggregation type: count, count_u, sum, average, median
-- `col` - column where aggregation will be performed
+- `type` - aggregation type: `count` (number of rows), `count_u` (number of unique values), `sum`, `average` (also `avg`), `median`
+- `col` (or `input_col`) — column the aggregation is computed over
 - `group_by` - optional, column by which values will be grouped
 - `output_col` - name of the new column where results will be stored
+
+### unpivot
+
+Converts a table from wide format to long: the selected columns are expanded
+into two new columns — their names and their values — increasing the number of
+rows.
+
+#### Source table
+
+| name    | department  | age | city    | salary |
+| ------- | ----------- | --- | ------- | ------ |
+| Alice   | Engineering | 25  | NYC     | 70000  |
+| Bob     | Design      | 30  | LA      | 65000  |
+| Charlie | Management  | 35  | Chicago | 80000  |
+
+#### Code
+
+```yaml
+- task: unpivot
+  columns: ['age', 'city', 'salary']
+  key_column: "attribute"
+  value_column: "value"
+```
+
+#### Result
+
+| name    | department  | attribute | value  |
+| ------- | ----------- | --------- | ------ |
+| Alice   | Engineering | age       | 25     |
+| Alice   | Engineering | city      | NYC    |
+| Alice   | Engineering | salary    | 70000  |
+| Bob     | Design      | age       | 30     |
+| Bob     | Design      | city      | LA     |
+| Bob     | Design      | salary    | 65000  |
+| Charlie | Management  | age       | 35     |
+| Charlie | Management  | city      | Chicago |
+| Charlie | Management  | salary    | 80000  |
+
+#### Parameters
+
+- `columns` — list of columns to expand.
+- `key_column` — header of the column that will hold the expanded column names.
+- `value_column` — header of the column for their values.
 
 ## Page Generation
 
@@ -174,3 +252,12 @@ The simplest: pages are generated for each table row. The generated page's `loca
 Pages are generated for each unique value in the specified column. In the generated page, the `local_data` field will contain a table subset during generation - all rows where the selected column's value is the same.
 
 This data can be iterated through using template tags, and/or saved for use in client scripts via JavaScript API.
+
+### type: key
+
+Here pages are generated for every key (field) of an object. That way you can
+generate pages from JSON, or one page per dataset (file) in a subdirectory.
+For this, `dataset` points at a directory rather than a single file.
+
+Only one substitution is available — `key`; the data from the files (the
+object's fields) are available in the `local_data` variable.
