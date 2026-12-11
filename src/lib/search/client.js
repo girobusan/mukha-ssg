@@ -91,7 +91,7 @@ const MAPI = window.Mukha;
       let R = rawR.map((e) => {
         return {
           title: titles[e.ref].title,
-          link: MAPI.relpath(window.Mukha.permalink, e.ref),
+          link: MAPI.relPath(window.Mukha.permalink, e.ref),
           excerpt: titles[e.ref].excerpt || null,
         };
       });

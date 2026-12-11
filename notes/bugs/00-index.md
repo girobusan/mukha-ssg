@@ -5,21 +5,35 @@
 номера идут не подряд: часть пунктов — не баги, а зафиксированные результаты
 проверки (см. раздел «Проверено, не баг» в конце).
 
+## ✅ Статус
+
+Отметка ✅ в таблицах ниже означает, что баг **исправлен и проверен
+запуском** в текущей ветке. Итого исправлено 15 пунктов: D1–D5, D9, F1, L1,
+L2, T1, T2, S1, P1, H1, C2.
+
+Дополнительно найден и исправлен **D13**: пустой `data.config.yaml` (или файл
+из одних комментариев) ронял сборку — `yaml.load` возвращал `undefined`, а
+код вызывал `confcontent.forEach`. Обнаружено при проверке D1.
+
+Подробности по каждому — в файле модуля, раздел с тем же номером.
+
+---
+
 ## 🔴 Ломает пользовательский сценарий
 
 | # | Модуль | Баг | Файл |
 |---|---|---|---|
-| D1 | data | `aggregate` читает `input_col`, документация учит `col` → в агрегат приходит `undefined`, колонка заполняется нулями | [data.md](data.md#d1-aggregate-игнорирует-поле-col) |
-| D2 | data | типа `average` нет (нужен `avg`), а `avg` сломан опечаткой `nums.legth` → всегда `null` | [data.md](data.md#d2-average--avg-и-опечатка-legth) |
-| D3 | data | задача `number` — no-op: `r.replace()` без присваивания; вдобавок не возвращает таблицу | [data.md](data.md#d3-задача-number--no-op) |
-| D4 | data | задача `unpivot` выбрасывает результат: возвращает новый массив, который никуда не записывается | [data.md](data.md#d4-unpivot-выбрасывает-результат) |
-| D5 | data | пустая таблица (`csv` с одной строкой заголовков) роняет всю генерацию с exit 1 | [data.md](data.md#d5-пустая-таблица-роняет-генерацию) |
-| F1 | feeds | `feed_length` не работает: `preprocess.js` проверяет только `rss_length` | [feeds.md](feeds.md#f1-feed_length-не-работает) |
-| L1 | lister | `getByMeta`/`getAllByMeta`/`excludeByMeta` вызывают `.trim()` у значения → числовое метаданное роняет сборку | [lister.md](lister.md#l1-trim-у-нестроковых-метаданных) |
-| L2 | lister | `getAllFiles` фильтрует по `startsWith(base)` → `/blog` захватывает `/blogging` | [lister.md](lister.md#l2-getallfiles-захватывает-соседние-каталоги) |
-| T1 | templates | `_saveData` в контексте шаблона зовёт несуществующую `saveLocalData4JS` → `ReferenceError`, контент страницы исчезает | [templates.md](templates.md#t1-_savedata-падает-с-referenceerror) |
-| T2 | templates | несуществующий компонент роняет рендер всего контента страницы, а не только компонента | [templates.md](templates.md#t2-отсутствующий-компонент-убивает-страницу) |
-| S1 | search | `MAPI.relpath` — в API есть только `relPath` → ссылки в результатах поиска ломаются | [search.md](search.md#s1-relpath-вместо-relpath) |
+| D1 ✅ | data | `aggregate` читает `input_col`, документация учит `col` → в агрегат приходит `undefined`, колонка заполняется нулями | [data.md](data.md#d1-aggregate-игнорирует-поле-col) |
+| D2 ✅ | data | типа `average` нет (нужен `avg`), а `avg` сломан опечаткой `nums.legth` → всегда `null` | [data.md](data.md#d2-average--avg-и-опечатка-legth) |
+| D3 ✅ | data | задача `number` — no-op: `r.replace()` без присваивания; вдобавок не возвращает таблицу | [data.md](data.md#d3-задача-number--no-op) |
+| D4 ✅ | data | задача `unpivot` выбрасывает результат: возвращает новый массив, который никуда не записывается | [data.md](data.md#d4-unpivot-выбрасывает-результат) |
+| D5 ✅ | data | пустая таблица (`csv` с одной строкой заголовков) роняет всю генерацию с exit 1 | [data.md](data.md#d5-пустая-таблица-роняет-генерацию) |
+| F1 ✅ | feeds | `feed_length` не работает: `preprocess.js` проверяет только `rss_length` | [feeds.md](feeds.md#f1-feed_length-не-работает) |
+| L1 ✅ | lister | `getByMeta`/`getAllByMeta`/`excludeByMeta` вызывают `.trim()` у значения → числовое метаданное роняет сборку | [lister.md](lister.md#l1-trim-у-нестроковых-метаданных) |
+| L2 ✅ | lister | `getAllFiles` фильтрует по `startsWith(base)` → `/blog` захватывает `/blogging` | [lister.md](lister.md#l2-getallfiles-захватывает-соседние-каталоги) |
+| T1 ✅ | templates | `_saveData` в контексте шаблона зовёт несуществующую `saveLocalData4JS` → `ReferenceError`, контент страницы исчезает | [templates.md](templates.md#t1-_savedata-падает-с-referenceerror) |
+| T2 ✅ | templates | несуществующий компонент роняет рендер всего контента страницы, а не только компонента | [templates.md](templates.md#t2-отсутствующий-компонент-убивает-страницу) |
+| S1 ✅ | search | `MAPI.relpath` — в API есть только `relPath` → ссылки в результатах поиска ломаются | [search.md](search.md#s1-relpath-вместо-relpath) |
 | C1 | cli | `-n/--new` падает в собранном бандле: `readline-sync` ищет `read.sh` рядом с бандлом | [cli.md](cli.md#c1--n-падает-в-собранном-бандле) |
 
 ## 🟡 Работает, но не так, как ожидается / не как в документации
@@ -29,18 +43,19 @@
 | D6 | data | длины хешей: умолчание 22 символа (md5), `long: true` → 43 (sha-256); документированный `short` игнорируется | [data.md](data.md#d6-длины-хешей-и-флаг-short) |
 | D7 | data | `idfy` игнорирует `dictHandler`; `tester` не вызывается; `type` поддерживает `asis`/`sorted`/`revsorted`/`down` (в доке не описано) | [data.md](data.md#d7-idfy-игнорирует-часть-параметров) |
 | D8 | data | непоследовательный контракт мутаторов: часть возвращает новый массив, часть мутирует на месте, `number` не возвращает ничего | [data.md](data.md#d8-непоследовательный-контракт-мутаторов) |
-| D9 | data | `.yml` не поддерживается, только `.yaml` | [data.md](data.md#d9-yml-не-поддерживается) |
+| D9 ✅ | data | `.yml` не поддерживается, только `.yaml` | [data.md](data.md#d9-yml-не-поддерживается) |
 | D10 | data | `set_ds`/наследование датасета работает, но пункт `- D:` попадает в `switch` как отдельная задача | [data.md](data.md#d10-наследование-dataset-и-set_ds) |
 | D11 | data | флаг `rendered` нигде не ставится в `true` — защита от двойного рендера не работает | [data.md](data.md#d11-флаг-rendered-мёртв) |
 | D12 | data | `save2js` регистрирует датасет под именем с точками; при записи точки превращаются в слэши — правило надо документировать | [data.md](data.md#d12-save2js-и-namespace) |
-| P1 | preprocess | `parseDate`: `filter(Boolean)` выбрасывает нули, fallback-ветка разбирает дату неверно | [data.md](data.md#p1-parsedate-и-filterboolean) |
-| C2 | cli | в документации CLI `-с` набрано **кириллицей**; `parseArgs` её не понимает | [cli.md](cli.md#c2-кириллическая-с-в-документации) |
+| D13 ✅ | data | пустой `data.config.yaml` ронял сборку: `yaml.load` → `undefined`, код звал `.forEach` | [data.md](data.md#d13-пустой-dataconfig-роняет-сборку) |
+| P1 ✅ | preprocess | `parseDate`: `filter(Boolean)` выбрасывает нули, fallback-ветка разбирает дату неверно | [data.md](data.md#p1-parsedate-и-filterboolean) |
+| C2 ✅ | cli | в документации CLI `-с` набрано **кириллицей**; `parseArgs` её не понимает | [cli.md](cli.md#c2-кириллическая-с-в-документации) |
 | C3 | cli | порт по умолчанию 4242, а не 8000 из примеров; значения ≤1024 молча заменяются | [cli.md](cli.md#c3-порт-по-умолчанию) |
 | C4 | cli | флаги `-C/--nocolor`, `-b/--bw-text`, `-L/--js-loglevel`, `-S/--safe` не задокументированы | [cli.md](cli.md#c4-недокументированные-флаги) |
 | C5 | cli | `draft: true` пропускает файл **всегда**, независимо от `-t/--timed` | [cli.md](cli.md#c5---timed-и-draft) |
 | F2 | feeds | два имени одной сущности: `rss_length` (работает) и `feed_length` (описано, не работает) — надо решить, какое оставить | [feeds.md](feeds.md#f2-feed_length-vs-rss_length--какое-имя-оставить) |
 | F3 | feeds | если оба ключа не заданы, `slice(0, undefined)` берёт **все** страницы в фид | [feeds.md](feeds.md#f3-rss_lengthfeed_length--или-а-не-по-умолчанию) |
-| H1 | hooks | имена хуков матчатся регекспом `before.?w*`: `before-x.sh` и `afterwards.js` сработают, а лежащий в репо `afte_r_.sh` — никогда | [hooks.md](hooks.md#h1-имена-хуков-матчатся-регекспом) |
+| H1 ✅ | hooks | имена хуков матчатся регекспом `before.?w*`: `before-x.sh` и `afterwards.js` сработают, а лежащий в репо `afte_r_.sh` — никогда | [hooks.md](hooks.md#h1-имена-хуков-матчатся-регекспом) |
 | H2 | hooks | на stdin `before` получает литерал `"Before hooks"`, `after` — путь выходной директории | [hooks.md](hooks.md#h2-точное-содержимое-stdin) |
 | H3 | hooks | хуки запускаются и в watch-режиме, причём `after` — при каждом сохранении и ещё раз при выходе | [hooks.md](hooks.md#h3-хуки-в-watch-режиме) |
 | H4 | hooks | `execSync` со склеенной командой: пробел в имени файла хука ломает запуск | [hooks.md](hooks.md#h4-хуки-и-кириллицапробелы-в-путях) |

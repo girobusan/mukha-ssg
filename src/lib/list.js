@@ -98,6 +98,27 @@ const ensurePage = (something, lister) => {
   }
   return something;
 };
+
+/**
+ * Compare a metadata value with a search value.
+ * Metadata may be a number, a boolean or a list (numeric ids are a natural
+ * choice for `/+id:` links), so stringify instead of calling trim() on it.
+ */
+const metaEquals = (metaValue, searchValue) => {
+  if (metaValue === null || metaValue === undefined) return false;
+  if (typeof metaValue === "object") return false;
+  return String(metaValue).trim() === String(searchValue).trim();
+};
+
+/**
+ * Is `filePath` inside directory `base`?
+ * A plain startsWith() also matches siblings sharing a prefix: /blog would
+ * swallow /blogging. Match on a path boundary instead.
+ */
+const isUnderDir = (filePath, base) => {
+  if (base === "/" || base === "." || base === "") return true;
+  return filePath === base || filePath.startsWith(base + "/");
+};
 // list operations
 //
 //
@@ -189,16 +210,12 @@ export function makeLister(pageList) {
       if (!byMeta[name]) {
         byMeta[name] = {};
       }
-      let r = pageList.filter(
-        (f) => f.meta[name] && f.meta[name].trim() == val,
-      );
+      let r = pageList.filter((f) => metaEquals(f.meta[name], val));
       byMeta[name][val] = r.length === 0 ? null : r[0];
       return byMeta[name][val];
     },
     excludeByMeta: (name, val) => {
-      let r = pageList.filter(
-        (f) => f.meta[name] && f.meta[name].trim() != val,
-      );
+      let r = pageList.filter((f) => !metaEquals(f.meta[name], val));
       return makeLister(r);
     },
 
@@ -210,9 +227,7 @@ export function makeLister(pageList) {
       if (!allByMeta[name]) {
         allByMeta[name] = {};
       }
-      let r = pageList.filter(
-        (f) => f.meta[name] && f.meta[name].trim() == val,
-      );
+      let r = pageList.filter((f) => metaEquals(f.meta[name], val));
       allByMeta[name][val] = r.length === 0 ? null : makeLister(r);
       return allByMeta[name][val];
     },
@@ -247,20 +262,14 @@ export function makeLister(pageList) {
     getAllFiles: (p) => {
       let pth = ensurePath(p);
       let cacheKey;
-      if (
-        !pth ||
-        pth.toLowerCase == "/index.html" ||
-        path.dirname(pth) == "/" ||
-        !path.dirname
-      ) {
+      if (!pth || pth.toLowerCase() === "/index.html") {
         cacheKey = "_all";
       } else {
         cacheKey = pth;
       }
-      if (allFiles[cacheKey] && cacheKey == "_all")
-        if (allFiles[cacheKey]) {
-          return allFiles[cacheKey];
-        }
+      if (allFiles[cacheKey]) {
+        return allFiles[cacheKey];
+      }
       if (cacheKey == "_all") {
         const resAll = pageList.filter((e) => !e.tag && !e.virtual && !e.index);
         log.debug("Add all files to _all cache:", resAll.length);
@@ -268,9 +277,10 @@ export function makeLister(pageList) {
         return allFiles[cacheKey];
       }
 
-      let base = pth ? path.dirname(pth) : "/";
+      const base = path.dirname(pth);
       let r = pageList.filter(
-        (e) => e.file.path.startsWith(base) && !e.tag && !e.virtual && !e.index,
+        (e) =>
+          isUnderDir(e.file.path, base) && !e.tag && !e.virtual && !e.index,
       );
       // return r;
       allFiles[cacheKey] = makeLister(r);

@@ -55,16 +55,18 @@ context.ctx [
     if (body) props.body = body();
     const FN = findFunction(comp_name);
     if (!FN) {
+      // Do not fall through to renderComponentToString: it would call
+      // preact.h(null, ...) and take the whole page content down with it.
       log.warn("No component found:", comp_name);
-      r = props.body || "";
+      return new runtime.SafeString(props.body || "");
     }
     try {
       r = renderComponentToString(comp_name, props, context);
     } catch (e) {
-      // console.log(e);
+      // Keep the page alive even if a component throws.
       log.debug(e);
       log.info("Can not create element:", comp_name);
-      r = FN(props.body);
+      r = props.body || "";
     }
 
     return new runtime.SafeString(r);

@@ -26,7 +26,7 @@ async function createSearcher() {
   const prepResult = (rawResult) => {
     return {
       title: titles[rawResult.ref].title,
-      link: MAPI.relpath(window.Mukha.permalink, rawResult.ref),
+      link: MAPI.relPath(window.Mukha.permalink, rawResult.ref),
       excerpt: titles[rawResult.ref].excerpt || null,
     };
   };

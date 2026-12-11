@@ -60,7 +60,11 @@ function getLocation(pth) {
 // search dir for hooks
 
 export function execHooks(action, in_dir, param) {
-  const frx = new RegExp(action + "\.?\w*", "i");
+  // Match the hook name exactly, optionally followed by one extension:
+  // before, before.sh, before.js. The previous pattern was built from an
+  // unescaped string and matched anything starting with the name, so
+  // "before-x.sh" fired and "afte_r_.sh" never did.
+  const frx = new RegExp("^" + action + "(\\.[^.]+)?$", "i");
   let dirname = path.join(in_dir, "hooks", action + ".d");
   let hooksDir = [];
   let hooksFiles = [];

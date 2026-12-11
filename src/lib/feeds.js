@@ -16,7 +16,10 @@ export function makeFeed(lst, config, feeds) {
     author: config.author || "",
   });
 
-  let posts = lst.unwrap().slice(0, config.rss_length || config.feed_length);
+  // Neither limit set would mean "all pages" via slice(0, undefined);
+  // a conservative default keeps large sites from dumping everything.
+  const limit = config.feed_length || config.rss_length || 20;
+  let posts = lst.unwrap().slice(0, limit);
   posts.forEach((p) => {
     // :TODO: — remove ↓
     // console.log(p);

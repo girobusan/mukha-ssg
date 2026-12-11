@@ -108,7 +108,11 @@ export function retrieveByStr(str, obj, sep = ".") {
 
 export function isTable(dset) {
   if (!Array.isArray(dset)) return false;
+  // A csv with only a header row parses to an empty array; there is nothing
+  // to inspect, and reading dset[0] used to throw and abort the build.
+  if (dset.length === 0) return false;
   let ref = dset[0];
+  if (ref === null || typeof ref !== "object") return false;
   let keylen = Object.keys(ref).length;
   let result = true;
   for (let i = 1; i < dset.length; i++) {

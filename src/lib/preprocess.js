@@ -30,7 +30,9 @@ function parseDate(dt) {
   }
 
   // 2023-09-10 12:30
-  const parts = dt.split(/\D+/).map(Number).filter(Boolean);
+  // Keep zeroes: filter(Boolean) would drop them, so "2001.10.01" could
+  // lose the month or day and silently produce the wrong date.
+  const parts = (dt.match(/\d+/g) || []).map(Number);
 
   if (parts.length >= 3) {
     const [year, month, day, hour = 0, minute = 0, second = 0] = parts;
@@ -108,7 +110,8 @@ function sortAndRun(lst, writeFn, config, templates, data) {
   renderAndSave(lister, config, templates, writeFn, data);
   //
   //must be ok to build rss (excerpts added/fixed)
-  if (config.rss_length) {
+  // feed_length is the documented name; rss_length is the older one.
+  if (config.rss_length || config.feed_length) {
     log.debug("Writting RSS...");
     let feeds = [];
     let uris = [];

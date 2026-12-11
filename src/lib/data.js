@@ -21,13 +21,28 @@ var log = getLogger("data");
 //
 // Data inclusion
 //
-const datatypeRx = /\.(csv|tsv|json|dsv|yaml)$/i;
-const configFile = /data\.config\.(json|yaml)$/i;
+const datatypeRx = /\.(csv|tsv|json|dsv|yaml|yml)$/i;
+const configFile = /data\.config\.(json|yaml|yml)$/i;
 var NS = {};
 var datasets = {};
 var transform_tasks = [];
 var rendered = false;
 var render_tasks = [];
+
+/**
+ * Store a dataset back under its dotted name.
+ * `writeObjByKeys` mutates the key array and mishandles a single flat key,
+ * so split the name here and give it a plain array of segments.
+ */
+function writeDataset(name, value) {
+  const segments = String(name).split(".").filter((s) => s);
+  if (segments.length === 0) return;
+  if (segments.length === 1) {
+    datasets[segments[0]] = value;
+    return;
+  }
+  writeObjByKeys(datasets, segments, null, value);
+}
 
 function parseDataConfig(conf, lang) {
   log.debug("Data config file found:", lang);
@@ -45,6 +60,13 @@ function parseDataConfig(conf, lang) {
     } catch (e) {
       log.warn("Can not render data conf (yaml):", e);
     }
+  }
+  // An empty file (or one holding only comments) parses to undefined/[].
+  if (!Array.isArray(confcontent)) {
+    log.warn("Data config is empty or not a list, ignoring it.");
+    transform_tasks = [];
+    render_tasks = [];
+    return;
   }
   // expand shortcuts
   confcontent.forEach((task) => {
@@ -164,7 +186,13 @@ function runTransformTasks() {
         break;
       case "aggregate":
         tester() &&
-          (ds = aggregate(ds, t.type, t.group_by, t.input_col, t.output_col));
+          (ds = aggregate(
+            ds,
+            t.type,
+            t.group_by,
+            t.input_col || t.col || t.column,
+            t.output_col,
+          ));
         break;
       case "del_cols":
         tester() && (ds = delCols(ds, t.cols || t.columns));
@@ -181,6 +209,13 @@ function runTransformTasks() {
         break;
       default:
         log.warn("Unknown task:", t.task);
+    }
+    //
+    // Most transforms mutate the array in place and hand it back, so `ds`
+    // usually still points at the stored data. unpivot returns a new array,
+    // and skipping this write-back would silently discard its result.
+    if (ds !== undefined && ds !== retrieveByStr(t.dataset, datasets)) {
+      writeDataset(t.dataset, ds);
     }
   });
 }
@@ -274,6 +309,7 @@ export function initData(fileList, initialData) {
         }
         break;
       case "yaml":
+      case "yml":
         try {
           value = yaml.load(f.getContent());
         } catch (e) {

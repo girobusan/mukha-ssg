@@ -17,7 +17,7 @@ Additionally, you can use command line keys:
 | -o | --output | directory | Path for the generated files; defaults to `static`. |
 | -t | --timed | — | If set, files with a date in the future will be skipped during generation. |
 | -S | --safe | — | Turns off hooks |
-| -с | --cleanup | — | Cleans the output directory of unnecessary files **after** generation. |
+| -c | --cleanup | — | Cleans the output directory of unnecessary files **after** generation. |
 | -w | --watch | — | Enables development mode; more details below. |
 | -p | --port | port number >1024 or 0 | Port on which the development server will run. Port `0` means automatic selection of an available port. |
 | -n | --new | — | Creates a new site in the current directory |

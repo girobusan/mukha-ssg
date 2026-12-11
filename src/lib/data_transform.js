@@ -15,6 +15,11 @@ function median(numbers) {
 
   return sorted[middle];
 }
+/** Escape a string so it can be used as a literal inside a RegExp. */
+function escapeRx(str) {
+  return String(str).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
 function groupBy(arr, key) {
   let vals = Array.from(new Set(arr.map((e) => e[key])));
   let groups = {};
@@ -100,19 +105,32 @@ export function delCols(tbl, cols) {
 }
 export function number(tbl, cols, loc) {
   let myloc = loc || "en";
-  let nf = new Intl.NumberFormat(myloc);
-  let locinfo = nf.formatToParts(5000000.05);
+  let locinfo = new Intl.NumberFormat(myloc).formatToParts(5000000.05);
+  // Separators differ per locale; find them by part type, not by index.
+  const partValue = (type) => {
+    const found = locinfo.find((p) => p.type === type);
+    return found ? found.value : null;
+  };
+  const groupSep = partValue("group");
+  const decimalSep = partValue("decimal");
+  //
+  // Non-breaking and narrow spaces are what ru/fr use as group separators,
+  // and they are easy to miss in a regex, so build the class explicitly.
+  const SPACES = "\\s\\u00a0\\u202f\\u2009";
   let replaces = [];
-  locinfo.currency &&
-    replaces.push([new RegExp(`${locinfo.currency}`, "g"), ""]);
-  locinfo.group && replaces.push([new RegExp(`${locinfo.group}`, "g"), ""]);
-  locinfo.decimal &&
-    replaces.push([new RegExp(`${locinfo.decimal}`, "g"), "."]);
+  if (groupSep) {
+    const groupRe = /^\s$/.test(groupSep) ? `[${SPACES}]` : escapeRx(groupSep);
+    replaces.push([new RegExp(groupRe, "g"), ""]);
+  }
+  if (decimalSep) {
+    replaces.push([new RegExp(escapeRx(decimalSep), "g"), "."]);
+  }
 
   const toN = (s) => {
-    let r = s;
-    replaces.forEach((rx) => r.replace(rx[0], rx[1]));
-    return Number(r);
+    let r = String(s).trim();
+    replaces.forEach(([rx, to]) => (r = r.replace(rx, to)));
+    const n = Number(r);
+    return Number.isNaN(n) ? s : n;
   };
 
   tbl.forEach((row) => {
@@ -122,6 +140,7 @@ export function number(tbl, cols, loc) {
       }
     });
   });
+  return tbl;
 }
 export function sort(tbl, col, as_number, desc) {
   if (as_number) {
@@ -262,12 +281,13 @@ export function aggregate(in_tbl, aggregateType, group_by, col, out_col) {
           .reduce((a, e) => a + e, 0);
         break;
       case "avg":
+      case "average":
         let nums = tbl
           .map((r) => r[col])
           .map((v) => +v)
           .filter((v) => !Number.isNaN(v));
         let summ = nums.reduce((a, e) => a + e, 0);
-        val = nums.legth > 0 ? summ / nums.length : null;
+        val = nums.length > 0 ? summ / nums.length : null;
 
         break;
       case "median":

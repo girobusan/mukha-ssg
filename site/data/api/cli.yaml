@@ -26,7 +26,7 @@
     ru: "Если установлен, то файлы, дата которых находится в будущем, будут пропущены при генерации"
     en: "If set, files with dates in the future will be skipped during generation"
 
-- short: "-с"
+- short: "-c"
   long: "--cleanup"
   value: ""
   description:

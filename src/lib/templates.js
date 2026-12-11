@@ -120,7 +120,10 @@ export function renderAndSave(fullLister, config, templates, writeFn, data) {
       list: fullLister,
       file: page, // deprecated
       page: page, // — must be page
-      _saveData: (name, dt) => saveLocalData4JS(name, dt, page.file.path),
+      // _saveData was an alias for the old name; point it at the working
+      // implementation instead of a function that no longer exists.
+      _saveData: (name, dt) =>
+        saveLocalData2FrontEnd(page.file.path, "page", name, dt),
       saveData: (name, dt) =>
         saveLocalData2FrontEnd(page.file.path, "page", name, dt),
       util: {
