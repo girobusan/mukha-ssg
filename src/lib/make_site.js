@@ -1,7 +1,7 @@
 const path = require("path");
 const fs = require("fs");
-var readlineSync = require("readline-sync");
 import { dump } from "js-yaml";
+import { makeLineReader } from "./util/readline";
 
 const njk = require("../../site_tpl/site/config/themes/bland/templates/index.njk?raw");
 const idx = `---
@@ -31,12 +31,28 @@ export function makeSiteAt() {
     tags_dir: "/tags",
     tags_page: "/tags/index.html",
   };
-  sitedirname = readlineSync.question("Site directory name:") || sitedirname;
-  conf.title = readlineSync.question("Site title:") || conf.title;
-  conf.url = readlineSync.question("Site url:");
-  conf.motto = readlineSync.question("Short motto, if you wish:") || conf.motto;
-  // readline.close();
-  // console.log("We will create the site!");
+  const readLine = makeLineReader(0);
+  const ask = (prompt, fallback) => {
+    const answer = readLine(prompt);
+    if (answer === null) {
+      // End of input: stop asking instead of spinning on empty answers.
+      throw { cancelled: true };
+    }
+    return answer || fallback;
+  };
+  try {
+    sitedirname = ask("Site directory name:", sitedirname);
+    conf.title = ask("Site title:", conf.title);
+    conf.url = ask("Site url:", "");
+    conf.motto = ask("Short motto, if you wish:", conf.motto);
+  } catch (e) {
+    if (e && e.cancelled) {
+      console.log();
+      console.log("Cancelled, nothing was created.");
+      return;
+    }
+    throw e;
+  }
   let conftxt = dump(conf);
   //
   let based = path.join(sitedirname, "site");

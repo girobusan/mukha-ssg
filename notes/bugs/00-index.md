@@ -34,7 +34,7 @@ L2, T1, T2, S1, P1, H1, C2.
 | T1 ✅ | templates | `_saveData` в контексте шаблона зовёт несуществующую `saveLocalData4JS` → `ReferenceError`, контент страницы исчезает | [templates.md](templates.md#t1-_savedata-падает-с-referenceerror) |
 | T2 ✅ | templates | несуществующий компонент роняет рендер всего контента страницы, а не только компонента | [templates.md](templates.md#t2-отсутствующий-компонент-убивает-страницу) |
 | S1 ✅ | search | `MAPI.relpath` — в API есть только `relPath` → ссылки в результатах поиска ломаются | [search.md](search.md#s1-relpath-вместо-relpath) |
-| C1 | cli | `-n/--new` падает в собранном бандле: `readline-sync` ищет `read.sh` рядом с бандлом | [cli.md](cli.md#c1--n-падает-в-собранном-бандле) |
+| C1 ✅ | cli | `-n/--new` падал в собранном бандле: `readline-sync` искал `read.sh` рядом с бандлом | [cli.md](cli.md#c1--n-падал-в-собранном-бандле---исправлено) |
 
 ## 🟡 Работает, но не так, как ожидается / не как в документации
 
