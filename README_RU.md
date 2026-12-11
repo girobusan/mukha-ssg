@@ -17,7 +17,7 @@
 - Генерация лент **RSS и Atom**
 
 🌏 → [Пример сайта, собранного на **Mukha**](https://girobusan.github.io/mukha-basic-site/) (исходники доступны)  
-🌏 → Документация (только начата!): [Английская](https://girobusan.github.io/mukha-site//en), [Русская](https://girobusan.github.io/mukha-site//ru)
+🌏 → Документация (только начата!): [Английская](https://girobusan.github.io/mukha-ssg/en), [Русская](https://girobusan.github.io/mukha-ssg/ru)
 
 ---
 
