@@ -49,10 +49,10 @@
 
 - short: "-p"
   long: "--port"
-  value: "number >1024 || 0"
+  value: "number 0-65535"
   description:
-    ru: "Порт, на котором будет открыт сервер для разработки. Порт 0 — автоматический выбор свободного порта"
-    en: "Port on which the development server will be opened. Port 0 - automatic selection of a free port"
+    ru: "Порт для сервера предпросмотра, по умолчанию 4242. 0 — сразу выбрать свободный. Если порт меньше 1024, вне диапазона или занят, используется 4242, а затем любой свободный. Сервер слушает только localhost"
+    en: "Port for the preview server, 4242 by default. 0 picks a free port right away. A port below 1024, out of range or taken falls back to 4242, then to any free port. The server listens on localhost only"
 
 - short: "-n"
   long: "--new"

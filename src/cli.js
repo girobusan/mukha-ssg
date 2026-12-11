@@ -9,6 +9,7 @@ import colors from "yoctocolors";
 import { execHooks } from "./lib/hooks";
 import { makeSiteAt } from "./lib/make_site";
 import { checkSafeEditor } from "./lib/util/mukha";
+import { parsePort } from "./lib/util/port";
 
 const yaml = require("js-yaml");
 //
@@ -107,8 +108,8 @@ if (Conf.edit_cmd) {
 // `before`
 if (!params.values.safe) execHooks("before", input_dir, "Before hooks");
 if (params.values.watch) {
-  let port = +params.values.port;
-  port = !Number.isNaN(port) && (port > 1024 || port == 0) ? port : 4242;
+  const { port, notice } = parsePort(params.values.port);
+  if (notice) log.warn(notice);
   let watch_b = watch_backend({
     in_dir: input_dir,
     out_dir: params.values.output ? output_dir : null,

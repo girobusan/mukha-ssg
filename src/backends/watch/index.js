@@ -53,7 +53,7 @@ function createServer(port, in_dir, out_dir, config, cleanup) {
     // first — if it is an urgent message
     if (fileObj && fileObj.message) {
       res.writeHead(200, { "Content-Type": "text/html;charset=utf-8" });
-      res.end(injectWS(fileObj.content, port));
+      res.end(injectWS(fileObj.content, myPort));
       return;
     }
 
@@ -151,15 +151,53 @@ function createServer(port, in_dir, out_dir, config, cleanup) {
     wss && wss.broadcast("reload");
   });
 
+  //
+  // Port fallback ladder. A busy or privileged port must not kill the
+  // preview: try the requested port, then the default one, then let the OS
+  // pick any free port. Every landing spot is reported.
+  //
+  const DEFAULT_PORT = 4242;
+  const attempts = [];
+
   const runServer = () => {
     log.debug("Starting server...");
-    server.listen(myPort, () => {
-      myPort = server.address().port;
-      log.info(`Server running at http://localhost:${server.address().port}`);
-      open("http://localhost:" + myPort).catch((err) =>
-        log.warn("Can not open browser:", err),
-      );
-    });
+    let settled = false;
+    const tryListen = (port) => {
+      attempts.push(port);
+      const onError = (e) => {
+        server.removeListener("error", onError);
+        const unavailable = e.code === "EADDRINUSE" || e.code === "EACCES";
+        // Ladder: requested port -> default port -> any free port.
+        if (unavailable && !attempts.includes(DEFAULT_PORT)) {
+          log.warn(`Port ${port} is unavailable (${e.code}), trying ${DEFAULT_PORT}.`);
+          return tryListen(DEFAULT_PORT);
+        }
+        if (unavailable && port !== 0) {
+          log.warn(`Port ${port} is unavailable (${e.code}), picking a free one.`);
+          return tryListen(0);
+        }
+        log.error("Can not start the preview server:", e.code || e.message);
+        process.exit(1);
+      };
+      server.once("error", onError);
+      server.listen(port, "127.0.0.1", () => {
+        server.removeListener("error", onError);
+        // The listening callback of a failed attempt stays registered on the
+        // handle and fires once a later attempt succeeds, so ignore all but
+        // the first.
+        if (settled) return;
+        settled = true;
+        myPort = server.address().port;
+        const url = `http://localhost:${myPort}`;
+        // Always report where we ended up, whatever the request was.
+        log.info(`Server running at ${url}`);
+        if (port !== 0 && port !== myPort) {
+          log.info(`Requested port ${port} was not used.`);
+        }
+        open(url).catch((err) => log.warn("Can not open browser:", err));
+      });
+    };
+    tryListen(myPort);
   };
   const closeServer = () => {
     log.info("Stopping server...");

@@ -19,7 +19,7 @@ Additionally, you can use command line keys:
 | -S | --safe | — | Turns off hooks |
 | -c | --cleanup | — | Cleans the output directory of unnecessary files **after** generation. |
 | -w | --watch | — | Enables development mode; more details below. |
-| -p | --port | port number >1024 or 0 | Port on which the development server will run. Port `0` means automatic selection of an available port. |
+| -p | --port | port number `0`–`65535` | Port for the preview server, `4242` by default. `0` picks a free port right away. If the port is below `1024`, out of range or already taken, Mukha says so and uses `4242`; if that is taken too, any free port. The server listens on `localhost` only |
 | -n | --new | — | Creates a new site in the current directory |
 | -l | <nobr>--loglevel</nobr> | logging level | Amount of information output: `fatal`, `error`, `warn`, `info` (default) or `debug`. A number from 0 to 5 also works |
 | -L | <nobr>--js-loglevel</nobr> | logging level | The same for the Java Script API logs in the browser (developer console). Does not affect build output |
@@ -29,7 +29,7 @@ Additionally, you can use command line keys:
 
 ## Examples
 
-Enables development mode; the server will be available at `http://localhost:8000`
+Enables development mode on port 8000. The default is 4242; Mukha prints the actual address to the console on start
 
 ```shell
 mukha-ssg -w -p 8000
