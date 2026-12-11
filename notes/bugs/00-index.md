@@ -74,7 +74,7 @@
 | X3 | tooling | `componentSingle` импортируется в `templates.js:5`, но не экспортируется из `components-njk.js` | [tooling.md](tooling.md#x3-мёртвый-импорт-componentsingle) |
 | X4 | tooling | `src/lib/features/index.js` — мёртвый модуль, нигде не используется | [tooling.md](tooling.md#x4-мёртвый-модуль-features) |
 | X5 | tooling | релизные `*.zip` лежат в корне рабочей копии (11 файлов, не закоммичены) | [tooling.md](tooling.md#x5-релизные-архивы-в-корне) |
-| X6 | tooling | `site/hooks/.env` содержит реальный Surge-токен (в `.gitignore`, но лежит на диске) | [tooling.md](tooling.md#x6-секрет-в-sitehooksenv) |
+| X6 | tooling | ~~`site/hooks/.env` содержит реальный Surge-токен~~ — **устранено**: артефакты Surge удалены, публикация на GitHub Pages | [tooling.md](tooling.md#x6-секрет-в-sitehooksenv--устранено) |
 | X7 | tooling | `__tests__/util.test.mjs` — черновик, а не тест; автотестов у проекта нет | [tooling.md](tooling.md#x7-__tests__utiltestmjs--не-тест) |
 | X8 | tooling | `docs/` в корне — заглушка «Docs are yet to be published soon» | [tooling.md](tooling.md#x8-docs-в-корне--заглушка) |
 | X9 | components | `data-do-rehydrate="true"` ставится, но клиентом не читается | [components.md](components.md#x9-атрибут-data-do-rehydrate-не-используется) |

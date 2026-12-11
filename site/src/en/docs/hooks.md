@@ -35,7 +35,7 @@ In Node.js, it can be used like this:
 
 ```js
 // hooks/after.d/myhook.js
-process.stdio.on("data" , 
+process.stdin.on("data" , 
 (d)=>{
   let output_dir = d.toString(); 
   // do stuff
@@ -43,12 +43,12 @@ process.stdio.on("data" ,
 
 ```
 
-Or in a shell script, publishing via surge.sh:
+Or in a shell script that publishes the site however you prefer:
 
 ```bash
 #!/usr/bin/env sh
 # hooks/after.sh
-read PRJ_DIR  # Read the input
-surge --project $PRJ_DIR
+read OUT_DIR  # Read the input — path to the output directory
+rsync -a --delete "$OUT_DIR/" user@host:/var/www/site/
 
 ```

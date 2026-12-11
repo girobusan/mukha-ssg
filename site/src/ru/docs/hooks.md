@@ -38,7 +38,7 @@ excerpt: |-
 
 ```js
 // hooks/after.d/myhook.js
-process.stdio.on("data" , 
+process.stdin.on("data" , 
 (d)=>{
   let output_dir = d.toString(); 
   // do stuff
@@ -46,13 +46,13 @@ process.stdio.on("data" ,
 
 ```
 
-Или в скрипте оболочки, публикация через surge.sh:
+Или в скрипте оболочки — например, публикация сайта любым удобным способом:
 
 ```bash
 #!/usr/bin/env sh
 # hooks/after.sh
-read PRJ_DIR  # Прочли ввод
-surge --project $PRJ_DIR
+read OUT_DIR  # Прочли ввод — путь до выходной директории
+rsync -a --delete "$OUT_DIR/" user@host:/var/www/site/
 
 ```
 
