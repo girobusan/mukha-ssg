@@ -21,7 +21,10 @@ Additionally, you can use command line keys:
 | -w | --watch | — | Enables development mode; more details below. |
 | -p | --port | port number >1024 or 0 | Port on which the development server will run. Port `0` means automatic selection of an available port. |
 | -n | --new | — | Creates a new site in the current directory |
-| -l | <nobr>--loglevel</nobr> | logging level | Amount of information output, `info`, `warn`, `debug`, or `error`  |
+| -l | <nobr>--loglevel</nobr> | logging level | Amount of information output: `fatal`, `error`, `warn`, `info` (default) or `debug`. A number from 0 to 5 also works |
+| -L | <nobr>--js-loglevel</nobr> | logging level | The same for the Java Script API logs in the browser (developer console). Does not affect build output |
+| -C | --nocolor | — | Disables colours and emoji in the output. Useful for CI and terminals without Unicode support |
+| -b | --bw-text | — | Same as `-C`; an alternative name |
 </small>
 
 ## Examples

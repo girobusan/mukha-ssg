@@ -26,6 +26,13 @@
     ru: "Если установлен, то файлы, дата которых находится в будущем, будут пропущены при генерации. Не зависит от `draft`: черновики пропускаются всегда"
     en: "If set, files with dates in the future will be skipped during generation. Independent of `draft`: drafts are always skipped"
 
+- short: "-S"
+  long: "--safe"
+  value: ""
+  description:
+    ru: "Отключает хуки before и after. Полезно для CI и для проверок, когда хуки не должны выполняться"
+    en: "Turns off the before and after hooks. Useful in CI and for experiments where hooks must not run"
+
 - short: "-c"
   long: "--cleanup"
   value: ""
@@ -58,5 +65,26 @@
   long: "--loglevel"
   value: "string"
   description:
-    ru: "Количество выводимой информации, info, warn, debug или error"
-    en: "Amount of information to output: info, warn, debug or error"
+    ru: "Количество выводимой информации: fatal, error, warn, info (по умолчанию) или debug. Можно числом от 0 до 5"
+    en: "Amount of information to output: fatal, error, warn, info (default) or debug. A number from 0 to 5 also works"
+
+- short: "-L"
+  long: "--js-loglevel"
+  value: "string"
+  description:
+    ru: "То же для логов Java Script API в браузере (в консоль разработчика). На вывод при генерации не влияет"
+    en: "The same for the Java Script API logs in the browser (developer console). Does not affect build output"
+
+- short: "-C"
+  long: "--nocolor"
+  value: ""
+  description:
+    ru: "Отключает цвета и эмодзи в выводе. Полезно для CI и терминалов без поддержки Unicode"
+    en: "Disables colours and emoji in the output. Useful for CI and terminals without Unicode support"
+
+- short: "-b"
+  long: "--bw-text"
+  value: ""
+  description:
+    ru: "То же, что -C; альтернативное имя"
+    en: "Same as -C; an alternative name"
