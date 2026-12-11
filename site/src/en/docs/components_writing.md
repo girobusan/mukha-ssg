@@ -304,9 +304,10 @@ depends on load order. That is unreliable: rename one of the exports.
   `setTimeout` and the like are unavailable inside a component. `JSON`,
   `Promise` and `globalThis` are available. Asynchronous code does not run
   during build — rendering is synchronous.
-- **An error in a component kills the page.** A typo in the name, an exception
-  inside the function or an unresolvable `require()` make the page content
-  disappear entirely.
+- **An error in a component is shown in place.** A typo in the name or an
+  exception inside the function put the error text where the component should
+  be; the rest of the page still renders. An unresolvable `require()`, by
+  contrast, prevents the module from loading at all.
 - **Props longer than 300 characters require `js_api: true`**, otherwise they
   are lost on hydration.
 - **CommonJS only**, see above.

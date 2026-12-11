@@ -31,3 +31,7 @@ id: 1001
 
 It starts with `/+`, followed by the metadata field name and after the colon **without a space** — the value. During HTML post-processing, Mukha will search for a file with this field/value combination, and if found, the link will be replaced with the actual one.
 
+The value is compared as a string, so `id: 1001` and `id: "1001"` behave the
+same. More on metadata for such links in the
+[page object](/en/docs/page_obj.html#metadata-for-smart-links) section.
+

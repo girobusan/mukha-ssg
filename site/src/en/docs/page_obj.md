@@ -43,3 +43,19 @@ Here is a list of fields that are used (reserved) by Mukha:
 - `draft` — if true, the file is skipped during processing **always**, regardless of the
   `-t` flag (the flag only affects future dates). Handy for unfinished pages.
 - `keywords` — additional keywords for embedded search, optional
+
+### Metadata for "smart" links
+
+For a page to be reachable through `/+id:...` or `/+name:...`
+(see [Links](/en/docs/links.html)), it needs an `id` or a `name` field:
+
+```yaml
+---
+title: An example
+id: 1001
+---
+```
+
+The value is compared as a string, so a number works too — `id: 1001` and
+`id: "1001"` behave the same. If the metadata holds a list or an object, the
+page is not found by `/+` lookups.

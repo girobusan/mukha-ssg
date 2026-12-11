@@ -104,10 +104,11 @@ with which parameters it should be brought to life.
 
 ## Known limitations
 
-- **A typo in a component name breaks the whole page.** When a component is
-  not found, Mukha prints a warning to the console, but the page content
-  disappears entirely (an empty `<body>` is left in the HTML). Check names
-  after renames.
+- **A component error shows up on the page.** When a component is missing or
+  throws while rendering, Mukha prints a warning to the console and the error
+  text appears in place of the component. The rest of the page survives and
+  the build does not stop. Still worth checking names after renames: an error
+  message is not something a reader should see.
 - **Component CSS is only injected into templates that end with
   `</body></html>`.** If your `index.njk` has no closing tags, the styles never
   reach the page.

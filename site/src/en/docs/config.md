@@ -51,9 +51,12 @@ tags_page: "/tags/index.html"
 rss_uri: "/rss.xml"
 atom_uri: "/atom.xml"
 
-# Maximum number of articles
-# in feeds.
+# Maximum number of articles in feeds.
+# If neither this nor the older rss_length is set,
+# the default limit is 20.
+# The old name rss_length is accepted as a synonym.
 feed_length: 30
+rss_length: 30
 
 # Editor invocation command (see "Preview Mode")
 edit_cmd: code
@@ -73,3 +76,17 @@ keep_excerpts: true
 # For one language: search_lang: ["ru"]
 # For search only in English, the language can be omitted
 search_lang: ["ru", "en"]
+
+# Usually set via command line flags, but can live here too.
+
+# Skip pages dated in the future (-t flag).
+# Does not affect draft: drafts are always skipped.
+timed: false
+
+# Log level of the Java Script API in the browser (-L flag).
+# 1 - fatal, 2 - error, 3 - warn, 4 - info, 5 - debug.
+js_loglevel: 4
+
+# Disable colours and emoji in the output (-C and -b flags).
+nocolor: false
+```

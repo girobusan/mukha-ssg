@@ -30,7 +30,8 @@ This directory contains the [configuration file](/+doc:config_file_en) and theme
 
 ## site/data/
 
-Directory for connected data. All `csv` and `json` files from this folder will be available during site generation. The optional file `data.config.yaml` or `data.config.json` is intended for describing the [operations](/+doc:data_config_en) that will be performed on the data, including parameters for generating pages from data.
+Directory for connected data. All `csv`, `tsv`, `dsv`, `json` and
+`yaml`/`yml` files from this folder will be available during site generation. The optional file `data.config.yaml` or `data.config.json` is intended for describing the [operations](/+doc:data_config_en) that will be performed on the data, including parameters for generating pages from data.
 
 ## site/src/
 
