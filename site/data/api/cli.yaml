@@ -23,8 +23,8 @@
   long: "--timed"
   value: ""
   description:
-    ru: "Если установлен, то файлы, дата которых находится в будущем, будут пропущены при генерации"
-    en: "If set, files with dates in the future will be skipped during generation"
+    ru: "Если установлен, то файлы, дата которых находится в будущем, будут пропущены при генерации. Не зависит от `draft`: черновики пропускаются всегда"
+    en: "If set, files with dates in the future will be skipped during generation. Independent of `draft`: drafts are always skipped"
 
 - short: "-c"
   long: "--cleanup"

@@ -40,5 +40,6 @@ Here is a list of fields that are used (reserved) by Mukha:
 - `tags` — list of tags separated by commas, converted into a list of tag pages.
 - `image` — image for the page, if not defined, Mukha will try to find the first image in the text
 - `excerpt` — excerpt, if not defined, it may be filled with the first paragraph of the text
-- `draft` — if true, the file is skipped during processing
+- `draft` — if true, the file is skipped during processing **always**, regardless of the
+  `-t` flag (the flag only affects future dates). Handy for unfinished pages.
 - `keywords` — additional keywords for embedded search, optional

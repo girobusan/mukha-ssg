@@ -15,7 +15,7 @@ Additionally, you can use command line keys:
 | -v | --version | — | Outputs the Mukha version to the console |
 | -i | --input | directory | Specifies the directory to take files from; defaults to the `site` directory in the current directory. |
 | -o | --output | directory | Path for the generated files; defaults to `static`. |
-| -t | --timed | — | If set, files with a date in the future will be skipped during generation. |
+| -t | --timed | — | If set, files with a date in the future will be skipped during generation. Does not affect `draft`: drafts are always skipped. |
 | -S | --safe | — | Turns off hooks |
 | -c | --cleanup | — | Cleans the output directory of unnecessary files **after** generation. |
 | -w | --watch | — | Enables development mode; more details below. |
