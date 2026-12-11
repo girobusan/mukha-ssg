@@ -19,9 +19,62 @@ Each action has mandatory parameters `dataset` and `task`. Below is the general 
   ... other parameters may vary depending on the action
 ```
 
-Actions can only be performed on tabular data, i.e. data that can be represented as a table. The number of actions is limited only by common sense.
+## What counts as a table
 
-Non-tabular data can be used on pages, inserted into templates, but cannot be processed.
+Actions work on tabular data **only**, and that is deliberate. The definition is
+strict:
+
+> **A table is an array of single-level dictionaries with the same set of
+> keys.**
+
+Piece by piece:
+
+| requirement | what it means | an example that fails |
+|---|---|---|
+| **an array** | the data is a list, not an object | `{ color: "red", size: 3 }` |
+| **single-level dictionaries** | rows are objects, not arrays or plain values | `[["a", 1], ["b", 2]]` |
+| **the same set of keys** | every row has the same fields | `[{a:1,b:2}, {a:3}]` |
+
+A table in a `csv` file (internally the same thing: an array of objects with the
+fields `name` and `city`):
+
+```csv
+name,city
+Alice,NYC
+Bob,LA
+```
+
+Break any of the three rules and the dataset is not a table. Mukha prints a
+warning and **skips the action**, and the build continues:
+
+```
+Dataset is not a table, task sort is skipped: my_dataset
+```
+
+Why so strict: actions operate on columns (`sort` by `col`, `aggregate` with
+`group_by`, `del_cols` by column names). All of them need a "column" to be the
+same field in every row. When the fields differ there is no way to tell what to
+sort or where to put the result, so heterogeneous data is rejected rather than
+processed on a best-effort basis.
+
+**This is by design, not a limitation of the implementation.**
+
+## Non-tabular data
+
+It can be used on pages, inserted into templates and passed to client scripts —
+just not processed by actions. A `json` object, for instance, is convenient to
+read in a template by key:
+
+{% raw %}
+```jinja
+{{ datasets.settings.color }}
+{{ datasets.settings.size }}
+```
+{% endraw %}
+
+If such an object has to become a table, do it by hand — or use the `type: key`
+render action, which generates pages per object key without trying to tabulate
+it.
 
 ## Data Actions
 
