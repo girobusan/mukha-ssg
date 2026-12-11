@@ -29,6 +29,8 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Set up Node
+        # babel-loader in this dependency tree needs a modern Node; 24 is what
+        # the project is developed against.
         uses: actions/setup-node@v4
         with:
           node-version: 24
