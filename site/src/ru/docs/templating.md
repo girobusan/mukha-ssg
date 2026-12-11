@@ -16,21 +16,17 @@ doc: templating_ru
     скопировано на сайт в /_theme )
 ```
 
- Муха использует шаблонизатор `nunjucks` — вот  [руководство](<[Nunjucks](https://mozilla.github.io/nunjucks/templating.html)>) по разработке шаблонов на нем. При рендере страницы загружается файл `index.njk` — он обязательно должен присутствовать в директории  templates, остальные файлы подключаются через него. Например:
+ Муха использует шаблонизатор `nunjucks` — вот  [руководство по синтаксису](https://mozilla.github.io/nunjucks/templating.html) по разработке шаблонов на нем. При рендере страницы загружается файл `index.njk` — он обязательно должен присутствовать в директории  templates, остальные файлы подключаются через него. Например:
 
 {% raw %}
 
 ```jinja
-{% if page.file.path.startsWith("/index") and page.index %}
-{% extends "cover.njk" %} {# заглавная страница #}
-{% elseif page.tag %} {# страница тега #}
-{% extends "tag.njk" %}
-{% elseif page.file.path=='/tags/index.html' %} {# страница для списка меток/тегов #}
-{% extends "tags.njk" %}
-{% elseif page.index %} {# подраздел #}
-{% extends "subindex.njk" %}
+{% if page.permalink == "/index.html" %}
+{% extends "cover.njk" %}              {# заглавная страница #}
+{% elseif page.tag %}
+{% extends "tag.njk" %}                {# страница тега #}
 {% else %}
-{% extends "basic.njk" %}
+{% extends "basic.njk" %}              {# обычная страница #}
 {% endif %}
 ```
 
@@ -45,3 +41,34 @@ doc: templating_ru
 ```
 
 {% endraw %}
+
+## Переменные и фильтры
+
+В шаблон передаётся набор переменных: `page`, `meta`, `config`, `path`,
+`list`, `datasets`, `splitToPages`, `html`, `util` и другие. Полный список —
+в разделе [«Переменные шаблона»](/+doc:template_vars_ru).
+
+Кроме стандартных фильтров Nunjucks доступны четыре своих:
+
+| фильтр | что делает |
+|---|---|
+| `to_table` | таблица из набора данных; необязательно — список колонок и заголовков |
+| `shorten(len, end?)` | обрезка текста до длины, не разрывая слов |
+| `un_para` | убрать внешний `<p>…</p>` |
+| `add_para` | обернуть строку в `<p>…</p>` |
+
+{% raw %}
+
+```jinja
+{{ datasets.examples.movies | to_table(["name_ru", "director_ru"]) }}
+{{ item.meta.excerpt | shorten(120) }}
+```
+
+{% endraw %}
+
+## Обязательное условие
+
+Шаблон `index.njk` должен заканчиваться на `</body></html>`. Именно перед
+этими тегами Муха вставляет `<link>` на стили компонентов и данные страницы
+для [Java Script API](/+doc:jsapi_ru). Если закрывающих тегов нет,
+ни стили, ни данные на страницу не попадут.

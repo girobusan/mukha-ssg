@@ -152,9 +152,12 @@ export function renderAndSave(fullLister, config, templates, writeFn, data) {
         },
         // roolup: safeContext.util.groupBy,
         unique: (d, key) => {
+          // Support dotted paths the same way groupBy does, so
+          // util.unique(pages, "meta.year") works.
           const set = new Set();
           for (const e of d) {
-            if (e?.[key] != null) set.add(e[key]);
+            const value = retrieveByStr(key, e);
+            if (value !== null && value !== undefined) set.add(value);
           }
           return [...set];
         },

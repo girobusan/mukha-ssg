@@ -199,6 +199,40 @@ if (config.js_api) html = injectPageData(page.file.path, html);
 
 ---
 
+## T8. `util.unique` не поддерживал вложенные ключи — ✅ ИСПРАВЛЕНО
+
+**Приоритет:** 🟡 | **Проверено:** ✅ | **Найдено при написании документации**
+
+`util.groupBy(array, keyPath)` разрешает вложенный путь через
+`retrieveByStr` (`templates.js:146`), а `util.unique(array, key)` читал поле
+напрямую:
+
+```js
+if (e?.[key] != null) set.add(e[key]);
+```
+
+Поэтому `util.unique(pages, "meta.year")` возвращал **пустой список**: у
+страницы нет поля с именем `"meta.year"`. При этом `groupBy(pages,
+"meta.year")` работал — несогласованное поведение двух соседних функций.
+
+Проверка:
+
+```
+FIRST_YEAR: [2023]          ← meta.year у первой страницы есть
+ON_RAW:     []              ← unique(pages, "meta.year") пуст
+```
+
+**Фикс:** `unique` использует `retrieveByStr(key, e)`, как `groupBy`.
+После правки `util.unique(pages, "meta.year")` → `2023; 2022; 2021`.
+
+**Заодно про `debugObj`:** `util.debugObj(page.meta)` падает с
+`Converting circular structure to JSON` — в `meta.tags` лежат объекты страниц
+тегов, которые ссылаются друг на друга. Это ограничение самого инструмента
+(`JSON.stringify` без обработки циклов); в документации пример показывает
+`debugObj` на простом значении.
+
+---
+
 ## Проверено и работает
 
 | механизм | статус |

@@ -33,4 +33,5 @@ pids
 *.pid.lock
 
 # built documentation site (published by CI from site/)
-docs/
+# leading slash: only the root docs/, not site/src/*/docs/
+/docs/

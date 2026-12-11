@@ -320,62 +320,37 @@ function DataReader() {
 
 ---
 
-## `template_vars.md`
+## `template_vars.md` — ✅ СДЕЛАНО
 
-**Файл:** [site/src/ru/docs/template_vars.md](../../site/src/ru/docs/template_vars.md).
+**Файл:** [site/src/ru/docs/template_vars.md](../../site/src/ru/docs/template_vars.md)
+и [en](../../site/src/en/docs/template_vars.md).
 
-Сейчас — 34 строки, описаны 5 переменных. Реально в контексте 17 ключей
-(`templates.js:105-180`).
+Было 34 строки и 5 переменных, причём одна из них — с неверным именем
+(`util.formatDate` вместо `util.dateFormat`). Именно на этом спотыкался бы
+любой, кто делал тему по документации.
 
-### Исправить
+Стало: полный справочник.
 
-| сейчас | надо |
-|---|---|
-| `util.formatDate(date, format)` | `util.dateFormat(date, format, opts)` — функция называется иначе, и это `date-fns`, а не свой форматтер |
+- все 17 переменных контекста: `page`, `meta`, `config`, `path`, `list`,
+  `datasets`, `data`, `splitToPages`, `html`, `saveData`, `jsapi`, `util`,
+  `file` (устаревшее имя), `_saveData`;
+- все функции `util.*`: `niceDate`, `dateFormat`, `makeTable`, `groupBy`,
+  `unique`, `paginate`, `debug`, `debugObj` — с примерами;
+- все четыре фильтра: `to_table`, `shorten`, `un_para`, `add_para`;
+- таблица «что чему соответствует» в конце.
 
-### Добавить
+**Каждый пример проверен сборкой.** Проверка выявила два дефекта:
 
-**Переменные контекста:**
+1. **`util.unique` не поддерживал вложенные ключи.** `util.unique(files,
+   "meta.year")` возвращал пустой список, потому что читал `e[key]`
+   напрямую. `util.groupBy` при этом вложенные ключи поддерживал. Исправлено
+   в `src/lib/templates.js`: теперь `unique` использует `retrieveByStr`, как
+   и `groupBy`.
+2. **`util.debugObj(page.meta)` падает** с `Converting circular structure to
+   JSON`, если в метаданных есть теги (они ссылаются друг на друга). В
+   примерах используется `debugObj(page.meta.title)` и оговорка про лог.
 
-| переменная | что |
-|---|---|
-| `config` | содержимое `site.yaml` |
-| `datasets` | глобальные данные |
-| `data` | объект с `datasets` и `render()` |
-| `splitToPages(array, byNumber)` | разбиение списка на страницы |
-| `meta` | то же, что `page.meta` |
-| `path` | путь страницы на сайте |
-| `list` | Lister всех страниц |
-| `file` | то же, что `page` (**устаревшее**) |
-| `page` | текущая страница |
-| `saveData(name, data)` | сохранить данные для клиента |
-| `_saveData` | ⚠️ **сломан**, см. [T1](../bugs/templates.md#t1-_savedata-падает-с-referenceerror) |
-| `util` | сервисные функции |
-| `html` | отрендеренный HTML страницы (только в шаблоне) |
-| `js_api` / `jsapi` | тег подключения JS API |
-
-**`util.*`:**
-
-| функция | что |
-|---|---|
-| `util.niceDate(date)` | `2025.01.01 10:00` |
-| `util.dateFormat(date, fmt, opts)` | `date-fns` |
-| `util.makeTable(data)` | то же, что фильтр `to_table` |
-| `util.groupBy(data, keyPath)` | группировка |
-| `util.unique(data, key)` | уникальные значения |
-| `util.paginate(edges, center)` | виджет пагинации |
-| `util.debug(...)`, `util.debugObj(obj)` | отладка в лог |
-
-**Фильтры** (`templates.js:53-56`):
-
-| фильтр | что |
-|---|---|
-| `to_table` | таблица из данных |
-| `shorten(len, end)` | обрезка текста |
-| `un_para` | убрать внешний `<p>` |
-| `add_para` | обернуть в `<p>` |
-
----
+**EN-версия создана с нуля.**
 
 ## `data_config_tasks.md`
 
@@ -444,20 +419,24 @@ function DataReader() {
 
 ---
 
-## `templating.md`
+## `templating.md` — ✅ СДЕЛАНО
 
-**Файл:** [site/src/ru/docs/templating.md](../../site/src/ru/docs/templating.md).
+**Файл:** [site/src/ru/docs/templating.md](../../site/src/ru/docs/templating.md)
+и [en](../../site/src/en/docs/templating.md).
 
-### Добавить
+Что было не так и что сделано:
 
-- Список **фильтров** (см. `template_vars.md` выше) — сейчас не упомянуты.
-- Список **тегов**: `component`, `componentWrap`.
-- Что `index.njk` **обязателен** (`templates.js:28-32`: если шаблон один и он не
-  `index.njk`, он автоматически переименовывается в `index.njk` — это неочевидно).
-- Что шаблон должен заканчиваться `</body></html>`, иначе не вставятся CSS
-  компонентов и данные страницы ([T6](../bugs/templates.md#t6-htmlhtml-инжекты-зависят-от-конца-документа)).
+- битая markdown-ссылка на руководство Nunjucks
+  (вложенная ссылка внутри ссылки) — исправлена;
+- в примере фигурировали `subindex.njk` и `tags.njk`, которых в теме `basic`
+  нет — пример заменён на реальные `cover.njk`, `tag.njk`, `basic.njk`;
+- не было списка фильтров — добавлен раздел «Переменные и фильтры» с
+  таблицей четырёх фильтров и ссылкой на `template_vars.md`;
+- не было сказано про обязательные `</body></html>` в конце шаблона —
+  добавлен раздел «Обязательное условие».
 
----
+**EN-версия создана с нуля** — раньше страницы не существовало, хотя она
+числилась в `contents.yaml`.
 
 ## `inserts.md`
 

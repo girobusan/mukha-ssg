@@ -53,7 +53,7 @@ site/
 | CLI, установка, создание сайта | 🟡 есть, но с ошибками (см. [bugs/cli.md](../bugs/cli.md)) |
 | Структура сайта, конфиг | 🟡 есть, `components/` не упомянут |
 | Markdown, ссылки, вставки | 🟡 `inserts.md` — «В ПРОЦЕССЕ» |
-| Шаблоны, nunjucks | 🟡 нет списка фильтров и всех `util.*` |
+| Шаблоны, nunjucks | ✅ переписано: все переменные, `util.*`, фильтры (RU+EN) |
 | Lister, page, file | ✅ генерируется из `data/api/*.yaml` |
 | Пагинация | ✅ хорошо |
 | Данные | 🟡 много расхождений с кодом |
@@ -97,7 +97,7 @@ site/
 | `aggregate: col:` | `input_col` | [data D1](../bugs/data.md#d1-aggregate-игнорирует-поле-col) |
 | `average` | `avg` (и он сломан) | [data D2](../bugs/data.md#d2-average--avg-и-опечатка-legth) |
 | `hash`: 43 по умолчанию, `short` | 22 по умолчанию, `long` | [data D6](../bugs/data.md#d6-длины-хешей-и-флаг-short) |
-| `util.formatDate` | `util.dateFormat` | [03-content](03-content.md#template_varsmd) |
+| `util.formatDate` | `util.dateFormat` | [03-content](03-content.md#template_varsmd---сделано) |
 | `-с` (латиница) | в доке кириллица | [cli C2](../bugs/cli.md#c2-кириллическая-с-в-документации) |
 | `getLocalData` → Promise | возвращает значение | [js-api J2](../bugs/js-api.md#j2-getlocaldata-синхронный) |
 | `unpivot` — «скоро» | есть, но не работает | [data D4](../bugs/data.md#d4-unpivot-выбрасывает-результат) |
