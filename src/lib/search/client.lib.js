@@ -1,3 +1,9 @@
+//
+//
+// CJS -like library
+// for future search client
+// based on components API
+//
 const lunr = require("lunr");
 const stemmer = require("lunr-languages/lunr.stemmer.support");
 const multi = require("lunr-languages/lunr.multi");
