@@ -64,9 +64,9 @@ export function createMemoryRenderer(in_dir, out_dir, cleanup, nohooks) {
           cache = pendingCache;
           pendingCache = null;
         }
-        eventBus.emit("end", "ready");
         currentError = null;
-        inProcess === false;
+        inProcess = false;
+        eventBus.emit("end", "ready");
       }
     },
   };
@@ -79,6 +79,7 @@ export function createMemoryRenderer(in_dir, out_dir, cleanup, nohooks) {
   } catch (e) {
     pendingCache = null;
     currentError = e;
+    inProcess = false;
     // console.log("Error", e);
   }
 
@@ -96,11 +97,12 @@ export function createMemoryRenderer(in_dir, out_dir, cleanup, nohooks) {
         core.run();
       } catch (e) {
         pendingCache = null;
-        eventBus.emit("error", e);
         currentError = e;
+        inProcess = false;
+        eventBus.emit("error", e);
       }
     },
-    write: () => {
+    write: async () => {
       if (!out_dir) {
         log.info("Nothing is written to output.");
         return;
@@ -131,18 +133,24 @@ export function createMemoryRenderer(in_dir, out_dir, cleanup, nohooks) {
           cleanupAfter(Object.keys(cache), out_dir);
         }
       }; //end writeFn
-      if (!inProcess) {
-        // TODO: redo
-        writeCached();
-        log.info("Files written.");
-        !nohooks && execHooks("after", in_dir, absPath(out_dir));
-      } else {
-        eventBus.on("end", () => {
-          writeCached();
-          log.info("Files written.");
-          !nohooks && execHooks("after", in_dir, absPath(out_dir));
+
+      // A rebuild may still be in progress when the signal arrives. Wait for
+      // it to finish (successfully or not), then write the last good cache.
+      if (inProcess) {
+        await new Promise((resolve) => {
+          const finish = () => {
+            eventBus.removeListener("end", finish);
+            eventBus.removeListener("error", finish);
+            resolve();
+          };
+          eventBus.once("end", finish);
+          eventBus.once("error", finish);
         });
       }
+
+      writeCached();
+      log.info("Files written.");
+      !nohooks && execHooks("after", in_dir, absPath(out_dir));
     },
     get: (p) => (currentError ? errorDoc(currentError, p) : cache[p]),
   };

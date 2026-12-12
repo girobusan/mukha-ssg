@@ -29,6 +29,10 @@ after finishing, the changes made will be saved to disk.
 ```bash
 mukha-ssg -o static -w
 ```
+
+Files are written on a normal shutdown (`Ctrl+C`, `SIGTERM`). If the process is
+killed with `SIGKILL` or crashes, the latest changes will not reach the disk.
+
 The `-w` key combines well, but amusingly, with the `-c` key (`--cleanup`, removing unnecessary files from the output directory after generation).
 
 ```shell

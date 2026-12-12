@@ -199,15 +199,25 @@ function createServer(port, in_dir, out_dir, config, cleanup) {
     };
     tryListen(myPort);
   };
+  let closing = false;
   const closeServer = () => {
+    if (closing) return;
+    closing = true;
     log.info("Stopping server...");
     watcher.close().then(() => console.log("Watch stopped."));
     wss.broadcast("close");
     wss.close();
     server.close(() => {
       log.info("Server stopped.");
-      memoryRenderer.write();
-      process.exit(0);
+      // write() waits for an in-progress rebuild and returns a Promise, so
+      // the process must not exit until the output is actually on disk.
+      memoryRenderer
+        .write()
+        .then(() => process.exit(0))
+        .catch((e) => {
+          log.error("Can not write output:", e);
+          process.exit(1);
+        });
     });
     server.closeAllConnections();
     //
