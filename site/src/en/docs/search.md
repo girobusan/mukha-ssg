@@ -79,12 +79,24 @@ files.
 The search itself is provided by the `search_client.js` script, which is included in the Mukha
 distribution. If you installed Mukha from npm, it is located in the same directory as
 the main script. The easiest way is to place it in the `assets` folder, and it will end up in the site root.
-Next, you need to include it in the template - somewwhere **after** the JS API - best
-before the closing `</body>` tag:
 
+In the template, include it after the JS API. The API tag is inserted with `defer`,
+so add `defer` to the search client too:
+
+{% raw %}
 ```html
-<script src="/search_client.js"></script>
+{{ jsapi }}
+<script src="/search_client.js" defer></script>
 ```
+{% endraw %}
+
+Both scripts run after the document is parsed, in document order: the API first,
+then the search client. The search client starts on `DOMContentLoaded` and reads
+`window.Mukha` at that moment, so the tag can be placed in `<head>` or before `</body>`.
+
+Do not load the API with `async` or lazily: the order is not guaranteed then.
+If the API is missing, the console shows `Mukha JS API is not loaded; search client
+cannot start`, and search does not start.
 
 #### Search form
 

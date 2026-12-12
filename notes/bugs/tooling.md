@@ -174,6 +174,11 @@ npx webpack --mode development  # то же, но в test/ и с sourcemap
 npm run dist            # пакует dist/ в mukha.<version>.dist.zip
 ```
 
+`npm run build` по lifecycle npm сам вызывает `prebuild` и `postbuild`.
+`postbuild` делает chmod бинарников, копирует `LICENSE.txt` в `dist/` и
+копирует `dist/search_client.js` в `site/assets/search_client.js`, чтобы
+сайт документации не использовал устаревший клиент поиска.
+
 Две конфигурации вебпака:
 
 - `webpack.config.js` — node-часть (`cli.js` → `mukha.js`) и browser-часть

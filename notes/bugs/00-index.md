@@ -67,10 +67,11 @@ S1, P1, H1, C1, C2, C3, C4.
 | L3 | lister | `getAllFiles("/")` возвращает **все** файлы сайта, не только корневые; условие кеша мертво (`toLowerCase` без вызова) | [lister.md](lister.md#l3-getallfiles-возвращает-все-файлы) |
 | L4 | lister | `tags()` фильтрует по неявному полю `tag`, которое ставит только `makeTags` | [lister.md](lister.md#l4-tags-фильтрует-по-несуществующему-полю) |
 | L5 | lister | кеш `getByMeta`/`getAllByMeta` хранит `null` как «не найдено», но `null` falsy → кеш не работает, перебор каждый раз | [lister.md](lister.md#l5-getbymetagetallbymeta-кешируют-null-под-ключом-val) |
-| S2 | search | `search_client.js` существует в двух различающихся сборках (`dist/` и `site/assets/`) | [search.md](search.md#s2-search_clientjs--две-разные-сборки) |
+| S2 ✅ | search | `search_client.js` существует в двух различающихся сборках (`dist/` и `site/assets/`); теперь копируется в postbuild | [search.md](search.md#s2-search_clientjs--две-разные-сборки) |
 | S3 | search | в бандл встроены только `ru` и `zh`; остальные 28 языков — вручную | [search.md](search.md#s3-языковые-файлы-три-встроенных-остальные--вручную) |
 | S4 | search | `search_lang: ["en"]` и пустой массив ведут себя как отсутствие опции | [search.md](search.md#s4-search_lang-en-и-пустой-массив-ведут-себя-одинаково) |
 | S5 | search | индекс исключает `virtual`, но включает физические страницы тегов | [search.md](search.md#s5-индекс-включает-virtual-страницы-нет--но-включает-теги) |
+| S6 ✅ | search | `search_client.js` падал с `TypeError: ... "getData", o is undefined`: `MAPI` запоминался до выполнения API с `defer` | [search.md](search.md#s6-клиент-поиска-падал-до-загрузки-js-api) |
 | T4 | templates | двойной `splitToPages`: в первом проходе — предупреждение, во втором — молча `() => {}` | [templates.md](templates.md#t4-splittopages-вызывается-дважды--только-предупреждение) |
 | T5 | templates | «Orphaned html» срабатывает для всех страниц, сгенерированных из данных с `html:` | [templates.md](templates.md#t5-html-у-страниц-из-данных-и-orphaned-html) |
 | T6 | templates | CSS компонентов и `mukha_page_data` вставляются только если шаблон кончается `</body></html>` | [templates.md](templates.md#t6-htmlhtml-инжекты-зависят-от-конца-документа) |

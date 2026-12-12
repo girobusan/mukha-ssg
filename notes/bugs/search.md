@@ -31,18 +31,28 @@ link: MAPI.relpath(window.Mukha.permalink, rawResult.ref),
 
 ## S2. `search_client.js` — две разные сборки
 
-**Приоритет:** 🟡 | **Проверено:** ✅
+**Приоритет:** 🟡 | **Проверено:** ✅ | **✅ ИСПРАВЛЕНО (12.12.2026)**
 
 ```
-36d566929f743e7b662d8c8407865f92  dist/search_client.js        (15.09)
-ba0ed8cf5d888b514be1352baeab5102  site/assets/search_client.js (без даты в git)
+5c903ba82e4e0cd5240236843df16cf989f574abe47e2710cbb7aa84c6093d80  dist/search_client.js
+5c903ba82e4e0cd5240236843df16cf989f574abe47e2710cbb7aa84c6093d80  site/assets/search_client.js
 ```
 
-Файлы различаются побайтово, оба содержат баг S1. Непонятно, какой из них
-актуален; в `site/assets/` лежит копия, которая обновляется вручную.
+`dist/search_client.js` собирается из `src/lib/search/client.js` browser-частью
+`webpack.config.js:164` (`npm run build` / `npx webpack --mode development`).
+После фикса S1 в нём `relPath`.
 
-**Фикс:** один артефакт, копируемый при сборке (`postbuild` уже копирует
-`LICENSE.txt`, туда же можно добавить `search_client.js`).
+`site/assets/search_client.js` — статический ассет сайта документации; именно
+его забирает сборка docs. Раньше это была ручная копия (от 18.07.2025, с
+`relpath`), поэтому поиск на docs не работал. Теперь `scripts/postbuild.mjs`
+после каждого `npm run build` копирует `dist/search_client.js` в
+`site/assets/search_client.js`; если одного из путей нет — предупреждение и
+пропуск. Хеши совпадают. ✅ проверено полной сборкой.
+
+Строка `search_client` из `prebuild.config.js` удалена: prebuild пишет в
+`src/lib/js_api/prebuild/`, а не в `dist/`, и бандл собрался бы дважды.
+
+**Фикс:** выполнен — один артефакт, копируемый при сборке.
 
 ---
 
@@ -105,6 +115,34 @@ lst.forEach(function (page) {
 
 ---
 
+## S6. Клиент поиска падал до загрузки JS API
+
+**Приоритет:** 🔴 | **Проверено:** ✅ | **✅ ИСПРАВЛЕНО (12.12.2026)**
+
+`client.js` запоминал API на верхнем уровне (`const MAPI = window.Mukha;`).
+Скрипт API подключается с `defer` (`templates.js:249`), а `search_client.js` в
+шаблоне документации — без `defer`
+(`site/config/themes/basic/templates/parts/html_start.njk:25`). Клиент поиска
+исполнялся первым, запоминал `undefined` и после `DOMContentLoaded` падал на
+`MAPI.getData(...)`:
+
+```
+Uncaught TypeError: can't access property "getData", o is undefined
+```
+
+(`o` — это `MAPI` в минифицированном бандле.)
+
+**Фикс:** `MAPI` запрашивается внутри `retrieveSearchData`
+(`src/lib/search/client.js:6-11`) и `makeSearcher` (`client.js:22`); если API
+нет, выводится понятный `console.error` вместо исключения. В шаблоне docs у
+`search_client.js` тоже появился `defer`, чтобы порядок был API → поиск.
+Страницы `site/src/{ru,en}/docs/search.md` дополнены разделом о порядке
+загрузки и диагностике.
+Проверено: полная сборка; в vm-симуляции загрузка раньше API не бросает,
+а появление API до `DOMContentLoaded` даёт три вызова `getData`.
+
+---
+
 ## Что проверено и работает
 
 | механизм | статус |
@@ -112,6 +150,6 @@ lst.forEach(function (page) {
 | Индексация (`lunr`) и сохранение индекса | ✅ |
 | Мультиязычность (`search_lang: ["ru","en"]`) | ✅ |
 | Встроенные языковые файлы `ru`, `zh` | ✅ |
-| UI по умолчанию (`data-role="lunr-search"`) | ⚠️ рендерится, но не работает из-за S1 |
+| UI по умолчанию (`data-role="lunr-search"`) | ✅ (после S1 и S6) |
 | Снятие `disabled` после загрузки | ✅ |
 | Выдержки (`keep_excerpts`) | ✅ |

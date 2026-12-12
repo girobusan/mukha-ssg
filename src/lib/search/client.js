@@ -1,10 +1,14 @@
 const lunr = require("lunr");
 const stemmer = require("lunr-languages/lunr.stemmer.support");
 const multi = require("lunr-languages/lunr.multi");
-const MAPI = window.Mukha;
 //
 (function() {
   function retrieveSearchData() {
+    const MAPI = window.Mukha;
+    if (!MAPI) {
+      console.error("Mukha JS API is not loaded; search client cannot start");
+      return;
+    }
     Promise.all([
       MAPI.getData("index", "search"),
       MAPI.getData("titles", "search"),
@@ -15,6 +19,7 @@ const MAPI = window.Mukha;
   }
   //
   async function makeSearcher(index, titles_table, setup) {
+    const MAPI = window.Mukha;
     let titles = titles_table.reduce((a, e) => {
       a[e.path] = e;
       return a;

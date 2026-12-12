@@ -23,3 +23,20 @@ if (fs.existsSync(license)) {
 } else {
   console.warn("postbuild: missing", license, "- skipping copy");
 }
+
+// The docs site loads the search client from its own static assets, so keep
+// that copy in sync with the freshly built bundle.
+const searchClient = path.join("dist", "search_client.js");
+const siteAssets = path.join("site", "assets");
+if (fs.existsSync(searchClient) && fs.existsSync(siteAssets)) {
+  fs.copyFileSync(searchClient, path.join(siteAssets, "search_client.js"));
+  console.log("postbuild: copied", searchClient, "to", siteAssets);
+} else {
+  console.warn(
+    "postbuild: missing",
+    searchClient,
+    "or",
+    siteAssets,
+    "- skipping search client copy",
+  );
+}

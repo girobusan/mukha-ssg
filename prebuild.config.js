@@ -96,8 +96,11 @@ module.exports = function(_, argv) {
 
     mode: argv.mode,
     entry: {
+      // Embedded into the server bundle as a raw string (`?raw` in
+      // src/lib/js_api/index.js), so it has to be built before `npm run build`.
+      // The standalone search client is NOT built here: webpack.config.js
+      // builds it into dist/ as `search_client.js` (browser part).
       js_api_client: "./src/lib/js_api/client.js",
-      // search_client: "./src/lib/search/client.js",
     },
     devtool: argv.mode != "production" ? "inline-source-map" : false,
 
