@@ -65,18 +65,19 @@ props короткие.
 
 ## Накапливание состояния (баг W1, подробно — в watch.md)
 
-**Приоритет:** 🟡 | **Проверено:** ✅
+**Приоритет:** 🟡 | **Проверено:** ✅ | **✅ ИСПРАВЛЕНО (12.12.2026)**
 
 Полное описание — в [watch.md](watch.md#w1-состояние-накапливается-между-пересборками).
 
-Коротко про компонентную часть: `initComponents`
-(`components/index.js:272-283`) чистит `loaded`, `assets`, `lookup`,
-`rehydrationCache`, но **не** чистит `componentIDs` (`index.js:158`) и
-`cssToInject` (`index.js:25`).
+Компонентная часть: `resetComponentsState()`
+(`components/index.js:273-284`) очищает `loaded`, `assets`, `lookup`,
+`rehydrationCache`, `cssToInject` и `componentIDs`. Вызывается в начале
+`initComponents` **до** проверки на пустой список, поэтому удаление всего
+каталога `components/` тоже сбрасывает старые модули.
 
-Из-за этого `data-component-id` растёт от пересборки к пересборке (проверено:
-`1` → `2` после правки исходника), а вместе с ним меняется namespace
-локальных данных компонента `components.c<id>`.
+`data-component-id` снова начинается с `1` на каждом прогоне; вместе с ним
+сбрасывается `localPageData`, так что HTML и namespace
+`components.c<id>` остаются согласованными.
 
 ---
 

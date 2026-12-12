@@ -270,17 +270,28 @@ export function injectCSS(html, permalink) {
 //
 // Components initialization
 //
-export function initComponents(flist) {
-  if (!flist || flist.length == 0) {
-    return;
-  }
-  log.info("Init components...");
-  //clear all components data
+function resetComponentsState() {
   loaded.clear();
   assets.clear();
   lookup.clear(); //  = {};
   // clear cache
   rehydrationCache.clear();
+  // Per-run render state: IDs and CSS must not leak into the next rebuild.
+  cssToInject.clear();
+  for (const key of Object.keys(componentIDs)) {
+    delete componentIDs[key];
+  }
+}
+
+export function initComponents(flist) {
+  // Reset even when there are no component files: a removed components/
+  // directory must not leave the previous modules loaded.
+  resetComponentsState();
+  if (!flist || flist.length == 0) {
+    log.debug("No components found, component state cleared.");
+    return;
+  }
+  log.info("Init components...");
   //test
   const modulesTable = [];
   let sortTable = [];

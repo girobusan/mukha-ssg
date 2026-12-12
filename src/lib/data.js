@@ -29,6 +29,16 @@ var transform_tasks = [];
 var rendered = false;
 var render_tasks = [];
 
+// Drop all data state gathered during a generation run. datasets is replaced
+// by initData(), but the task lists and NS would otherwise survive rebuilds.
+export function resetDataState() {
+  NS = {};
+  datasets = {};
+  transform_tasks = [];
+  render_tasks = [];
+  rendered = false;
+}
+
 /**
  * Store a dataset back under its dotted name.
  * `writeObjByKeys` mutates the key array and mishandles a single flat key,
@@ -344,9 +354,13 @@ export function initData(fileList, initialData) {
   return {
     datasets: datasets,
     find: (dataset, column, value) => dataset.filter((r) => r[column] == value),
-    render: () =>
-      rendered
-        ? log.error("Data pages rendering must be done once!")
-        : runRenderTasks(),
+    render: () => {
+      if (rendered) {
+        log.error("Data pages rendering must be done once!");
+        return [];
+      }
+      rendered = true;
+      return runRenderTasks();
+    },
   };
 }

@@ -352,24 +352,28 @@ if (task.dataset && !task.task) {
 
 ## D11. Флаг `rendered` мёртв
 
-**Приоритет:** 🟡 | **Проверено:** ⚠️ по коду
+**Приоритет:** 🟡 | **Проверено:** ✅ | **✅ ИСПРАВЛЕНО (12.12.2026)**
 
 ```js
 // src/lib/data.js:29
 var rendered = false;
-// src/lib/data.js:310-313
-render: () =>
-  rendered
-    ? log.error("Data pages rendering must be done once!")
-    : runRenderTasks(),
+// src/lib/data.js:357-366
+render: () => {
+  if (rendered) {
+    log.error("Data pages rendering must be done once!");
+    return [];
+  }
+  rendered = true;
+  return runRenderTasks();
+},
 ```
 
-`rendered` не устанавливается в `true` **нигде** — защита от двойного вызова
-никогда не срабатывает. Сейчас не критично (`render()` вызывается один раз из
-`preprocess.js:141`), но при пересборке в watch это означает, что
-сгенерированные из данных страницы пересоздаются заново, и в сочетании с
-накоплением `localPageData` (см. [watch.md](watch.md#w1-состояние-накапливается-между-пересборками))
-может давать дубли.
+Раньше `rendered` не устанавливался в `true` **нигде** — защита от двойного
+вызова никогда не срабатывала. Теперь флаг выставляется при первом вызове, а
+повторный возвращает `[]` (раньше возвращал `undefined`, что роняло
+`data_pages.length`). Заодно `resetDataState()` сбрасывает флаг на каждом
+прогоне watch, поэтому страницы из данных пересоздаются каждый раз, но не
+дублируются.
 
 ---
 

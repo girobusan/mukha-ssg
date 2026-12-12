@@ -1,11 +1,11 @@
 const posixpath = require("path/posix");
 // const yaml = require("js-yaml");
 import { preprocessFileList } from "./preprocess";
-import { initData } from "./data";
+import { initData, resetDataState } from "./data";
 import { initComponents } from "./components/index";
 import { getLogger } from "./logging";
 var log = getLogger("core");
-import { saveJSAPIfiles, setJSLogLevel } from "./js_api";
+import { saveJSAPIfiles, setJSLogLevel, resetJSAPIState } from "./js_api";
 
 function makeSitePath(sitedir, filename) {
   let p = posixpath.join(sitedir, filename);
@@ -77,6 +77,10 @@ function runSSG({
   const Callback = makeCallbacks(callback);
   log.info("Start generation...");
   Callback.status("start", 0);
+  // Watch mode runs this function repeatedly in the same process: start every
+  // build from empty module state so removed sources cannot leak through.
+  resetJSAPIState();
+  resetDataState();
 
   const loggedWriteFn = (p, c, pinfo) => {
     Callback.file("write", null, p, "processing");

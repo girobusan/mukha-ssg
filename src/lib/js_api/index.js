@@ -19,6 +19,18 @@ let siteData = { version: VERSION };
 // new local data routines
 const localPageData = new Map();
 //
+// Reset everything saved for the JS API during a generation run. Watch mode
+// calls runSSG repeatedly in one process, and stale entries would otherwise
+// keep being written to the site.
+export function resetJSAPIState() {
+  data = [];
+  localData = [];
+  lib = [];
+  lib_to_copy = [];
+  localPageData.clear();
+  siteData = { version: VERSION };
+}
+//
 function addLocalData(pageUrl, ns, dname, dataObj) {
   // console.log("ADDING LOCAL DATA", pageUrl);
   if (!localPageData.get(pageUrl)) {

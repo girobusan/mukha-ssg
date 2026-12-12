@@ -42,12 +42,17 @@ export function createMemoryRenderer(in_dir, out_dir, cleanup, nohooks) {
   var inProcess = false;
   var currentError = null;
   var cache = {};
+  // Builds write into a fresh cache; it replaces the served one only when the
+  // run completes, so files removed from the sources disappear and a failed
+  // build cannot leave a half-written site behind.
+  var pendingCache = null;
+  const writeTarget = () => pendingCache || cache;
   var options = {
     listSourceFiles: makeReadSrcListFn(in_dir),
     writeOutputFile: (p, c, pinfo) =>
-      (cache[p] = { path: p, type: "written", content: c, page: pinfo }),
+      (writeTarget()[p] = { path: p, type: "written", content: c, page: pinfo }),
     copyFile: (src, dest) =>
-      (cache[dest] = { path: dest, type: "copy", src: src }),
+      (writeTarget()[dest] = { path: dest, type: "copy", src: src }),
     config: config,
     env: { app: { version: VERSION, backend: "memory" } }, //make it better
     callback: (obj) => {
@@ -55,6 +60,10 @@ export function createMemoryRenderer(in_dir, out_dir, cleanup, nohooks) {
       //   console.log(obj.operation, obj.to);
       // }
       if (obj.type === "status" && obj.status === "done") {
+        if (pendingCache) {
+          cache = pendingCache;
+          pendingCache = null;
+        }
         eventBus.emit("end", "ready");
         currentError = null;
         inProcess === false;
@@ -64,22 +73,29 @@ export function createMemoryRenderer(in_dir, out_dir, cleanup, nohooks) {
 
   var core = createCore(options);
   log.info("Initial render....");
+  pendingCache = {};
   try {
     core.run();
   } catch (e) {
+    pendingCache = null;
     currentError = e;
     // console.log("Error", e);
   }
 
   return {
-    clear: (p) => delete cache[p],
+    clear: (p) => {
+      delete cache[p];
+      if (pendingCache) delete pendingCache[p];
+    },
     on: (evt, fn) => eventBus.on(evt, fn),
     ready: () => !inProcess,
     run: () => {
       ((core = core.changeConfigFile(loadConfig(in_dir))), (inProcess = true));
+      pendingCache = {};
       try {
         core.run();
       } catch (e) {
+        pendingCache = null;
         eventBus.emit("error", e);
         currentError = e;
       }
