@@ -2,11 +2,11 @@
   "name": "mukha-ssg",
   "version": "0.2.0",
   "description": "Minimalist static site generator",
-  "repository": {
+  "alternativeRepository": {
     "type": "git",
     "url": "https://gitverse.ru/girobusan/mukha-ssg.git"
   },
-  "alternativeRepository": {
+  "repository": {
     "type": "git",
     "url": "https://github.com/girobusan/mukha-ssg.git"
   },

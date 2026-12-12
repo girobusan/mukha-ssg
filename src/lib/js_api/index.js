@@ -95,7 +95,7 @@ export function _saveLocalData4JS(dname, dset, dpath, ns = "") {
 }*/
 
 export function saveLocalData2FrontEnd(pageUrl, ns, dname, dataObj) {
-  log.info("Must save local data: ", dname, pageUrl);
+  log.debug("Will save local data: ", dname, pageUrl);
   addLocalData(pageUrl, ns, dname, dataObj);
 }
 
