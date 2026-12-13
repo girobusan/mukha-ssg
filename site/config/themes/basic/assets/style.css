@@ -19909,6 +19909,63 @@ code {
   margin-bottom: 1em;
 }
 
+.mukha-search-box {
+  position: relative;
+}
+
+.mukha-search-box .mukha-search-input {
+  width: 14rem;
+}
+
+.mukha-search-box .mukha-search-results {
+  position: absolute;
+  top: calc(100% + 0.5rem);
+  right: 0;
+  z-index: 10000;
+  min-width: 20rem;
+  max-width: 30rem;
+  max-height: 60vh;
+  overflow: auto;
+  padding: 0.75rem 1rem;
+  background: #fff;
+  color: #333;
+  border: 1px solid #dbdbdb;
+  border-radius: 4px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+}
+
+.mukha-search-box .mukha-search-results:empty {
+  display: none;
+}
+
+.mukha-search-results ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mukha-search-result {
+  margin-bottom: 0.75rem;
+}
+
+.mukha-search-result:last-child {
+  margin-bottom: 0;
+}
+
+.mukha-search-result a {
+  font-weight: 700;
+}
+
+.mukha-search-excerpt {
+  margin-top: 0.25rem;
+  font-size: 0.8em;
+}
+
+.mukha-search-error {
+  margin: 0;
+  color: #b00020;
+}
+
 .content .wide_table table {
   width: 90vw;
   margin-left: 50%;

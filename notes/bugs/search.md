@@ -14,8 +14,8 @@ link: MAPI.relpath(window.Mukha.permalink, rawResult.ref),
 ```
 
 В `window.Mukha` (`js_api/client.js:101`) поле называется **`relPath`** (с
-заглавной `P`). Проверка собранного `dist/search_client.js` и
-`site/assets/search_client.js` — в обоих именно `relpath`.
+заглавной `P`). Проверка собранного `dist/search_client.js` (и тогдашней копии
+`site/assets/search_client.js`, сейчас удалена) — в обоих был `relpath`.
 
 **Симптом:** поиск находит совпадения, но при построении ссылки бросается
 `TypeError: MAPI.relpath is not a function`. В `client.js` это происходит
@@ -31,28 +31,21 @@ link: MAPI.relpath(window.Mukha.permalink, rawResult.ref),
 
 ## S2. `search_client.js` — две разные сборки
 
-**Приоритет:** 🟡 | **Проверено:** ✅ | **✅ ИСПРАВЛЕНО (12.12.2026)**
+**Приоритет:** 🟡 | **Проверено:** ✅ | **✅ ИСПРАВЛЕНО (13.12.2026)**
 
-```
-5c903ba82e4e0cd5240236843df16cf989f574abe47e2710cbb7aa84c6093d80  dist/search_client.js
-5c903ba82e4e0cd5240236843df16cf989f574abe47e2710cbb7aa84c6093d80  site/assets/search_client.js
-```
+Раньше `site/assets/search_client.js` была ручной копией `dist/search_client.js`
+(и отставала). Теперь:
 
-`dist/search_client.js` собирается из `src/lib/search/client.js` browser-частью
-`webpack.config.js:164` (`npm run build` / `npx webpack --mode development`).
-После фикса S1 в нём `relPath`.
+- `dist/search_client.js` собирается из `src/lib/search/client.js` browser-частью
+  `webpack.config.js:164` и остаётся штатным клиентом для пользователей;
+- сайт документации перешёл на компонентный поиск: `searcher.config.js`
+  собирает `src/lib/search/client.lib.js` в `dist/search-lib.js`, а
+  `scripts/postbuild.mjs` копирует его в `site/components/search.js`;
+- `site/assets/search_client.js` удалён, docs его больше не подключает.
 
-`site/assets/search_client.js` — статический ассет сайта документации; именно
-его забирает сборка docs. Раньше это была ручная копия (от 18.07.2025, с
-`relpath`), поэтому поиск на docs не работал. Теперь `scripts/postbuild.mjs`
-после каждого `npm run build` копирует `dist/search_client.js` в
-`site/assets/search_client.js`; если одного из путей нет — предупреждение и
-пропуск. Хеши совпадают. ✅ проверено полной сборкой.
-
-Строка `search_client` из `prebuild.config.js` удалена: prebuild пишет в
-`src/lib/js_api/prebuild/`, а не в `dist/`, и бандл собрался бы дважды.
-
-**Фикс:** выполнен — один артефакт, копируемый при сборке.
+Один артефакт на каждый сценарий: `search_client.js` для готового UI,
+`site/components/search.js` для компонентов `SearchInput`/`SearchResults`.
+✅ проверено полной сборкой и headless Chrome: поиск на docs отдаёт результаты.
 
 ---
 

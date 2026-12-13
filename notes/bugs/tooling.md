@@ -168,7 +168,7 @@ Docs are yet to be published soon :)
 Для справки, чтобы не разбираться заново.
 
 ```
-npm run prebuild        # webpack -c prebuild.config.js → src/lib/js_api/prebuild/js_api_client.js
+npm run prebuild        # JS API client + dist/search-lib.js (см. searcher.config.js)
 npm run build           # webpack --mode production → dist/mukha.js, dist/latid2mukha.js, dist/search_client.js
 npx webpack --mode development  # то же, но в test/ и с sourcemap
 npm run dist            # пакует dist/ в mukha.<version>.dist.zip
@@ -176,16 +176,20 @@ npm run dist            # пакует dist/ в mukha.<version>.dist.zip
 
 `npm run build` по lifecycle npm сам вызывает `prebuild` и `postbuild`.
 `postbuild` делает chmod бинарников, копирует `LICENSE.txt` в `dist/` и
-копирует `dist/search_client.js` в `site/assets/search_client.js`, чтобы
-сайт документации не использовал устаревший клиент поиска.
+копирует `dist/search-lib.js` в `site/components/search.js` — этот компонент
+использует сайт документации. `dist/search_client.js` по-прежнему собирается
+для пользователей, но docs его больше не подключает.
 
-Две конфигурации вебпака:
+Три конфигурации вебпака:
 
 - `webpack.config.js` — node-часть (`cli.js` → `mukha.js`) и browser-часть
   (`search/client.js` → `search_client.js`).
 - `prebuild.config.js` — собирает клиент JS API в
   `src/lib/js_api/prebuild/js_api_client.js`, который потом **встраивается
   как строка** в серверный бандл (`require("...?raw")`).
+- `searcher.config.js` — собирает `src/lib/search/client.lib.js` в
+  `dist/search-lib.js`: компоненты `SearchInput`/`SearchResults` и сервис
+  `createSearcher` одним CJS-модулем.
 
 Отсюда правило: **правка `src/lib/js_api/client.js` требует `npm run prebuild`
 и затем `npm run build`** — иначе клиент останется старым. Это неочевидно и

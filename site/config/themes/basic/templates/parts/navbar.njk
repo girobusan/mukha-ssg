@@ -46,9 +46,16 @@
         {{ item.meta.title}}
       </a>
       {% endfor %}
-      <div class="navbar-item">
-        <input type="text" data-role="lunr-search" class="input is-small is-rounded"
-          placeholder="{% if LANG=='ru' %}Поиск{% else %}Search{% endif %}"></input>
+      <div class="navbar-item mukha-search-box">
+        {% if LANG == "ru" %}
+        {% set search_placeholder = "Поиск" %}
+        {% set search_messages = {"loading": "Ищем…", "empty": "Ничего не найдено", "error": "Ошибка поиска"} %}
+        {% else %}
+        {% set search_placeholder = "Search" %}
+        {% set search_messages = {"loading": "Searching…", "empty": "Nothing found.", "error": "Search error"} %}
+        {% endif %}
+        {% component "SearchInput", class="input is-small is-rounded", placeholder=search_placeholder %}
+        {% component "SearchResults", limit=8, messages=search_messages %}
       </div>
       {#-
       <!--<div class="buttons">
