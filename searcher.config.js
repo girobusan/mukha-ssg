@@ -15,7 +15,7 @@ module.exports = {
   externals: {
     preact: "commonjs2 preact",
     "preact/hooks": "commonjs2 preact/hooks",
-    "html/preact": "commonjs2 html/preact",
+    "htm/preact": "commonjs2 htm/preact",
     "mukha-system": "commonjs2 mukha-system",
   },
 };
