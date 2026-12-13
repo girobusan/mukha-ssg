@@ -35,20 +35,17 @@ en listed: 28, have: 19, missing: 11 (включая data_in_template.md)
 
 Рекомендую **A**: тема нужна, и пустое место в оглавлении — хороший маркер.
 
-### 1.2. EN: 10 страниц из оглавления отсутствуют
+### 1.2. EN: 7 страниц из оглавления отсутствуют
 
 | # | строка `contents.yaml` | файл | есть RU |
 |---|---|---|---|
 | 1 | 20 | `inserts.md` | ✅ |
-| 2 | 26 | `templating.md` | ✅ |
-| 3 | 27 | `template_vars.md` | ✅ |
-| 4 | 29 | `file_obj.md` | ✅ |
-| 5 | 31 | `pagination.md` | ✅ |
-| 6 | 32 | `to_table.md` | ✅ |
-| 7 | 38 | `data_basic.md` | ✅ |
-| 8 | 40 | `data_config.md` | ✅ |
-| 9 | 42 | `data2js.md` | ✅ |
-| 10 | 43 | `data_config_short_syntax.md` | ✅ |
+| 2 | 29 | `file_obj.md` | ✅ |
+| 3 | 31 | `pagination.md` | ✅ |
+| 4 | 32 | `to_table.md` | ✅ |
+| 5 | 46 | `data_basic.md` | ✅ |
+| 6 | 48 | `data_config.md` | ✅ |
+| 7 | 50 | `data2js.md` | ✅ |
 
 Плюс `data_in_template.md` (пункт 1.1).
 

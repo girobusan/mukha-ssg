@@ -102,16 +102,20 @@ function parseDataConfig(conf, lang) {
       task.task = "aggregate";
       task.type = task.aggregate;
     }
-    if (task.dataset && !task.task) {
-      task.task = "set_ds";
-    }
   });
-  // fillin datasets
+  // fill in datasets. An entry with a dataset but no task (or an explicit
+  // `task: set_ds`) is a directive: it changes the current dataset for the
+  // entries below and is not a transform task itself.
   confcontent = confcontent.reduce(
     (a, e) => {
+      const isSwitch = e.task === "set_ds" || (e.dataset && !e.task);
       if (e.dataset) {
-        a.array.push(e);
         a.ds = e.dataset;
+        if (!isSwitch) a.array.push(e);
+        return a;
+      }
+      if (isSwitch) {
+        // Explicit set_ds without a dataset keeps the current one.
         return a;
       }
       if (!a.ds) {
@@ -209,7 +213,6 @@ function runTransformTasks() {
         saveGlobalData4JS(null, t.dataset, ds);
         break;
       case "render":
-      case "set_ds":
         break;
       default:
         log.warn("Unknown task:", t.task);

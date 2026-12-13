@@ -44,7 +44,7 @@ S1, P1, H1, C1, C2, C3, C4.
 | D7 ✅ | data | `idfy` не вызывал `tester`, таскал мёртвый `dictHandler`; `type` не был описан в русской доке | [data.md](data.md#d7-idfy-игнорировал-часть-параметров) |
 | D8 | data | непоследовательный контракт мутаторов: часть возвращает новый массив, часть мутирует на месте, `number` не возвращает ничего | [data.md](data.md#d8-непоследовательный-контракт-мутаторов) |
 | D9 ✅ | data | `.yml` не поддерживается, только `.yaml` | [data.md](data.md#d9-yml-не-поддерживается) |
-| D10 | data | `set_ds`/наследование датасета работает, но пункт `- D:` попадает в `switch` как отдельная задача | [data.md](data.md#d10-наследование-dataset-и-set_ds) |
+| D10 ✅ | data | `set_ds` — директива, но попадала в `transform_tasks` и проходила через `runTransformTasks` как задача | [data.md](data.md#d10-наследование-dataset-и-set_ds) |
 | D11 ✅ | data | флаг `rendered` нигде не ставился в `true` — защита от двойного рендера не работала | [data.md](data.md#d11-флаг-rendered-мёртв) |
 | D12 | data | `save2js` регистрирует датасет под именем с точками; при записи точки превращаются в слэши — правило надо документировать | [data.md](data.md#d12-save2js-и-namespace) |
 | D13 ✅ | data | пустой `data.config.yaml` ронял сборку: `yaml.load` → `undefined`, код звал `.forEach` | [data.md](data.md#d13-пустой-dataconfig-роняет-сборку) |
