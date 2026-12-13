@@ -61,12 +61,9 @@ function idfyArray(arr, fn) {
   const ids = uniq.map((_, i) => i + 1); // start from 1
   //
   const pairs = ids.map((v, i) => [uniq[i], v]);
-  const inv_pairs = ids.map((v, i) => [v, uniq[i]]);
-
   const encode_dict = Object.fromEntries(pairs);
 
-  const output = arr.map((e) => encode_dict[e]);
-  return [output, Object.fromEntries(inv_pairs)];
+  return arr.map((e) => encode_dict[e]);
 }
 
 function slugifyArray(arr) {
@@ -203,10 +200,10 @@ export function shorten(tbl, input_col, short_col_name, _, long) {
   tbl.forEach((row) => (row[short_col_name] = HF(row[input_col].toString())));
   return tbl;
 }
-// type = asis | sorted | revsorted | top | down
-export function idfy(tbl, input_col, output_col, dictHandler, type = "asis") {
+// type = asis | sorted | revsorted | down
+export function idfy(tbl, input_col, output_col, type = "asis") {
   let arrayFn;
-  switch (type.trim()) {
+  switch (String(type || "asis").trim().toLowerCase()) {
     case "down":
       arrayFn = (a) => a.reverse();
       break;
@@ -220,14 +217,13 @@ export function idfy(tbl, input_col, output_col, dictHandler, type = "asis") {
       arrayFn = (a) => a;
   }
 
-  let [ids, dict] = idfyArray(
+  const ids = idfyArray(
     tbl.map((e) => e[input_col]),
     arrayFn,
   );
   tbl.forEach((row, i) => {
     row[output_col] = ids[i];
   });
-  if (typeof dictHandler === "function") dictHandler(dict);
   return tbl;
 }
 

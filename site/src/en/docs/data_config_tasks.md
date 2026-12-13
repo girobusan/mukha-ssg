@@ -111,8 +111,9 @@ which the values first appear in the column.
 - `input_col` — column whose content the ids are generated from
 - `output_col` — if given, the column the ids go into. If omitted, the source
   column is rewritten.
-- `type` — optional ordering of the ids: `asis` (default), `sorted`,
-  `revsorted` or `down`
+- `type` — optional ordering of the ids: `asis` (default, first appearance),
+  `sorted` (ascending), `revsorted` (descending) or `down` (reverse first
+  appearance)
 
 
 ### hash **(0.1.4)**

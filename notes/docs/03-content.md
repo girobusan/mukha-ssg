@@ -365,7 +365,7 @@ function DataReader() {
 | `aggregate` | тип `average` | `avg`, и он сейчас возвращает `null` ([D2](../bugs/data.md#d2-average--avg-и-опечатка-legth)) |
 | `hash` | «`long` → длиннее» | уточнить реальные длины: 22 по умолчанию, 43 с `long` ([D6](../bugs/data.md#d6-длины-хешей-и-флаг-short)) |
 | `unpivot` | «(скоро!)» | **не работает** — результат отбрасывается ([D4](../bugs/data.md#d4-unpivot-выбрасывает-результат)). Пока не починен — убрать из документации как рабочую задачу |
-| `idfy` | `output_col`, `input_col` | добавить `type`: `asis`/`sorted`/`revsorted`/`down` ([D7](../bugs/data.md#d7-idfy-игнорирует-часть-параметров)) |
+| `idfy` | `output_col`, `input_col` | ✅ добавлен `type`: `asis`/`sorted`/`revsorted`/`down` ([D7](../bugs/data.md#d7-idfy-игнорировал-часть-параметров)) |
 
 ### Добавить
 
