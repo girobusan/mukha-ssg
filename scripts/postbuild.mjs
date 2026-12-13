@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
+import { excludedArtifacts } from "./dist-excluded.mjs";
 
 // Port of the old `postbuild` shx commands, so that the build does not
 // depend on a globally installed shx. Runs after `npm run build`.
@@ -39,4 +40,77 @@ if (fs.existsSync(searchLib) && fs.existsSync("site")) {
     "or the site directory",
     "- skipping search component copy",
   );
+}
+
+// The distribution archive ships a README describing the artifacts it
+// contains. The list comes from the real directory, minus the artifacts that
+// are not shipped, so a new artifact cannot silently stay undocumented: it
+// gets a warning until it is described below.
+const distDir = "dist";
+const distDescriptions = {
+  "mukha.js":
+    "The generator itself: site build, watch mode and hooks. Run " +
+    "`node mukha.js --help` for options; on Unix it is executable.",
+  "search_client.js":
+    "Browser bundle of the ready-made Lunr search UI. Include it after the " +
+    "JS API on pages that need search.",
+  "search-lib.js":
+    "CommonJS module with the search components (`SearchInput`, " +
+    "`SearchResults`) and `createSearcher` for custom search UIs; " +
+    "`preact`, `htm/preact` and `mukha-system` are externals.",
+  "search-lib.js.LICENSE.txt":
+    "Third-party license notices for the packages bundled into " +
+    "`search-lib.js`.",
+  "oss-licenses.json":
+    "Machine-readable licenses of the third-party packages bundled into " +
+    "`mukha.js`.",
+  "LICENSE.txt": "Mukha's own license: LGPL-3.0-or-later.",
+};
+
+function describeDistEntry(name) {
+  if (distDescriptions[name]) return distDescriptions[name];
+  const entry = path.join(distDir, name);
+  return fs.statSync(entry).isDirectory()
+    ? "Subdirectory."
+    : "No description yet.";
+}
+
+function writeDistReadme() {
+  const pkg = JSON.parse(fs.readFileSync("package.json", "utf8"));
+  const entries = fs
+    .readdirSync(distDir, { withFileTypes: true })
+    .map((entry) => entry.name)
+    .filter((name) => name !== "README.md" && !excludedArtifacts.has(name))
+    .sort();
+  const rows = entries.map((name) => {
+    if (!distDescriptions[name]) {
+      console.warn("postbuild: no description for", path.join(distDir, name));
+    }
+    return `| \`${name}\` | ${describeDistEntry(name)} |`;
+  });
+  const lines = [
+    `# Mukha SSG ${pkg.version} distribution`,
+    "",
+    "Static site generator: https://github.com/girobusan/mukha-ssg",
+    "",
+    "| File | What it is |",
+    "| --- | --- |",
+    ...rows,
+    "| `README.md` | This file. |",
+    "",
+    "## Run",
+    "",
+    "```bash",
+    "node mukha.js -i <site-directory> -o <output-directory>",
+    "```",
+    "",
+  ];
+  fs.writeFileSync(path.join(distDir, "README.md"), lines.join("\n"));
+  console.log("postbuild: wrote dist/README.md");
+}
+
+if (fs.existsSync(distDir)) {
+  writeDistReadme();
+} else {
+  console.warn("postbuild: missing", distDir, "- skipping README");
 }

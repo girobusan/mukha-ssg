@@ -38,5 +38,7 @@ If for some reason you do not want to install via npm, you can download the dist
 node <path to file>mukha.js <command line parameters>
 ```
 
+The archive includes a `README.md` describing every file; `mukha.js` is all you need to run. The search client `search_client.js` is described in [Search](/+doc:search_en).
+
 You will also need a starter site. You can download it separately and unpack it to a convenient location, or you can [create one using Mukha itself](/+doc:make_site_en).
 

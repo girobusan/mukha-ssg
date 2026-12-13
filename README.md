@@ -57,6 +57,11 @@ npm install
 npm run build
 ```
 
+To build a release, run `npm run dist`: it cleans `dist/`, rebuilds everything
+and writes the archive to `releases/mukha.<version>.dist.zip` (`releases/` is
+not tracked by git). The build also writes `dist/README.md`, which describes
+every shipped artifact; that file is included in the archive.
+
 ## Todo
 
 - Web UI (maybe)

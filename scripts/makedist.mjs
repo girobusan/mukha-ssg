@@ -2,15 +2,13 @@ import fs from "node:fs";
 import path from "node:path";
 import { execFileSync, execSync, spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
+import { excludedArtifacts } from "./dist-excluded.mjs";
 
 // Resolve paths from the repository root, not from the caller's cwd, so the
 // script behaves the same under `npm run dist` and `node scripts/makedist.mjs`.
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const distDir = path.join(root, "dist");
 const releasesDir = path.join(root, "releases");
-
-// Artifacts that are deliberately not shipped in the release archive.
-const excluded = new Set(["latid2mukha.js"]);
 
 const zipMissingMessage =
   "`zip` was not found in PATH; install it to create the release archive";
@@ -52,7 +50,7 @@ function collectEntries() {
     .readdirSync(distDir, { withFileTypes: true })
     .filter((entry) => entry.isFile() || entry.isDirectory())
     .map((entry) => entry.name)
-    .filter((name) => !excluded.has(name))
+    .filter((name) => !excludedArtifacts.has(name))
     .sort();
 }
 

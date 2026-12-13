@@ -95,7 +95,7 @@
 | `src/lib/hooks.js` | 95 | [hooks.md](../../site/src/ru/docs/hooks.md) | 🟡 |
 | `src/backends/node_fs.js` | — | [site_dir.md](../../site/src/ru/docs/site_dir.md) — косвенно | ➖ |
 | `src/backends/watch/*` | — | [watch_mode.md](../../site/src/ru/docs/watch_mode.md) | ✅ |
-| `scripts/makedist.mjs` | — | — | ➖ |
+| `scripts/makedist.mjs` | — | [README.md](../../README.md) — раздел Build | ✅ |
 
 ## Служебное / недокументируемое
 
