@@ -18,6 +18,7 @@ dist/js_api_client.js
 refs/
 libs/
 *.zip
+releases/
 # Logs
 logs
 *.log
