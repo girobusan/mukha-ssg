@@ -48,16 +48,27 @@ module.exports = { Counter, Digits, Button };
 ```
 {% endraw %}
 
-### Только CommonJS
+### Подмножество CommonJS
 
-Модули компонентов исполняются как CommonJS. `import` и `export` приведут к
-ошибке ещё на этапе разбора зависимостей:
+Модули компонентов — не полноценный CommonJS, а его подмножество. Доступны
+`require()` и `module.exports`; `console` тоже доступен.
 
-```
-'import' and 'export' may appear only with 'sourceType: module'
-```
+Не поддерживаются:
 
-Генерация при этом прерывается. Используйте `require()` и `module.exports`.
+- `import` и `export` — ошибка ещё на этапе разбора зависимостей:
+
+  ```
+  'import' and 'export' may appear only with 'sourceType: module'
+  ```
+
+  Генерация при этом прерывается.
+- `exports` как псевдоним `module.exports`;
+- `__filename`, `__dirname`, `module.filename` и `require.resolve`.
+
+`require()` можно вызывать и на верхнем уровне, и внутри функций. Но граф
+зависимостей строится статически: Муха ищет вызовы `require("...")` со
+строковым литералом. Поэтому `require(someVariable)` в граф не попадёт, и
+модуль может не загрузиться — используйте литеральные пути.
 
 ---
 
@@ -67,7 +78,9 @@ module.exports = { Counter, Digits, Button };
 
 ### Свои файлы
 
-Относительные пути разрешаются от файла, в котором вызваны:
+Относительные пути разрешаются от файла, в котором вызваны. Импортировать
+можно только файлы внутри `components/`; выйти за пределы этой папки через
+`../` нельзя.
 
 ```javascript
 const { html } = require("htm/preact");
@@ -313,4 +326,5 @@ This function can not be used as a component.
   этого, не даёт модулю загрузиться вообще.
 - **Пропсы длиннее 300 символов требуют `js_api: true`**, иначе при
   оживлении они потеряются.
-- **Только CommonJS**, см. выше.
+- **Подмножество CommonJS**, см. выше: нет `__filename`/`__dirname`, ESM и
+  динамических `require` с переменным аргументом.

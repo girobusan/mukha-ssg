@@ -48,16 +48,27 @@ module.exports = { Counter, Digits, Button };
 ```
 {% endraw %}
 
-### CommonJS only
+### A subset of CommonJS
 
-Component modules are executed as CommonJS. `import` and `export` fail during
-dependency parsing:
+Component modules are not full CommonJS modules, but a subset. `require()` and
+`module.exports` are available; `console` is available too.
 
-```
-'import' and 'export' may appear only with 'sourceType: module'
-```
+Not supported:
 
-Build aborts at that point. Use `require()` and `module.exports`.
+- `import` and `export` — they fail during dependency parsing:
+
+  ```
+  'import' and 'export' may appear only with 'sourceType: module'
+  ```
+
+  The build aborts at that point.
+- `exports` as an alias of `module.exports`;
+- `__filename`, `__dirname`, `module.filename` and `require.resolve`.
+
+`require()` can be called at the top level or inside functions. However, the
+dependency graph is built statically: Mukha looks for `require("...")` calls
+with a string literal. `require(someVariable)` is not discovered and the module
+may fail to load, so use literal paths.
 
 ---
 
@@ -67,7 +78,8 @@ Build aborts at that point. Use `require()` and `module.exports`.
 
 ### Your own files
 
-Relative paths are resolved from the file that calls them:
+Relative paths are resolved from the file that calls them. Only files inside
+`components/` can be imported; `../` cannot escape that directory.
 
 ```javascript
 const { html } = require("htm/preact");
@@ -310,4 +322,5 @@ depends on load order. That is unreliable: rename one of the exports.
   contrast, prevents the module from loading at all.
 - **Props longer than 300 characters require `js_api: true`**, otherwise they
   are lost on hydration.
-- **CommonJS only**, see above.
+- **A subset of CommonJS**, see above: no `__filename`/`__dirname`, ESM, or
+  dynamic `require` with a variable argument.

@@ -101,18 +101,33 @@ props короткие.
 описание API — в будущей странице документации; здесь коротко, чтобы не
 потерять.
 
-### Только CommonJS
+### Подмножество CommonJS
 
-`components-util.js:8` парсит модуль через `acorn` с
-`sourceType: "script"`, а исполнение идёт через `vm.runInContext`
-(`components/index.js:401`). ESM-синтаксис падает ещё на этапе разбора
-зависимостей:
+Это не полноценные CJS-модули, а подмножество. `components-util.js:5-7` парсит
+модуль через `acorn` с `sourceType: "script"`, а исполнение идёт через
+`vm.runInContext` (`components/index.js:412`). Доступны `require()`,
+`module.exports` и `console`; `exports`, `__filename`, `__dirname`,
+`module.filename`, `require.resolve` — нет. ✅ проверено (компонент с
+`__filename`/`__dirname` видит `undefined`).
+
+ESM-синтаксис падает ещё на этапе разбора зависимостей:
 
 ```
 'import' and 'export' may appear only with 'sourceType: module' (1:0)
 ```
 
-Генерация обрывается (exit 1). ✅ проверено
+Генерация обрывается (exit 1). ✅ проверено.
+
+`require()` работает и на верхнем уровне, и внутри функций. ✅ проверено
+компонентом, который вызывает `require("htm/preact")` и `require("./dep.js")`
+внутри функции. Ограничение другое: `findRequires` обходит AST и собирает
+только вызовы с **литеральным** аргументом, поэтому `require(someVariable)` не
+попадёт в граф зависимостей.
+
+Относительные пути (`./dep.js`, `../dep.js`, подкаталоги) работают и на
+сервере, и на клиенте (`resolveModule` в `components/index.js:81-90` и
+`components-fns.js:33-41`). Пути разрешаются внутри `components/`; выйти за
+пределы папки нельзя.
 
 ### Песочница
 

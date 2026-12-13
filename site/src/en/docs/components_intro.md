@@ -30,8 +30,10 @@ not react to input.
   [configuration file](/+doc:config_file_en) needs `js_api: true`, and the
   template needs the {% raw %}`{{ jsapi }}`{% endraw %} tag. Without it components
   render but never come alive.
-- **CommonJS only.** Component modules use `require()` and `module.exports`.
-  The `import`/`export` syntax is not supported.
+- **A subset of CommonJS.** Component modules use `require()` and
+  `module.exports`. `import`/`export`, `exports`, `__filename` and `__dirname`
+  are not supported; see [writing a
+  component](/+doc:components_writing_en) for details.
 - Components are part of theming and development, so they require some
   JavaScript knowledge. Ordinary content does not need them.
 
@@ -113,6 +115,3 @@ with which parameters it should be brought to life.
   `</body></html>`.** If your `index.njk` has no closing tags, the styles never
   reach the page.
 - **Components require `js_api: true`.** Without it blocks stay static.
-- In preview mode (`-w`) the internal component identifiers accumulate across
-  rebuilds. This does not affect the rendered page, but the numbers in
-  `data-component-id` keep growing.
