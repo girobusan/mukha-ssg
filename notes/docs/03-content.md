@@ -47,9 +47,8 @@
   `data-*`, клиентский JS подгружает модуль и «оживляет» разметку.
 - Требуется `js_api: true` для полноценной работы (см.
   [bugs/components.md K1](../bugs/components.md#k1-props-длиннее-300-символов-и-зависимость-от-js_api)).
-- **Подмножество CommonJS.** `require()` и `module.exports`; нет ESM,
-  `exports`, `__filename`/`__dirname`. Зависимости ищутся по литеральным
-  `require("...")`.
+- **Подмножество CommonJS.** `require()` и `module.exports`; ESM не
+  поддерживается. Зависимости ищутся по литеральным `require("...")`.
 
 **Обязательно предупредить:**
 

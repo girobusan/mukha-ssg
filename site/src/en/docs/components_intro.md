@@ -31,8 +31,7 @@ not react to input.
   template needs the {% raw %}`{{ jsapi }}`{% endraw %} tag. Without it components
   render but never come alive.
 - **A subset of CommonJS.** Component modules use `require()` and
-  `module.exports`. `import`/`export`, `exports`, `__filename` and `__dirname`
-  are not supported; see [writing a
+  `module.exports`; ESM is not supported. See [writing a
   component](/+doc:components_writing_en) for details.
 - Components are part of theming and development, so they require some
   JavaScript knowledge. Ordinary content does not need them.

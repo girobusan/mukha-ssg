@@ -39,8 +39,9 @@ module.exports = { Counter };
 ```
 {% endraw %}
 
-A single module may export several functions — those are several different
-components.
+A single module may export several functions. Any of them can be used as a
+component; the others can be service functions for other modules and imported
+with `require()`.
 
 {% raw %}
 ```javascript
@@ -50,25 +51,11 @@ module.exports = { Counter, Digits, Button };
 
 ### A subset of CommonJS
 
-Component modules are not full CommonJS modules, but a subset. `require()` and
-`module.exports` are available; `console` is available too.
+Component modules are a subset of CommonJS: use `require()` and
+`module.exports`. ESM (`import`/`export`) is not supported.
 
-Not supported:
-
-- `import` and `export` — they fail during dependency parsing:
-
-  ```
-  'import' and 'export' may appear only with 'sourceType: module'
-  ```
-
-  The build aborts at that point.
-- `exports` as an alias of `module.exports`;
-- `__filename`, `__dirname`, `module.filename` and `require.resolve`.
-
-`require()` can be called at the top level or inside functions. However, the
-dependency graph is built statically: Mukha looks for `require("...")` calls
-with a string literal. `require(someVariable)` is not discovered and the module
-may fail to load, so use literal paths.
+`require()` can be called at the top level or inside functions, but the
+dependency graph is built statically: its argument must be a string literal.
 
 ---
 
@@ -322,5 +309,5 @@ depends on load order. That is unreliable: rename one of the exports.
   contrast, prevents the module from loading at all.
 - **Props longer than 300 characters require `js_api: true`**, otherwise they
   are lost on hydration.
-- **A subset of CommonJS**, see above: no `__filename`/`__dirname`, ESM, or
-  dynamic `require` with a variable argument.
+- **A subset of CommonJS**, see above: ESM is not supported, and `require()`
+  must receive a string literal.
