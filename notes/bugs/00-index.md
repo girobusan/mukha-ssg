@@ -55,8 +55,8 @@ S1, P1, H1, C1, C2, C3, C4.
 | F2 | feeds | два имени одной сущности: `rss_length` (работает) и `feed_length` (описано, не работает) — надо решить, какое оставить | [feeds.md](feeds.md#f2-feed_length-vs-rss_length--какое-имя-оставить) |
 | F3 | feeds | если оба ключа не заданы, `slice(0, undefined)` берёт **все** страницы в фид | [feeds.md](feeds.md#f3-rss_lengthfeed_length--или-а-не-по-умолчанию) |
 | H1 ✅ | hooks | имена хуков матчатся регекспом `before.?w*`: `before-x.sh` и `afterwards.js` сработают, а лежащий в репо `afte_r_.sh` — никогда | [hooks.md](hooks.md#h1-имена-хуков-матчатся-регекспом) |
-| H2 | hooks | на stdin `before` получает литерал `"Before hooks"`, `after` — путь выходной директории | [hooks.md](hooks.md#h2-точное-содержимое-stdin) |
-| H3 | hooks | хуки запускаются и в watch-режиме, причём `after` — при каждом сохранении и ещё раз при выходе | [hooks.md](hooks.md#h3-хуки-в-watch-режиме) |
+| H2 ✅ | hooks | на stdin `before` получал литерал `"Before hooks"`, `after` — путь выходной директории; теперь описано в документации | [hooks.md](hooks.md#h2-точное-содержимое-stdin) |
+| H3 ✅ | hooks | `before` — один раз при старте; `after` в watch — только при выходе с `-o`, при пересборках не запускается | [hooks.md](hooks.md#h3-хуки-в-watch-режиме) |
 | H4 | hooks | `execSync` со склеенной командой: пробел в имени файла хука ломает запуск | [hooks.md](hooks.md#h4-хуки-и-кириллицапробелы-в-путях) |
 | J1 | js-api | в `window.Mukha` есть `relPath`/`absPath`/`relTo`/`retrieveLib`/`registerData`, которых нет в документации | [js-api.md](js-api.md#j1-состав-windowmukha) |
 | J2 | js-api | `getLocalData` возвращает объект синхронно, а не Promise, как написано в документации | [js-api.md](js-api.md#j2-getlocaldata-синхронный) |

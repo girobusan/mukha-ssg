@@ -28,9 +28,18 @@ The script's working directory will be the site directory, and additional inform
 
 Runs before generation.
 
+Currently the hook receives the literal `Before hooks` on standard input. This is
+a placeholder, not useful data: do not rely on it in your hooks. Its contents may
+change in future versions.
+
 ### after
 
-Runs after generation is complete; receives the output directory on standard input.
+Runs after generation is complete. It receives the **absolute path of the output
+directory** on standard input (without a trailing newline).
+
+In watch mode, `after` runs only on a normal shutdown with `-o` (after the files
+are written); it does not run on every rebuild. `before` runs once at startup.
+
 In Node.js, it can be used like this:
 
 ```js
@@ -48,7 +57,7 @@ Or in a shell script that publishes the site however you prefer:
 ```bash
 #!/usr/bin/env sh
 # hooks/after.sh
-read OUT_DIR  # Read the input — path to the output directory
+OUT_DIR=$(cat)  # Read the input — path to the output directory
 rsync -a --delete "$OUT_DIR/" user@host:/var/www/site/
 
 ```
