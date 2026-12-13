@@ -143,12 +143,13 @@ function runSSG({
   Data = initData(dataFiles, Data);
   //
   // load components
-  log.info("Components:");
+  // log.info("Components:");
   const compPath = "components";
   const compFiles = listSourceFiles(compPath).map((f) => {
     f.dir = f.parentPath.substring(compPath.length);
     return f;
   });
+  compFiles.length > 0 && log.info("Initializing components...");
   initComponents(compFiles);
   //
   //  run preprocess
