@@ -103,7 +103,6 @@
 |---|---|
 | `src/latid2mukha.js` | конвертер из формата Latid. Отдельный бинарь в `package.json`, не описан нигде. Стоит упомянуть хотя бы в `install.md` |
 | `src/convertor/json_convert.js` | часть конвертера |
-| `src/lib/features/index.js` | мёртвый модуль |
 | `src/lib/util/base62.js`, `hashes.js`, `text.js`, `base.js`, `path-sys.js` | внутренние утилиты |
 | `src/lib/terminal_emojii_support.js` | определение поддержки эмодзи |
 | `src/backends/watch/*` (кроме index) | внутренняя механика dev-сервера |

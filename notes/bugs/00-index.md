@@ -8,8 +8,8 @@
 ## ✅ Статус
 
 Отметка ✅ в таблицах ниже означает, что баг **исправлен и проверен
-запуском** в текущей ветке. Итого исправлено 22 пункта: D1–D5, D9, D13, F1, L1, L2, T1, T2, T8,
-S1, P1, H1, C1, C2, C3, C4, X5, X10.
+запуском** в текущей ветке. Итого исправлено 23 пункта: D1–D5, D9, D13, F1, L1, L2, T1, T2, T8,
+S1, P1, H1, C1, C2, C3, C4, X4, X5, X10.
 
 Дополнительно найден и исправлен **D13**: пустой `data.config.yaml` (или файл
 из одних комментариев) ронял сборку — `yaml.load` возвращал `undefined`, а
@@ -88,7 +88,7 @@ S1, P1, H1, C1, C2, C3, C4, X5, X10.
 | X1 | tooling | `dist/mukha.js` устарел относительно `src/` — компоненты в нём ведут себя иначе | [tooling.md](tooling.md#x1-distmukhajs-устарел-относительно-src) |
 | X2 | tooling | два файла `prebuild/js_api_client.js`, корневой устарел | [tooling.md](tooling.md#x2-два-файла-prebuildjs_api_clientjs) |
 | X3 | tooling | `componentSingle` импортируется в `templates.js:5`, но не экспортируется из `components-njk.js` | [tooling.md](tooling.md#x3-мёртвый-импорт-componentsingle) |
-| X4 | tooling | `src/lib/features/index.js` — мёртвый модуль, нигде не используется | [tooling.md](tooling.md#x4-мёртвый-модуль-features) |
+| X4 ✅ | tooling | ~~`src/lib/features/index.js` — мёртвый модуль~~ — **исправлено**: модуль удалён | [tooling.md](tooling.md#x4-мёртвый-модуль-features) |
 | X5 ✅ | tooling | ~~релизные `*.zip` лежали в корне~~ — **исправлено**: архив пишется в `releases/`, каталог в `.gitignore` | [tooling.md](tooling.md#x5-релизные-архивы-в-корне) |
 | X6 | tooling | ~~`site/hooks/.env` содержит реальный Surge-токен~~ — **устранено**: артефакты Surge удалены, публикация на GitHub Pages | [tooling.md](tooling.md#x6-секрет-в-sitehooksenv--устранено) |
 | X7 | tooling | `__tests__/util.test.mjs` — черновик, а не тест; автотестов у проекта нет | [tooling.md](tooling.md#x7-__tests__utiltestmjs--не-тест) |
