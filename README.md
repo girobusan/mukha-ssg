@@ -4,6 +4,7 @@
 
 - **No external tools**, zero dependencies.
 - **Links are relative;** the site is extremely portable.
+- **Interactive components API** with hydration. One code for static HTML and for dynamic representation.
 - **Paginated lists** (ANY lists).
 - **Data attachment** and basic data transformations. Data can be used in templates, content, and passed to client scripts.
 - **Pages from data** generation — declarative way.
