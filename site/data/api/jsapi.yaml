@@ -59,23 +59,17 @@
 - field: getLocalData
   isFunction: true
   description: |-
-    Запрашивает локальный датасет. Возвращает
-    Promise, которые разрешается запрошенным объектом данных.
+    Запрашивает локальный датасет текущей страницы. Возвращает
+    значение синхронно (не Promise).
   description_en: |-
-    Requests a local dataset. Returns
-    a Promise that resolves with the requested data object.
+    Requests a local dataset of the current page. Returns
+    the value synchronously (not a Promise).
   params:
     - [
         "dataset",
         "string",
         "Имя локального датасета",
         "Name of the local dataset",
-      ]
-    - [
-        "path",
-        "string",
-        "Опционально: путь до страницы. Позволяет загрузить локальный датасет страницы, отличной от текущей",
-        "Optional: path to the page. Allows loading a local dataset from a page other than the current one",
       ]
 
 - field: attachScript
