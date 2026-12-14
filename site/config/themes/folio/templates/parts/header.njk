@@ -7,14 +7,7 @@
     {% else %}
     <a class="brand" href="/{{ LANG }}/index.html" aria-label="{{ config.title }}">
     {% endif %}
-      <span class="brand-mark" aria-hidden="true">
-        <svg viewBox="0 0 32 32" role="presentation" focusable="false">
-          <path d="M16 13.5C12.3 5.8 4.2 4.7 4.2 10.1c0 3.8 4.6 6.6 10.7 6.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-          <path d="M16 13.5c3.7-7.7 11.8-8.8 11.8-3.4 0 3.8-4.6 6.6-10.7 6.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-          <path d="M16 13.2v13.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-          <circle cx="16" cy="10.3" r="2.1" fill="currentColor"/>
-        </svg>
-      </span>
+      <span class="brand-mark" aria-hidden="true"><img src="/_theme/logo.svg" alt=""></span>
       <span class="brand-text">{{ config.title }}</span>
     {% if brandIsCurrent %}
     </span>
