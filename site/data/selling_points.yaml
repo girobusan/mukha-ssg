@@ -33,3 +33,12 @@
       - "Data is a first-class content — "
       - "Generate pages from data without code — using simple declarative syntax."
   
+
+- title:
+    ru: "Компоненты с гидрацией"
+    en: "Components with hydration"
+  text:
+    ru:
+      - "Интерактивные блоки на Preact. Рендерятся при сборке и оживают в браузере — с гидратацией, без ручной склейки."
+    en:
+      - "Interactive Preact blocks. Rendered at build time and hydrated in the browser — no manual glue code."

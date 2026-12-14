@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="{{ LANG }}" data-section="{{ SECTION }}">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ meta.title }} :: {{ config.title }}</title>
+  <meta property="og:title" content="{{ meta.title }}">
+  {% set pageDescription = meta.excerpt or config['description_' + LANG] %}
+  {% if pageDescription %}
+  <meta name="description" content="{{ pageDescription | striptags }}">
+  <meta property="og:description" content="{{ pageDescription | striptags }}">
+  {% endif %}
+  {% if meta.image or config.image %}
+  {% set shareImage = meta.image or config.image %}
+  <meta property="og:image" content="{{ config.url }}{{ shareImage }}">
+  {% endif %}
+  {% if ALT_HREF %}
+  <link rel="alternate" hreflang="{{ OTHER_LANG }}" href="{{ config.url }}{{ ALT_HREF }}">
+  {% endif %}
+  <link rel="icon" href="/_theme/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/_theme/highlight.css">
+  <link rel="stylesheet" href="/_theme/folio.css">
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem("folio-theme");
+        var theme = saved || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+        document.documentElement.setAttribute("data-theme", theme);
+      } catch (e) { /* localStorage may be unavailable */ }
+    })();
+  </script>
+  {{ jsapi }}
+  <script type="module">
+    import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+    mermaid.initialize({ startOnLoad: true, theme: 'neutral' });
+  </script>
+</head>
+<body>
+<a class="skip-link" href="#main">{{ UI.skip }}</a>

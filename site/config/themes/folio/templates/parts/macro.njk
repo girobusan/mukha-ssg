@@ -1,0 +1,11 @@
+{% macro breadcrumbs(bclist) %}
+{% if bclist and bclist.length > 0 %}
+<nav class="breadcrumbs" aria-label="{{ UI.breadcrumbs }}">
+  <ol>
+    {% for bc in bclist %}
+    <li><a href="{{ bc.file.path }}">{{ bc.meta.title }}</a></li>
+    {% endfor %}
+  </ol>
+</nav>
+{% endif %}
+{% endmacro %}

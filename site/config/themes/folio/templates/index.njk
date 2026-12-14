@@ -1,0 +1,129 @@
+{% set LANG = 'en' %}
+{% if page.file.path.startsWith('/ru/') %}
+{% set LANG = 'ru' %}
+{% endif %}
+{# Tag pages live outside /ru/ and /en/; their list tells us the language. #}
+{% if not page.file.path.startsWith('/ru/') and not page.file.path.startsWith('/en/') and page.tag and page.list and page.list.length %}
+{% if page.list[0].file.path.startsWith('/ru/') %}
+{% set LANG = 'ru' %}
+{% endif %}
+{% endif %}
+{% set OTHER_LANG = 'ru' if LANG == 'en' else 'en' %}
+
+{# Interface strings. Kept together so the theme stays bilingual in one place. #}
+{% if LANG == 'ru' %}
+{% set UI = {
+  "language": "Язык",
+  "primary_nav": "Основная навигация",
+  "docs_nav": "Навигация по документации",
+  "examples_nav": "Навигация по примерам",
+  "menu": "Меню",
+  "sidebar": "Содержание раздела",
+  "close": "Закрыть",
+  "theme": "Переключить светлую и тёмную тему",
+  "search_placeholder": "Поиск по сайту",
+  "search_loading": "Ищем…",
+  "search_empty": "Ничего не найдено",
+  "search_error": "Ошибка поиска",
+  "source": "Исходный текст",
+  "pagination": "Страницы",
+  "toc": "На этой странице",
+  "missing": "Ещё не переведено",
+  "breadcrumbs": "Хлебные крошки",
+  "skip": "Перейти к содержанию",
+  "search": "Поиск"
+} %}
+{% else %}
+{% set UI = {
+  "language": "Language",
+  "primary_nav": "Primary navigation",
+  "docs_nav": "Documentation navigation",
+  "examples_nav": "Examples navigation",
+  "menu": "Menu",
+  "sidebar": "Section contents",
+  "close": "Close",
+  "theme": "Toggle light and dark theme",
+  "search_placeholder": "Search the site",
+  "search_loading": "Searching…",
+  "search_empty": "Nothing found",
+  "search_error": "Search error",
+  "source": "Page source",
+  "pagination": "Pagination",
+  "toc": "On this page",
+  "missing": "Not translated yet",
+  "breadcrumbs": "Breadcrumbs",
+  "skip": "Skip to content",
+  "search": "Search"
+} %}
+{% endif %}
+
+{# A translation is found by, in order: the mirrored path, the `doc` id
+   (translation ids differ only by the _ru/_en suffix), the `name` id, and
+   finally a shared `id` field. This covers generated pages, renamed files
+   and pages whose metadata ids are shared between languages. #}
+{% set ALT_HREF = '' %}
+{% set LANG_CHOOSER = page.permalink == '/index.html' %}
+{% if not LANG_CHOOSER and page.file.path.startsWith('/' + LANG + '/') %}
+{% set swappedPath = page.file.path.replace('/' + LANG + '/', '/' + OTHER_LANG + '/') %}
+{% if swappedPath != page.file.path %}
+{% set candidate = list.getByPath(swappedPath) %}
+{% if candidate %}
+{% set ALT_HREF = candidate.file.path %}
+{% elif page.virtual and page.permalink %}
+{# Virtual pagination pages are not in the lister, so check the mirrored
+   base page and derive the page number from the current path. #}
+{% set swappedBase = page.permalink.replace('/' + LANG + '/', '/' + OTHER_LANG + '/') %}
+{% if swappedBase != page.permalink and list.getByPath(swappedBase) %}
+{% set ALT_HREF = swappedPath %}
+{% endif %}
+{% endif %}
+{% endif %}
+{% endif %}
+
+{% if not ALT_HREF and not LANG_CHOOSER and page.meta.doc %}
+{% set docValue = page.meta.doc.toString() %}
+{% if docValue.endsWith('_' + LANG) %}
+{% set targetDoc = docValue.slice(0, docValue.length - 3) + '_' + OTHER_LANG %}
+{% set candidate = list.getByMeta('doc', targetDoc) %}
+{% if candidate and candidate.file.path.startsWith('/' + OTHER_LANG + '/') %}
+{% set ALT_HREF = candidate.file.path %}
+{% endif %}
+{% endif %}
+{% endif %}
+
+{% if not ALT_HREF and not LANG_CHOOSER and page.meta.name %}
+{% set nameValue = page.meta.name.toString() %}
+{% if nameValue.endsWith('_' + LANG) %}
+{% set targetName = nameValue.slice(0, nameValue.length - 3) + '_' + OTHER_LANG %}
+{% set candidate = list.getByMeta('name', targetName) %}
+{% if candidate and candidate.file.path.startsWith('/' + OTHER_LANG + '/') %}
+{% set ALT_HREF = candidate.file.path %}
+{% endif %}
+{% endif %}
+{% endif %}
+
+{% if not ALT_HREF and not LANG_CHOOSER and page.meta.id %}
+{% set idMatches = list.getAllByMeta('id', page.meta.id) %}
+{% for candidate in idMatches %}
+{% if candidate.file.path.startsWith('/' + OTHER_LANG + '/') %}
+{% set ALT_HREF = candidate.file.path %}
+{% endif %}
+{% endfor %}
+{% endif %}
+
+{# Which section sidebar to show. The cover and tag pages have none. #}
+{% set SECTION = '' %}
+{% if page.file.path.startsWith('/' + LANG + '/docs/') %}
+{% set SECTION = 'docs' %}
+{% elif page.file.path.startsWith('/' + LANG + '/examples/') %}
+{% set SECTION = 'examples' %}
+{% endif %}
+
+{% if page.permalink == '/index.html' or page.permalink == '/ru/index.html' or page.permalink == '/en/index.html' %}
+{# The site's home page #}
+{% extends "cover.njk" %}
+{% elif page.tag %}
+{% extends "tag.njk" %}
+{% else %}
+{% extends "page.njk" %}
+{% endif %}

@@ -1,0 +1,27 @@
+{% extends "layout.njk" %}
+{% from "parts/macro.njk" import breadcrumbs %}
+{% from "parts/page_lists.njk" import listAsCards %}
+
+{% block body %}
+{% set bcr = list.getBreadcrumbs(page, 1) %}
+<div class="page-shell">
+  <div class="main-column">
+    <article class="article-card">
+      {{ breadcrumbs(bcr) }}
+      <header class="article-header">
+        <h1 class="article-title">{{ page.meta.title }}</h1>
+      </header>
+      {% if html %}
+      <div class="article-content">{{ html }}</div>
+      {% endif %}
+    </article>
+
+    {% set p = splitToPages(page.list, 20) %}
+    {% if page.list_page %}
+    <section class="tag-results">
+      {{ listAsCards(page.list_page, page) }}
+    </section>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

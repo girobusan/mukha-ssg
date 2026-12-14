@@ -1,0 +1,18 @@
+{% if LANG_CHOOSER %}
+<div class="lang-switch lang-switch-chooser" role="group" aria-label="{{ UI.language }}">
+  <a class="lang-option" href="/ru/index.html" hreflang="ru" lang="ru" title="Русский">RU</a>
+  <a class="lang-option" href="/en/index.html" hreflang="en" lang="en" title="English">EN</a>
+</div>
+{% elif ALT_HREF %}
+<div class="lang-switch" role="group" aria-label="{{ UI.language }}">
+  {% if LANG == 'ru' %}
+  <span class="lang-current" aria-current="true">RU</span>
+  <a class="lang-option" href="{{ ALT_HREF }}" hreflang="en" lang="en"
+    title="Read in English">EN</a>
+  {% else %}
+  <span class="lang-current" aria-current="true">EN</span>
+  <a class="lang-option" href="{{ ALT_HREF }}" hreflang="ru" lang="ru"
+    title="Читать по-русски">RU</a>
+  {% endif %}
+</div>
+{% endif %}

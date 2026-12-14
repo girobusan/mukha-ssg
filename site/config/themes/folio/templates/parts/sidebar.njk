@@ -1,0 +1,86 @@
+{% if SECTION == 'docs' %}
+{% set sectionIndex = list.getByPath('/' + LANG + '/docs/index.html') %}
+{% set sidebarLabel = UI.docs_nav %}
+{% elif SECTION == 'examples' %}
+{% set sectionIndex = list.getByPath('/' + LANG + '/examples/index.html') %}
+{% set sidebarLabel = UI.examples_nav %}
+{% endif %}
+
+<aside class="docs-sidebar" id="docsSidebar" aria-label="{{ sidebarLabel }}">
+  <div class="sidebar-header">
+    <span class="sidebar-eyebrow">{{ sidebarLabel }}</span>
+    <button class="icon-button sidebar-close" type="button" aria-label="{{ UI.close }}"
+      data-sidebar-toggle>
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2"
+          stroke-linecap="round"/>
+      </svg>
+    </button>
+  </div>
+
+  <nav class="sidebar-nav" aria-label="{{ sidebarLabel }}">
+    {% if sectionIndex %}
+    {% if page.file.path == sectionIndex.file.path %}
+    <span class="sidebar-home is-active" aria-current="page">{{ sectionIndex.meta.title }}</span>
+    {% else %}
+    <a class="sidebar-home" href="{{ sectionIndex.file.path }}">{{ sectionIndex.meta.title }}</a>
+    {% endif %}
+    {% endif %}
+
+    {% if SECTION == 'docs' %}
+    {% for unit in datasets.contents %}
+    <section class="nav-group">
+      <h2 class="nav-group-title">{{ unit.title[LANG] }}</h2>
+      <ul class="nav-list">
+        {% for P in unit.pages %}
+        {% set itemPath = "/" + LANG + "/docs/" + P.replace(".md", ".html") %}
+        {% set item = list.getByPath(itemPath) %}
+        <li>
+          {% if item and item.file.path == page.file.path %}
+          <span class="nav-link is-active" aria-current="page">{{ item.meta.title }}</span>
+          {% elif item %}
+          <a class="nav-link" href="{{ item.file.path }}">{{ item.meta.title }}</a>
+          {% else %}
+          <span class="nav-missing" title="{{ UI.missing }}">{{ P.replace(".md", "") }}</span>
+          {% endif %}
+        </li>
+        {% endfor %}
+      </ul>
+    </section>
+    {% endfor %}
+    {% elif SECTION == 'examples' %}
+    <section class="nav-group">
+      <ul class="nav-list">
+        {% for item in list.getNearFiles('/' + LANG + '/examples/index.html').sortByMeta("title", false, false) %}
+        {% if not item.virtual and not item.index %}
+        <li>
+          {% if item.file.path == page.file.path %}
+          <span class="nav-link is-active" aria-current="page">{{ item.meta.title }}</span>
+          {% else %}
+          <a class="nav-link" href="{{ item.file.path }}">{{ item.meta.title }}</a>
+          {% endif %}
+        </li>
+        {% endif %}
+        {% endfor %}
+      </ul>
+    </section>
+    <section class="nav-group">
+      <ul class="nav-list">
+        {% for item in list.getNearDirs('/' + LANG + '/examples/index.html').sortByMeta("title", false, false) %}
+        {% set itemBase = item.file.path.replace("index.html", "") %}
+        <li>
+          {% if item.file.path == page.file.path %}
+          <span class="nav-link is-active" aria-current="page">{{ item.meta.title }}</span>
+          {% else %}
+          <a class="nav-link{% if page.file.path.startsWith(itemBase) %} is-active{% endif %}"
+            href="{{ item.file.path }}"{% if page.file.path.startsWith(itemBase) %} aria-current="true"{% endif %}>
+            {{ item.meta.title }}
+          </a>
+          {% endif %}
+        </li>
+        {% endfor %}
+      </ul>
+    </section>
+    {% endif %}
+  </nav>
+</aside>

@@ -1,0 +1,66 @@
+{% if page.page_count and page.page_count > 1 %}
+<nav class="pagination" aria-label="{{ UI.pagination }}">
+  <ul>
+    {% for pagina in util.paginate() %}
+    <li>
+      {% if pagina.type == 'current' %}
+      <span class="pagination-link is-current" aria-current="page">{{ pagina.label }}</span>
+      {% elif pagina.type == 'ellipsis' %}
+      <span class="pagination-ellipsis">{{ pagina.label }}</span>
+      {% else %}
+      <a class="pagination-link" href="{{ pagina.link }}">{{ pagina.label }}</a>
+      {% endif %}
+    </li>
+    {% endfor %}
+  </ul>
+</nav>
+{% endif %}
+
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 32 32" role="presentation" focusable="false">
+          <path d="M16 13.5C12.3 5.8 4.2 4.7 4.2 10.1c0 3.8 4.6 6.6 10.7 6.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          <path d="M16 13.5c3.7-7.7 11.8-8.8 11.8-3.4 0 3.8-4.6 6.6-10.7 6.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          <path d="M16 13.2v13.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          <circle cx="16" cy="10.3" r="2.1" fill="currentColor"/>
+        </svg>
+      </span>
+      <span>{{ config['motto_' + LANG] or config.motto }}</span>
+    </div>
+    <div class="footer-meta">
+      {% if datasets.langsfooter %}
+      <span>{{ datasets.langsfooter.col1[LANG] }}</span>
+      <span>{{ datasets.langsfooter.col2[LANG] }}</span>
+      {% endif %}
+    </div>
+    <div class="footer-links">
+      {% if config.rss_uri %}<a href="{{ config.rss_uri }}">RSS</a>{% endif %}
+      {% if config.atom_uri %}<a href="{{ config.atom_uri }}">Atom</a>{% endif %}
+    </div>
+  </div>
+</footer>
+
+<dialog class="source-modal" id="viewSource" aria-labelledby="viewSourceTitle">
+  <div class="source-dialog">
+    <header class="source-header">
+      <h2 id="viewSourceTitle">{{ UI.source }}</h2>
+      <button class="icon-button source-close" type="button" aria-label="{{ UI.close }}"
+        data-close-source>
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round"/>
+        </svg>
+      </button>
+    </header>
+    <pre class="source-body">{{ page.file.getContent() | escape }}</pre>
+  </div>
+</dialog>
+
+<script src="/_theme/highlight.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script src="/_theme/folio.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,60 @@
+{% extends "layout.njk" %}
+{% from "parts/macro.njk" import breadcrumbs %}
+{% from "parts/page_lists.njk" import listAsTitles %}
+
+{% block body %}
+{% set bcr = list.getBreadcrumbs(page, 1) %}
+{% set hasToc = html and (html.includes('<h2') or html.includes('<h3')) %}
+{% set hasDate = page.meta.date and page.meta.date.getFullYear() > 1980 %}
+<div class="page-shell{% if SECTION %} has-sidebar{% endif %}{% if hasToc %} has-toc{% endif %}">
+  {% if SECTION %}
+  {% include "parts/sidebar.njk" %}
+  {% endif %}
+
+  <div class="main-column">
+    <article class="article-card">
+      {{ breadcrumbs(bcr) }}
+
+      <header class="article-header">
+        <h1 class="article-title">{{ page.meta.title }}</h1>
+        {% if hasDate or page.meta.tags %}
+        <div class="article-meta">
+          {% if hasDate %}
+          <time datetime="{{ util.dateFormat(page.meta.date, 'yyyy-MM-dd') }}">{{ util.niceDate(page.meta.date) }}</time>
+          {% endif %}
+          {% if page.meta.tags %}
+          <ul class="tag-list">
+            {% for tag in page.meta.tags %}
+            <li><a class="tag-chip" href="{{ tag.file.path }}">{{ tag.meta.title }}</a></li>
+            {% endfor %}
+          </ul>
+          {% endif %}
+        </div>
+        {% endif %}
+      </header>
+
+      <div class="article-content">
+        {{ html }}
+      </div>
+
+      <footer class="article-footer">
+        <button class="ghost-button" type="button" id="viewSourceBtn">{{ UI.source }}</button>
+      </footer>
+    </article>
+
+    {% if page.index and not page.list and not page.hide_list and not page.meta.hide_list %}
+    {% set pls = list.getNearFiles(page.file.path).sortByMeta("order", false, false) %}
+    {% endif %}
+    {% if pls %}
+    <section class="page-list-section">
+      {{ listAsTitles(pls, page) }}
+    </section>
+    {% endif %}
+  </div>
+
+  <aside class="page-toc" id="pageToc" aria-label="{{ UI.toc }}"{% if not hasToc %} hidden{% endif %}>
+    <div class="toc-title">{{ UI.toc }}</div>
+    <nav id="pageTocNav" class="toc-nav"></nav>
+  </aside>
+</div>
+{% endblock %}

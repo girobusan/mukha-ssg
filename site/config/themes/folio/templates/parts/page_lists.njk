@@ -1,0 +1,49 @@
+{% macro listAsCards(plist, where) %}
+<div class="card-grid">
+  {% for P in plist %}
+  <article class="content-card">
+    <h2 class="content-card-title">
+      <a href="{{ P.file.path }}">{{ P.meta.title }}</a>
+    </h2>
+    {% if P.meta.tags %}
+    <ul class="tag-list">
+      {% for T in P.meta.tags %}
+      <li>
+        {% if T.tag == where.tag %}
+        <span class="tag-chip">{{ T.meta.title }}</span>
+        {% else %}
+        <a class="tag-chip" href="{{ T.file.path }}">{{ T.meta.title }}</a>
+        {% endif %}
+      </li>
+      {% endfor %}
+    </ul>
+    {% endif %}
+    {% if P.meta.excerpt %}
+    <div class="content-card-excerpt">{{ P.meta.excerpt }}</div>
+    {% endif %}
+    {% if P.meta.image %}
+    <a class="content-card-image" href="{{ P.file.path }}">
+      <img src="{{ P.meta.image }}" alt="">
+    </a>
+    {% endif %}
+  </article>
+  {% endfor %}
+</div>
+{% endmacro %}
+
+{% macro listAsTitles(plist, where) %}
+<div class="page-list">
+  {% for P in plist %}
+  {% if not P.virtual %}
+  <article class="page-list-item">
+    <h2 class="page-list-title">
+      <a href="{{ P.file.path }}">{{ P.meta.title }}</a>{% if P.list %}<span class="page-list-count">{{ P.list.length }}</span>{% endif %}
+    </h2>
+    {% if P.meta.excerpt %}
+    <div class="page-list-excerpt">{{ P.meta.excerpt }}</div>
+    {% endif %}
+  </article>
+  {% endif %}
+  {% endfor %}
+</div>
+{% endmacro %}

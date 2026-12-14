@@ -1,0 +1,55 @@
+{% extends "layout.njk" %}
+
+{% block body %}
+{% set docsIndex = list.getByPath('/' + LANG + '/docs/index.html') %}
+{% set examplesIndex = list.getByPath('/' + LANG + '/examples/index.html') %}
+<div class="cover-page">
+  <section class="hero">
+    <div class="hero-copy">
+      <p class="hero-eyebrow">{{ config['motto_' + LANG] or config.motto }}</p>
+      <h1 class="hero-title">{{ config['title_' + LANG] or config.title }}</h1>
+      <p class="hero-description">{{ config['description_' + LANG] or config.description }}</p>
+      <div class="hero-actions">
+        {% if docsIndex %}
+        <a class="button button-primary" href="{{ docsIndex.file.path }}">
+          {{ docsIndex.meta.title }}
+          <span aria-hidden="true">→</span>
+        </a>
+        {% endif %}
+        {% if examplesIndex %}
+        <a class="button button-secondary" href="{{ examplesIndex.file.path }}">
+          {{ examplesIndex.meta.title }}
+        </a>
+        {% endif %}
+      </div>
+    </div>
+    <div class="hero-art" aria-hidden="true">
+      <div class="hero-orbit hero-orbit-one"></div>
+      <div class="hero-orbit hero-orbit-two"></div>
+      <svg class="hero-fly" viewBox="0 0 32 32" role="presentation" focusable="false">
+        <path d="M16 13.5C12.3 5.8 4.2 4.7 4.2 10.1c0 3.8 4.6 6.6 10.7 6.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        <path d="M16 13.5c3.7-7.7 11.8-8.8 11.8-3.4 0 3.8-4.6 6.6-10.7 6.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        <path d="M16 13.2v13.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        <circle cx="16" cy="10.3" r="2.1" fill="currentColor"/>
+      </svg>
+    </div>
+  </section>
+
+  {% if datasets.selling_points %}
+  <section class="cover-features" aria-label="Features">
+    <div class="feature-grid">
+      {% for S in datasets.selling_points %}
+      <article class="feature-card">
+        <h2 class="feature-title">{{ S.title[LANG] }}</h2>
+        <div class="feature-text">
+          {% for P in S.text[LANG] %}
+          <p>{{ P }}</p>
+          {% endfor %}
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,79 @@
+{% set menu = list.getNearDirs("/" + LANG + "/index.html").sortByMeta("menuitem", true, false) %}
+<header class="site-header" id="siteHeader">
+  <div class="topbar">
+    {% set brandIsCurrent = page.file.path == '/' + LANG + '/index.html' %}
+    {% if brandIsCurrent %}
+    <span class="brand" aria-current="page">
+    {% else %}
+    <a class="brand" href="/{{ LANG }}/index.html" aria-label="{{ config.title }}">
+    {% endif %}
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 32 32" role="presentation" focusable="false">
+          <path d="M16 13.5C12.3 5.8 4.2 4.7 4.2 10.1c0 3.8 4.6 6.6 10.7 6.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          <path d="M16 13.5c3.7-7.7 11.8-8.8 11.8-3.4 0 3.8-4.6 6.6-10.7 6.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          <path d="M16 13.2v13.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          <circle cx="16" cy="10.3" r="2.1" fill="currentColor"/>
+        </svg>
+      </span>
+      <span class="brand-text">{{ config.title }}</span>
+    {% if brandIsCurrent %}
+    </span>
+    {% else %}
+    </a>
+    {% endif %}
+
+    <button class="icon-button menu-toggle" type="button" aria-expanded="false"
+      aria-controls="primaryNav" aria-label="{{ UI.menu }}" data-menu-toggle>
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2"
+          stroke-linecap="round"/>
+      </svg>
+    </button>
+
+    <nav class="topnav" id="primaryNav" aria-label="{{ UI.primary_nav }}">
+      {% for item in menu %}
+      {% set menuBase = item.file.path.replace("index.html", "") %}
+      {% set menuActive = page.file.path.startsWith(menuBase) %}
+      {% if page.file.path == item.file.path %}
+      <span class="topnav-link is-active" aria-current="page">{{ item.meta.title }}</span>
+      {% else %}
+      <a class="topnav-link{% if menuActive %} is-active{% endif %}"
+        href="{{ item.file.path }}"{% if menuActive %} aria-current="true"{% endif %}>
+        {{ item.meta.title }}
+      </a>
+      {% endif %}
+      {% endfor %}
+    </nav>
+
+    <div class="topbar-actions">
+      {% set search_messages = {"loading": UI.search_loading, "empty": UI.search_empty, "error": UI.search_error} %}
+      <div class="folio-search" role="search" aria-label="{{ UI.search }}">
+        {% component "SearchInput", class="folio-search-input", placeholder=UI.search_placeholder %}
+        {% component "SearchResults", limit=6, messages=search_messages, class="folio-search-results" %}
+      </div>
+      {% include "parts/language_switch.njk" %}
+      <button class="icon-button theme-toggle" type="button" aria-label="{{ UI.theme }}"
+        title="{{ UI.theme }}" data-theme-toggle>
+        <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/>
+          <path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"
+            fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+        <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="M20.5 14.2A8.6 8.6 0 0 1 9.8 3.5 8.6 8.6 0 1 0 20.5 14.2Z"
+            fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+        </svg>
+      </button>
+      {% if SECTION %}
+      <button class="icon-button sidebar-toggle" type="button" aria-expanded="false"
+        aria-controls="docsSidebar" aria-label="{{ UI.sidebar }}" data-sidebar-toggle>
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="M5 5h14v14H5zM9 5v14" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linejoin="round"/>
+        </svg>
+      </button>
+      {% endif %}
+    </div>
+  </div>
+  <div class="reading-progress" id="readingProgress" aria-hidden="true"></div>
+</header>
