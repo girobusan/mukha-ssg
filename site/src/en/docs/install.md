@@ -11,7 +11,7 @@ excerpt: |-
 The easiest way to install is using npm (npm is installed automatically with Node). Run the following command in your terminal:
 
 ```bash
-npm install mukha-ssg
+npm install -g mukha-ssg
 ```
 
 After this, Mukha can be launched with the `mukha-ssg` command. Examples in the documentation are provided for this installation method.
