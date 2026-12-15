@@ -1,54 +1,5 @@
 # Баги: `src/lib/search/*`
 
-## S1. `relpath` вместо `relPath`
-
-**Приоритет:** 🔴 | **Проверено:** ✅ | **✅ ИСПРАВЛЕНО**
-
-Обе реализации клиента поиска вызывают несуществующий метод:
-
-```js
-// src/lib/search/client.js:94
-link: MAPI.relpath(window.Mukha.permalink, e.ref),
-// src/lib/search/client.lib.js:29
-link: MAPI.relpath(window.Mukha.permalink, rawResult.ref),
-```
-
-В `window.Mukha` (`js_api/client.js:101`) поле называется **`relPath`** (с
-заглавной `P`). Проверка собранного `dist/search_client.js` (и тогдашней копии
-`site/assets/search_client.js`, сейчас удалена) — в обоих был `relpath`.
-
-**Симптом:** поиск находит совпадения, но при построении ссылки бросается
-`TypeError: MAPI.relpath is not a function`. В `client.js` это происходит
-внутри `inp.addEventListener("input", ...)` — то есть ошибка уходит в консоль
-браузера, список результатов остаётся пустым.
-
-Тот факт, что баг присутствует и в `dist`, и в `site/assets`, означает, что
-поиск на сайте документации **не работает** прямо сейчас.
-
-**Фикс:** `MAPI.relPath(...)` в двух файлах и пересборка `search_client.js`.
-
----
-
-## S2. `search_client.js` — две разные сборки
-
-**Приоритет:** 🟡 | **Проверено:** ✅ | **✅ ИСПРАВЛЕНО (13.12.2026)**
-
-Раньше `site/assets/search_client.js` была ручной копией `dist/search_client.js`
-(и отставала). Теперь:
-
-- `dist/search_client.js` собирается из `src/lib/search/client.js` browser-частью
-  `webpack.config.js:164` и остаётся штатным клиентом для пользователей;
-- сайт документации перешёл на компонентный поиск: `searcher.config.js`
-  собирает `src/lib/search/client.lib.js` в `dist/search-lib.js`, а
-  `scripts/postbuild.mjs` копирует его в `site/components/search.js`;
-- `site/assets/search_client.js` удалён, docs его больше не подключает.
-
-Один артефакт на каждый сценарий: `search_client.js` для готового UI,
-`site/components/search.js` для компонентов `SearchInput`/`SearchResults`.
-✅ проверено полной сборкой и headless Chrome: поиск на docs отдаёт результаты.
-
----
-
 ## S3. Языковые файлы: три «встроенных», остальные — вручную
 
 **Приоритет:** 🔵 | **Проверено:** ⚠️ по коду
@@ -108,7 +59,73 @@ lst.forEach(function (page) {
 
 ---
 
-## S6. Клиент поиска падал до загрузки JS API
+## Что проверено и работает
+
+| механизм | статус |
+|---|---|
+| Индексация (`lunr`) и сохранение индекса | ✅ |
+| Мультиязычность (`search_lang: ["ru","en"]`) | ✅ |
+| Встроенные языковые файлы `ru`, `zh` | ✅ |
+| UI по умолчанию (`data-role="lunr-search"`) | ✅ (после S1 и S6) |
+| Снятие `disabled` после загрузки | ✅ |
+| Выдержки (`keep_excerpts`) | ✅ |
+
+---
+
+## Исправлено
+
+Исправленные и проверенные пункты перенесены сюда из списка багов.
+
+### S1. `relpath` вместо `relPath`
+
+**Приоритет:** 🔴 | **Проверено:** ✅ | **✅ ИСПРАВЛЕНО**
+
+Обе реализации клиента поиска вызывают несуществующий метод:
+
+```js
+// src/lib/search/client.js:94
+link: MAPI.relpath(window.Mukha.permalink, e.ref),
+// src/lib/search/client.lib.js:29
+link: MAPI.relpath(window.Mukha.permalink, rawResult.ref),
+```
+
+В `window.Mukha` (`js_api/client.js:101`) поле называется **`relPath`** (с
+заглавной `P`). Проверка собранного `dist/search_client.js` (и тогдашней копии
+`site/assets/search_client.js`, сейчас удалена) — в обоих был `relpath`.
+
+**Симптом:** поиск находит совпадения, но при построении ссылки бросается
+`TypeError: MAPI.relpath is not a function`. В `client.js` это происходит
+внутри `inp.addEventListener("input", ...)` — то есть ошибка уходит в консоль
+браузера, список результатов остаётся пустым.
+
+Тот факт, что баг присутствует и в `dist`, и в `site/assets`, означает, что
+поиск на сайте документации **не работает** прямо сейчас.
+
+**Фикс:** `MAPI.relPath(...)` в двух файлах и пересборка `search_client.js`.
+
+---
+
+### S2. `search_client.js` — две разные сборки
+
+**Приоритет:** 🟡 | **Проверено:** ✅ | **✅ ИСПРАВЛЕНО (13.12.2026)**
+
+Раньше `site/assets/search_client.js` была ручной копией `dist/search_client.js`
+(и отставала). Теперь:
+
+- `dist/search_client.js` собирается из `src/lib/search/client.js` browser-частью
+  `webpack.config.js:164` и остаётся штатным клиентом для пользователей;
+- сайт документации перешёл на компонентный поиск: `searcher.config.js`
+  собирает `src/lib/search/client.lib.js` в `dist/search-lib.js`, а
+  `scripts/postbuild.mjs` копирует его в `site/components/search.js`;
+- `site/assets/search_client.js` удалён, docs его больше не подключает.
+
+Один артефакт на каждый сценарий: `search_client.js` для готового UI,
+`site/components/search.js` для компонентов `SearchInput`/`SearchResults`.
+✅ проверено полной сборкой и headless Chrome: поиск на docs отдаёт результаты.
+
+---
+
+### S6. Клиент поиска падал до загрузки JS API
 
 **Приоритет:** 🔴 | **Проверено:** ✅ | **✅ ИСПРАВЛЕНО (12.12.2026)**
 
@@ -133,16 +150,3 @@ Uncaught TypeError: can't access property "getData", o is undefined
 загрузки и диагностике.
 Проверено: полная сборка; в vm-симуляции загрузка раньше API не бросает,
 а появление API до `DOMContentLoaded` даёт три вызова `getData`.
-
----
-
-## Что проверено и работает
-
-| механизм | статус |
-|---|---|
-| Индексация (`lunr`) и сохранение индекса | ✅ |
-| Мультиязычность (`search_lang: ["ru","en"]`) | ✅ |
-| Встроенные языковые файлы `ru`, `zh` | ✅ |
-| UI по умолчанию (`data-role="lunr-search"`) | ✅ (после S1 и S6) |
-| Снятие `disabled` после загрузки | ✅ |
-| Выдержки (`keep_excerpts`) | ✅ |

@@ -1,102 +1,5 @@
 # Баги: `src/lib/templates.js`, `src/lib/preprocess.js`, `src/lib/postprocess.js`
 
-## T1. `_saveData` падает с ReferenceError
-
-**Приоритет:** 🔴 | **Проверено:** ✅ | **✅ ИСПРАВЛЕНО**
-
-В контексте шаблона объявлены две функции сохранения данных
-(`templates.js:123-126`):
-
-```js
-_saveData: (name, dt) => saveLocalData4JS(name, dt, page.file.path),
-saveData: (name, dt) =>
-  saveLocalData2FrontEnd(page.file.path, "page", name, dt),
-```
-
-`saveLocalData4JS` **не существует** — в `js_api/index.js` есть только
-закомментированный `_saveLocalData4JS` (строки 87-88) и живой
-`saveLocalData2FrontEnd`. Кроме того, в `templates.js` эта функция **не
-импортирована**: импорт в строке 16 — `saveLocalData2FrontEnd, injectPageData`.
-
-Проверка: `{{ _saveData("x", [1]) }}` в контенте страницы →
-
-```
-ReferenceError: saveLocalData4JS is not defined
-```
-
-Рендер контента обрывается, `<body>` остаётся пустым, в лог уходит
-«Template tags in content error».
-
-Так как имя начинается с подчёркивания, это «внутренняя» функция, и, возможно,
-никто её не вызывает. Но она доступна из любого шаблона и любого контента, и
-любое обращение — гарантированный обрыв страницы.
-
-**Фикс:** удалить `_saveData` (есть же `saveData`) или доимпортировать функцию.
-
----
-
-## T2. Отсутствующий компонент убивает страницу
-
-**Приоритет:** 🔴 | **Проверено:** ✅ | **✅ ИСПРАВЛЕНО**
-
-`components/components-njk.js:56-67`:
-
-```js
-const FN = findFunction(comp_name);
-if (!FN) {
-  log.warn("No component found:", comp_name);
-  r = props.body || "";
-}
-try {
-  r = renderComponentToString(comp_name, props, context);
-} catch (e) {
-  log.debug(e);
-  log.info("Can not create element:", comp_name);
-  r = FN(props.body);          // ← FN === null
-}
-```
-
-Ветка `if (!FN)` присваивает `r`, но **не выходит** из функции — дальше всё
-равно вызывается `renderComponentToString`, который внутри `preact.h(null, …)`
-падает. В `catch` вызывается `FN(props.body)` при `FN === null` →
-`TypeError: FN is not a function`. Исключение выходит наружу.
-
-Результат: одна опечатка в имени компонента (`{% component "Countr" %}`)
-уничтожает **весь контент страницы**, а не только этот вызов:
-
-```
-Can not find any module with exported Missing
-❗comps-tpl: No component found: Missing
-❗templates: Template tags in content error /index.html ... TypeError: FN is not a function
-```
-
-Проверка: страница с тремя корректными компонентами и одним несуществующим —
-в `<body>` пусто, в логе — три ошибки.
-
-Хуже того, диагностика запутанная: сначала «Can not find», потом «Can not
-create element», потом `FN is not a function`.
-
-**Фикс:**
-
-```js
-const FN = findFunction(comp_name);
-if (!FN) {
-  log.warn("No component found:", comp_name);
-  return new runtime.SafeString(props.body || "");
-}
-```
-
----
-
-## T3. `parseDate` — fallback ломает даты
-
-**Приоритет:** 🟡 | **Проверено:** ✅ | Подробности: [data.md](data.md#p1-parsedate-и-filterboolean)
-
-См. P1 в [data.md](data.md#p1-parsedate-и-filterboolean) — код живёт в
-`preprocess.js:31-40`, но логически относится к датам страниц.
-
----
-
 ## T4. `splitToPages` вызывается дважды — только предупреждение
 
 **Приоритет:** 🟡 | **Проверено:** ✅
@@ -149,33 +52,6 @@ if (page.html && !page.content) {
 
 ---
 
-## T6. `<html>`/`</html>`: инжекты зависят от конца документа
-
-**Приоритет:** 🟡 | **Проверено:** ✅
-
-Оба инжекта (`injectCSS` в `components/index.js:266-269`, `injectPageData` в
-`js_api/index.js:128-131`) используют регулярку, привязанную к концу строки:
-
-```js
-/<\/body>(\s|\n|\r)*<\/html>(\s|\n|\r)*$/i
-```
-
-Если шаблон не заканчивается на `</body></html>`, то:
-
-| что | последствие |
-|---|---|
-| `require("./x.css")` в компоненте | стили не подключены, компонент без оформления |
-| `saveData(...)` / данные компонента | клиент их не получит (нет `<script id="mukha_page_data">`) |
-
-Проверка: шаблон `{{ html }}` без обёртки → в выходном HTML нет ни `<link>`, ни
-`mukha_page_data`, хотя оба должны быть.
-
-Документация нигде не требует «шаблон обязан заканчиваться `</body></html>`» —
-это неочевидное и молчаливое требование. Надо либо задокументировать, либо
-вставлять через `</body>` без привязки к концу файла.
-
----
-
 ## T7. Порядок постобработки и «умные ссылки» внутри компонентов
 
 **Приоритет:** 🔵 | **Проверено:** ⚠️ по коду
@@ -199,7 +75,146 @@ if (config.js_api) html = injectPageData(page.file.path, html);
 
 ---
 
-## T8. `util.unique` не поддерживал вложенные ключи — ✅ ИСПРАВЛЕНО
+## Проверено и работает
+
+| механизм | статус |
+|---|---|
+| Пагинация (`splitToPages`, `page_links`, `page_number`, `list_page`) | ✅ |
+| `util.paginate(edge, center)` | ✅ |
+| Теги: физические и виртуальные страницы | ✅ |
+| `to_table`, `shorten`, `un_para`, `add_para` | ✅ |
+| Умные ссылки `/+doc:`, `/+name:` | ✅ |
+| Самообработка (self-link → `<span class="selflink">`) | ✅ |
+| Относительные ссылки в `src`/`href`/`poster` | ✅ |
+| Exсerpt: автозаполнение первым абзацем | ✅ |
+| `image`: автопоиск первой картинки | ✅ |
+
+---
+
+## Исправлено
+
+Исправленные и проверенные пункты перенесены сюда из списка багов.
+
+### T1. `_saveData` падает с ReferenceError
+
+**Приоритет:** 🔴 | **Проверено:** ✅ | **✅ ИСПРАВЛЕНО**
+
+В контексте шаблона объявлены две функции сохранения данных
+(`templates.js:123-126`):
+
+```js
+_saveData: (name, dt) => saveLocalData4JS(name, dt, page.file.path),
+saveData: (name, dt) =>
+  saveLocalData2FrontEnd(page.file.path, "page", name, dt),
+```
+
+`saveLocalData4JS` **не существует** — в `js_api/index.js` есть только
+закомментированный `_saveLocalData4JS` (строки 87-88) и живой
+`saveLocalData2FrontEnd`. Кроме того, в `templates.js` эта функция **не
+импортирована**: импорт в строке 16 — `saveLocalData2FrontEnd, injectPageData`.
+
+Проверка: `{{ _saveData("x", [1]) }}` в контенте страницы →
+
+```
+ReferenceError: saveLocalData4JS is not defined
+```
+
+Рендер контента обрывается, `<body>` остаётся пустым, в лог уходит
+«Template tags in content error».
+
+Так как имя начинается с подчёркивания, это «внутренняя» функция, и, возможно,
+никто её не вызывает. Но она доступна из любого шаблона и любого контента, и
+любое обращение — гарантированный обрыв страницы.
+
+**Фикс:** удалить `_saveData` (есть же `saveData`) или доимпортировать функцию.
+
+---
+
+### T2. Отсутствующий компонент убивает страницу
+
+**Приоритет:** 🔴 | **Проверено:** ✅ | **✅ ИСПРАВЛЕНО**
+
+`components/components-njk.js:56-67`:
+
+```js
+const FN = findFunction(comp_name);
+if (!FN) {
+  log.warn("No component found:", comp_name);
+  r = props.body || "";
+}
+try {
+  r = renderComponentToString(comp_name, props, context);
+} catch (e) {
+  log.debug(e);
+  log.info("Can not create element:", comp_name);
+  r = FN(props.body);          // ← FN === null
+}
+```
+
+Ветка `if (!FN)` присваивает `r`, но **не выходит** из функции — дальше всё
+равно вызывается `renderComponentToString`, который внутри `preact.h(null, …)`
+падает. В `catch` вызывается `FN(props.body)` при `FN === null` →
+`TypeError: FN is not a function`. Исключение выходит наружу.
+
+Результат: одна опечатка в имени компонента (`{% component "Countr" %}`)
+уничтожает **весь контент страницы**, а не только этот вызов:
+
+```
+Can not find any module with exported Missing
+❗comps-tpl: No component found: Missing
+❗templates: Template tags in content error /index.html ... TypeError: FN is not a function
+```
+
+Проверка: страница с тремя корректными компонентами и одним несуществующим —
+в `<body>` пусто, в логе — три ошибки.
+
+Хуже того, диагностика запутанная: сначала «Can not find», потом «Can not
+create element», потом `FN is not a function`.
+
+**Фикс:**
+
+```js
+const FN = findFunction(comp_name);
+if (!FN) {
+  log.warn("No component found:", comp_name);
+  return new runtime.SafeString(props.body || "");
+}
+```
+
+---
+
+### T6. `<html>`/`</html>`: инжекты зависят от конца документа
+
+**Приоритет:** 🟡 | **Проверено:** ✅
+
+**✅ Исправлено (документация):** требование к концу шаблона добавлено в
+[templating.md](../../site/src/ru/docs/templating.md#L71); код инжектов не
+менялся.
+
+Оба инжекта (`injectCSS` в `components/index.js:266-269`, `injectPageData` в
+`js_api/index.js:128-131`) используют регулярку, привязанную к концу строки:
+
+```js
+/<\/body>(\s|\n|\r)*<\/html>(\s|\n|\r)*$/i
+```
+
+Если шаблон не заканчивается на `</body></html>`, то:
+
+| что | последствие |
+|---|---|
+| `require("./x.css")` в компоненте | стили не подключены, компонент без оформления |
+| `saveData(...)` / данные компонента | клиент их не получит (нет `<script id="mukha_page_data">`) |
+
+Проверка: шаблон `{{ html }}` без обёртки → в выходном HTML нет ни `<link>`, ни
+`mukha_page_data`, хотя оба должны быть.
+
+Документация нигде не требовала «шаблон обязан заканчиваться `</body></html>` —
+это неочевидное и молчаливое требование. Надо было либо задокументировать, либо
+вставлять через `</body>` без привязки к концу файла.
+
+---
+
+### T8. `util.unique` не поддерживал вложенные ключи
 
 **Приоритет:** 🟡 | **Проверено:** ✅ | **Найдено при написании документации**
 
@@ -233,16 +248,9 @@ ON_RAW:     []              ← unique(pages, "meta.year") пуст
 
 ---
 
-## Проверено и работает
+### T3. `parseDate` — fallback ломает даты
 
-| механизм | статус |
-|---|---|
-| Пагинация (`splitToPages`, `page_links`, `page_number`, `list_page`) | ✅ |
-| `util.paginate(edge, center)` | ✅ |
-| Теги: физические и виртуальные страницы | ✅ |
-| `to_table`, `shorten`, `un_para`, `add_para` | ✅ |
-| Умные ссылки `/+doc:`, `/+name:` | ✅ |
-| Самообработка (self-link → `<span class="selflink">`) | ✅ |
-| Относительные ссылки в `src`/`href`/`poster` | ✅ |
-| Exсerpt: автозаполнение первым абзацем | ✅ |
-| `image`: автопоиск первой картинки | ✅ |
+**Приоритет:** 🟡 | **Проверено:** ✅ | **✅ ИСПРАВЛЕНО вместе с P1** | Подробности: [data.md](data.md#p1-parsedate-и-filterboolean)
+
+См. P1 в [data.md](data.md#p1-parsedate-и-filterboolean) — код живёт в
+`preprocess.js:31-40`, но логически относится к датам страниц.
