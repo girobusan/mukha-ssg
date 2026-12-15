@@ -11,6 +11,7 @@ import { getGlobalData } from "../data.js";
 import { findRequires, normalizeName } from "./components-util.js";
 import { wrapModuleFn } from "./web-template.js";
 import { stringify2JSON } from "../util/base.js";
+import { inject } from "../util/html.js";
 import { longHash, shortHash } from "../util/hashes.js";
 import { getLogger } from "../logging";
 var log = getLogger("comps");
@@ -261,11 +262,9 @@ export function injectCSS(html, permalink) {
     return a;
   }, "");
 
-  return html.replace(
-    /<\/body>(\s|\n|\r)*<\/html>(\s|\n|\r)*$/i,
-    `${tags}
-</body></html>`,
-  );
+  if (!tags) return html;
+  return inject(html, `${tags}
+`);
 }
 //
 // Components initialization

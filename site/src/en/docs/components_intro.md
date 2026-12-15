@@ -110,7 +110,4 @@ with which parameters it should be brought to life.
   text appears in place of the component. The rest of the page survives and
   the build does not stop. Still worth checking names after renames: an error
   message is not something a reader should see.
-- **Component CSS is only injected into templates that end with
-  `</body></html>`.** If your `index.njk` has no closing tags, the styles never
-  reach the page.
 - **Components require `js_api: true`.** Without it blocks stay static.

@@ -1,5 +1,6 @@
 import { isTable, compactTable, writeByString } from "../util/data";
 import { stringify2JSON } from "../util/base";
+import { inject } from "../util/html.js";
 import { getLogger } from "../logging";
 var log = getLogger("js API");
 var path = require("path").posix;
@@ -135,11 +136,11 @@ export function injectPageData(url, html) {
     log.debug("Inject size is", +dataSize, "KiB");
   }
 
-  return html.replace(
-    /<\/body>(\s|\n|\r)*<\/html>(\s|\n|\r)*$/i,
+  return inject(
+    html,
     `<script type="application/json" id="mukha_page_data" data-size-kib="${dataSize}">
 ${datastr}
-</script></body></html>`,
+</script>`,
   );
 }
 export function saveJSAPIfiles(saveFn, copyFn) {

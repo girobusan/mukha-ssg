@@ -1,3 +1,5 @@
+import { inject } from "../../lib/util/html.js";
+
 const btnStyle = `
 all:unset;
 font-family: system-ui, sans-serif;
@@ -77,13 +79,7 @@ btnND.addEventListener("click" ,
 }
 }
 })()
- </script></body></html>`;
+ </script>`;
 
-  const bodyCloseRegex = /<\/body\>[\s\n]*<\/html\>[\s\n]*$/i; // /<\/body>\s*<\/html>\s*$/i;
-
-  if (bodyCloseRegex.test(html)) {
-    return html.replace(bodyCloseRegex, code);
-  } else {
-    return html + code;
-  }
+  return inject(html, code);
 }

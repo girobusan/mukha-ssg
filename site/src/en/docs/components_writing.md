@@ -149,10 +149,6 @@ Mukha collects every CSS file required by the components **of that page** and
 adds a `<link rel="stylesheet">` to the end of the document. Styles of one page
 do not leak into another.
 
-**Limitation:** injection happens before the `</body></html>` at the end of the
-file. If your `index.njk` does not end with those tags, styles are not
-included. Check the generated HTML when styling does not apply.
-
 ### Put the file into the theme
 
 If the styles are needed site-wide, it is simpler to put them into

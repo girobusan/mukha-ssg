@@ -73,9 +73,11 @@ Besides the standard Nunjucks filters, four of our own are available:
 
 {% endraw %}
 
-## A hard requirement
+## Where styles and data are injected
 
-`index.njk` must end with `</body></html>`. That is where Mukha inserts the
-`<link>` for component styles and the page data for the
-[Java Script API](/+doc:jsapi_en). Without those closing tags neither the
-styles nor the data reach the page.
+Mukha inserts the `<link>` for component styles and the page data for the
+[Java Script API](/+doc:jsapi_en) before the closing `</body>`. If there is no
+`</body>`, it uses the closing `</html>`, and if that is missing too, it
+appends to the end of the document. So there is no special requirement for the
+end of the template: a full HTML document and a page with optional end tags
+omitted both work.
