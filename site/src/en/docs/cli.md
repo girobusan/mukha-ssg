@@ -13,6 +13,7 @@ Additionally, you can use command line keys:
 | Short | Full | Value | Description |
 | ------- | ------------ | ----------------- | --------------------------------------------------------------------------------------------------- |
 | -v | --version | — | Outputs the Mukha version to the console |
+| -h | --help | — | Prints command line help and exits |
 | -i | --input | directory | Specifies the directory to take files from; defaults to the `site` directory in the current directory. |
 | -o | --output | directory | Path for the generated files; defaults to `static`. |
 | -t | --timed | — | If set, files with a date in the future will be skipped during generation. Does not affect `draft`: drafts are always skipped. |

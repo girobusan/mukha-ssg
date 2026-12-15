@@ -5,6 +5,13 @@
     ru: "Выведет в консоль версию Мухи"
     en: "Outputs the Mukha version to the console"
 
+- short: "-h"
+  long: "--help"
+  value: ""
+  description:
+    ru: "Выведет справку по ключам запуска и завершит работу"
+    en: "Prints command line help and exits"
+
 - short: "-i"
   long: "--input"
   value: "string"

@@ -21,26 +21,127 @@ process.on("uncaughtException", (error) => {
 // parse input params
 //
 
-const options = {
-  input: { type: "string", short: "i" },
-  output: { type: "string", short: "o" },
-  safe: { type: "boolean", short: "S" }, // safe mode = no hooks
-  timed: { type: "boolean", short: "t" },
-  version: { type: "boolean", short: "v" },
-  cleanup: { type: "boolean", short: "c" },
-  nocolor: { type: "boolean", short: "C" }, // REVIEW:
-  "bw-text": { type: "boolean", short: "b" }, //←←←!
-  watch: { type: "boolean", short: "w" },
-  port: { type: "string", short: "p" },
-  loglevel: { type: "string", short: "l" },
-  "js-loglevel": { type: "string", short: "L" },
-  new: { type: "boolean", short: "n" },
+const cliOptions = {
+  input: {
+    type: "string",
+    short: "i",
+    arg: "<dir>",
+    description: "Source directory (default: ./site)",
+  },
+  output: {
+    type: "string",
+    short: "o",
+    arg: "<dir>",
+    description: "Output directory (default: ./static)",
+  },
+  safe: {
+    type: "boolean",
+    short: "S",
+    description: "Disable before and after hooks",
+  }, // safe mode = no hooks
+  timed: {
+    type: "boolean",
+    short: "t",
+    description: "Skip pages dated in the future; drafts are always skipped",
+  },
+  cleanup: {
+    type: "boolean",
+    short: "c",
+    description: "Remove extra files from the output directory after generation",
+  },
+  watch: {
+    type: "boolean",
+    short: "w",
+    description: "Watch sources and serve a live-reloading preview",
+  },
+  port: {
+    type: "string",
+    short: "p",
+    arg: "<port>",
+    description: "Preview server port (default: 4242; 0 = any free port)",
+  },
+  new: {
+    type: "boolean",
+    short: "n",
+    description: "Create a new site in the current directory",
+  },
+  loglevel: {
+    type: "string",
+    short: "l",
+    arg: "<level>",
+    description:
+      "Build log level: fatal, error, warn, info (default), debug, or 0-5",
+  },
+  "js-loglevel": {
+    type: "string",
+    short: "L",
+    arg: "<level>",
+    description: "Browser JS API log level; does not affect build output",
+  },
+  nocolor: {
+    type: "boolean",
+    short: "C",
+    description: "Disable colors and emoji in output",
+  }, // REVIEW:
+  "bw-text": {
+    type: "boolean",
+    short: "b",
+    description: "Alias for --nocolor",
+  }, //←←←!
+  version: {
+    type: "boolean",
+    short: "v",
+    description: "Print version and exit",
+  },
+  help: {
+    type: "boolean",
+    short: "h",
+    description: "Show this help and exit",
+  },
 };
+
+const options = Object.fromEntries(
+  Object.entries(cliOptions).map(([name, { type, short }]) => [
+    name,
+    { type, short },
+  ]),
+);
+
+function getHelpText() {
+  const optionLines = Object.entries(cliOptions).map(([name, option]) => {
+    let flags = option.short ? `-${option.short}, ` : "";
+    flags += `--${name}${option.arg ? ` ${option.arg}` : ""}`;
+    return { flags, description: option.description };
+  });
+  const width = Math.max(...optionLines.map(({ flags }) => flags.length));
+
+  return [
+    `Mukha SSG v${VERSION}`,
+    "Small and versatile data-oriented static site generator.",
+    "",
+    "Usage: mukha-ssg [options]",
+    "",
+    "Options:",
+    ...optionLines.map(
+      ({ flags, description }) =>
+        `  ${flags.padEnd(width)}  ${description}`,
+    ),
+    "",
+    "Examples:",
+    "  mukha-ssg -i site -o static   Build ./site into ./static",
+    "  mukha-ssg -w -p 8000          Preview with live reload on port 8000",
+    "  mukha-ssg -n                  Create a new site in the current directory",
+  ].join("\n");
+}
 
 const params = parseArgs({ options });
 const input_dir = path.normalize(params.values.input || "./site");
 const output_dir = path.normalize(params.values.output || "./static");
 //
+if (params.values.help) {
+  console.log(getHelpText());
+  process.exit(0);
+}
 if (params.values.version) {
   console.log(VERSION);
   process.exit(0);
