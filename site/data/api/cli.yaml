@@ -68,6 +68,20 @@
     ru: "Создание нового сайта в текущей директории"
     en: "Create a new site in the current directory"
 
+- short: ""
+  long: "--strict"
+  value: ""
+  description:
+    ru: "Включает строгий режим: ошибки генерации завершают сборку с кодом 1 и подробным отчётом. В режиме watch пока не поддерживается"
+    en: "Enables strict mode: generation errors fail the build with exit code 1 and a detailed report. Not supported in watch mode yet"
+
+- short: ""
+  long: "--no-strict"
+  value: ""
+  description:
+    ru: "Отключает строгий режим, даже если в site.yaml указано strict: true"
+    en: "Disables strict mode even if site.yaml has strict: true"
+
 - short: "-l"
   long: "--loglevel"
   value: "string"

@@ -5,7 +5,7 @@
 **Приоритет:** 🟡 | **Проверено:** ✅
 
 ```js
-// src/lib/templates.js:64-68
+// src/lib/templates.js:69-79
 function makeMP(f) {
   return function (lst, length) {
     if (f.page_count) {
@@ -19,7 +19,7 @@ function makeMP(f) {
 - предупреждение не говорит, **где** вызов,
 - `splitToPages` в контенте и в шаблоне — очень легко получить случайно,
 - на второй проход (`pass === 2`, виртуальные страницы) функция подменяется на
-  `() => {}` (`templates.js:112`), то есть во втором проходе вызов **молча
+  `() => {}` (`templates.js:122`), то есть во втором проходе вызов **молча
   игнорируется**, без предупреждения.
 
 В документации
@@ -36,7 +36,7 @@ function makeMP(f) {
 **Приоритет:** 🔵 | **Проверено:** ⚠️ по коду
 
 ```js
-// src/lib/templates.js:186-190
+// src/lib/templates.js:246-248
 if (page.html && !page.content) {
   log.warn("Orphaned html in:", page.file.path);
 }
@@ -56,7 +56,7 @@ if (page.html && !page.content) {
 
 **Приоритет:** 🔵 | **Проверено:** ⚠️ по коду
 
-Порядок в `templates.js:252-258`:
+Порядок в `templates.js:325-330`:
 
 ```js
 let html = tpl.render("index.njk", adultContext);
@@ -100,7 +100,7 @@ if (config.js_api) html = injectPageData(page.file.path, html);
 **Приоритет:** 🔴 | **Проверено:** ✅ | **✅ ИСПРАВЛЕНО**
 
 В контексте шаблона объявлены две функции сохранения данных
-(`templates.js:123-126`):
+(`templates.js:133-136`):
 
 ```js
 _saveData: (name, dt) => saveLocalData4JS(name, dt, page.file.path),
@@ -223,7 +223,7 @@ if (!FN) {
 **Приоритет:** 🟡 | **Проверено:** ✅ | **Найдено при написании документации**
 
 `util.groupBy(array, keyPath)` разрешает вложенный путь через
-`retrieveByStr` (`templates.js:146`), а `util.unique(array, key)` читал поле
+`retrieveByStr` (`templates.js:156`), а `util.unique(array, key)` читал поле
 напрямую:
 
 ```js
@@ -257,4 +257,4 @@ ON_RAW:     []              ← unique(pages, "meta.year") пуст
 **Приоритет:** 🟡 | **Проверено:** ✅ | **✅ ИСПРАВЛЕНО вместе с P1** | Подробности: [data.md](data.md#p1-parsedate-и-filterboolean)
 
 См. P1 в [data.md](data.md#p1-parsedate-и-filterboolean) — код живёт в
-`preprocess.js:31-40`, но логически относится к датам страниц.
+`preprocess.js:32-41`, но логически относится к датам страниц.

@@ -4,7 +4,7 @@
 
 **Приоритет:** 🔵 | **Проверено:** ⚠️ по коду
 
-`search/index.js:8-11`:
+`search/index.js:9-12`:
 
 ```js
 const incl = {
@@ -29,7 +29,7 @@ const incl = {
 **Приоритет:** 🔵 | **Проверено:** ⚠️ по коду
 
 ```js
-// src/lib/search/index.js:24-30
+// src/lib/search/index.js:25-31
 if (langs === undefined || !langs || langs.length === 0 ||
     (langs.length === 1 && langs[0] === "en")) {
   nolangs = true;
@@ -47,7 +47,7 @@ if (langs === undefined || !langs || langs.length === 0 ||
 **Приоритет:** 🔵 | **Проверено:** ⚠️ по коду
 
 ```js
-// src/lib/search/index.js:60-63
+// src/lib/search/index.js:68-71
 lst.forEach(function (page) {
   if (page.virtual) return;
 ```
@@ -130,7 +130,7 @@ link: MAPI.relpath(window.Mukha.permalink, rawResult.ref),
 **Приоритет:** 🔴 | **Проверено:** ✅ | **✅ ИСПРАВЛЕНО (12.12.2026)**
 
 `client.js` запоминал API на верхнем уровне (`const MAPI = window.Mukha;`).
-Скрипт API подключается с `defer` (`templates.js:249`), а `search_client.js` в
+Скрипт API подключается с `defer` (`templates.js:315`), а `search_client.js` в
 шаблоне документации — без `defer`
 (`site/config/themes/basic/templates/parts/html_start.njk:25`). Клиент поиска
 исполнялся первым, запоминал `undefined` и после `DOMContentLoaded` падал на

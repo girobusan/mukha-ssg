@@ -4,6 +4,7 @@ import colors from "yoctocolors";
 import { supportEmoji } from "./terminal_emojii_support";
 
 let BW = false;
+let currentLevelName = "info";
 export function setBW(v) {
   BW = v;
   if (v) {
@@ -82,6 +83,16 @@ export function setLevel(lvl) {
   if (!isNaN(+lvl)) {
     level2set = Object.keys(levels)[+lvl].toUpperCase();
   }
+  // loglevel has no "fatal" level. The CLI documents it, so treat it as the
+  // most severe level loglevel supports instead of throwing.
+  if (String(level2set).toLowerCase() === "fatal") {
+    level2set = "ERROR";
+  }
+  currentLevelName = String(level2set).toLowerCase();
   log.setLevel(level2set, true);
   loggers.forEach((l) => l.setLevel(level2set));
+}
+
+export function isDebugEnabled() {
+  return currentLevelName === "debug";
 }

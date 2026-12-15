@@ -7,6 +7,7 @@ import { renderAndSave } from "./templates";
 import { JSAPI } from "./js_api";
 // import postprocess from "./postprocess";
 import { getLogger } from "./logging";
+import { reportWarning } from "./diagnostics";
 var log = getLogger("preprocess");
 
 const mdfileRx = /\.(md|markdown)$/i;
@@ -149,6 +150,12 @@ export function preprocessFileList(lst, writeFn, config, templates, data) {
     //we need to read
     const preparsed = preparseMdFile(f);
     if (!preparsed.meta) {
+      log.warn("Markdown file without a title is copied as-is:", f.path);
+      reportWarning(
+        "SRC_NO_TITLE",
+        "Markdown file without a title is copied as-is",
+        { file: f.path },
+      );
       copyList.push(f);
       return;
     }

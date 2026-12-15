@@ -4,6 +4,7 @@ import { createCore } from "../lib/core";
 import { getLogger } from "../lib/logging";
 import { execHooks } from "../lib/hooks";
 import { absPath } from "../lib/util/path-sys.js";
+import { reportError } from "../lib/diagnostics";
 var log = getLogger("node-fs");
 
 // backend takes its args
@@ -146,6 +147,10 @@ function makeMemoGetContent(p) {
         content = fs.readFileSync(p, { encoding: "utf8" });
       } catch (e) {
         log.error("Can not read file", p, e.code);
+        reportError("FILE_READ", `Can not read file: ${e.code || e.message}`, {
+          file: p,
+          error: e,
+        });
         content = "File was not loaded!";
       }
     }
@@ -167,6 +172,12 @@ export function backend({ in_dir, out_dir, cleanup, config }) {
       if (c.type === "status" && c.status === "done") {
         //debug :DELETE:
         // fs.writeFileSync("written.csv", Papa.unparse(written));
+        const result = c.value || {};
+        if (result.failed) {
+          // A failed strict build is not a publishable result: do not delete
+          // anything from the output directory and do not run post-build hooks.
+          return;
+        }
         if (cleanup) {
           cleanupAfter(
             written.map((e) => e.path),

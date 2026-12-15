@@ -17,6 +17,7 @@ import {
 } from "./data_transform";
 import { saveGlobalData4JS } from "./js_api";
 import { getLogger } from "./logging";
+import { reportError, reportWarning } from "./diagnostics";
 var log = getLogger("data");
 //
 // Data inclusion
@@ -28,6 +29,7 @@ var datasets = {};
 var transform_tasks = [];
 var rendered = false;
 var render_tasks = [];
+var taskOrigins = new WeakMap();
 
 // Drop all data state gathered during a generation run. datasets is replaced
 // by initData(), but the task lists and NS would otherwise survive rebuilds.
@@ -37,6 +39,36 @@ export function resetDataState() {
   transform_tasks = [];
   render_tasks = [];
   rendered = false;
+  taskOrigins = new WeakMap();
+}
+
+function taskOrigin(task) {
+  return task && typeof task === "object" ? taskOrigins.get(task) : undefined;
+}
+
+function taskFileOf(task) {
+  const origin = taskOrigin(task);
+  return origin ? origin.file : "data";
+}
+
+function describeTask(task) {
+  const origin = taskOrigin(task);
+  const name =
+    (task && (task.task || task.T || task.type || task.title)) || "?";
+  return origin ? `task #${origin.index} (${name})` : `task (${name})`;
+}
+
+function errorText(e) {
+  return (e && e.message) || String(e);
+}
+
+function dataFileLabel(f) {
+  let parent = f.parentPath;
+  if (!parent && f.dir) parent = "data" + f.dir;
+  parent = String(parent || "")
+    .replace(/\\/g, "/")
+    .replace(/^\/+|\/+$/g, "");
+  return parent ? `${parent}/${f.name}` : String(f.name);
 }
 
 /**
@@ -54,32 +86,71 @@ function writeDataset(name, value) {
   writeObjByKeys(datasets, segments, null, value);
 }
 
-function parseDataConfig(conf, lang) {
+function parseDataConfig(conf, lang, fileLabel) {
   log.debug("Data config file found:", lang);
   let confcontent;
+  let parseFailed = false;
   if (lang === "json") {
     try {
       confcontent = JSON.parse(conf);
     } catch (e) {
-      log.warn("Can not render data conf (json):", e);
+      log.warn("Can not render data conf (json):", errorText(e));
+      reportError(
+        "DATA_CONFIG_PARSE",
+        `Data config parse failed: ${errorText(e)}`,
+        { file: fileLabel, error: e },
+      );
+      parseFailed = true;
     }
   }
   if (lang === "yaml") {
     try {
       confcontent = yaml.load(conf);
     } catch (e) {
-      log.warn("Can not render data conf (yaml):", e);
+      log.warn("Can not render data conf (yaml):", errorText(e));
+      reportError(
+        "DATA_CONFIG_PARSE",
+        `Data config parse failed: ${errorText(e)}`,
+        { file: fileLabel, error: e },
+      );
+      parseFailed = true;
     }
   }
-  // An empty file (or one holding only comments) parses to undefined/[].
+  if (parseFailed) {
+    transform_tasks = [];
+    render_tasks = [];
+    return;
+  }
+  // An empty file (or one holding only comments) parses to undefined/null.
   if (!Array.isArray(confcontent)) {
-    log.warn("Data config is empty or not a list, ignoring it.");
+    const isEmpty = confcontent === undefined || confcontent === null;
+    log.warn(
+      isEmpty
+        ? "Data config is empty or not a list, ignoring it."
+        : "Data config is not a list, ignoring it.",
+    );
+    if (isEmpty) {
+      reportWarning(
+        "DATA_CONFIG_EMPTY",
+        "Data config is empty or contains only comments; ignoring it",
+        { file: fileLabel },
+      );
+    } else {
+      reportError(
+        "DATA_CONFIG_SHAPE",
+        "Data config must be a list of tasks",
+        { file: fileLabel },
+      );
+    }
     transform_tasks = [];
     render_tasks = [];
     return;
   }
   // expand shortcuts
-  confcontent.forEach((task) => {
+  confcontent.forEach((task, index) => {
+    if (task && typeof task === "object") {
+      taskOrigins.set(task, { file: fileLabel, index: index + 1 });
+    }
     // common
     if (task.T) task.task = task.T;
     if (task.D) task.dataset = task.D;
@@ -123,6 +194,14 @@ function parseDataConfig(conf, lang) {
           "Dataset is not specified, nor inherited,  skipping:",
           e.title || e.task,
         );
+        const origin = taskOrigin(e);
+        reportError(
+          "DATA_NO_DATASET",
+          `Dataset is not specified, nor inherited; skipping ${describeTask(
+            e,
+          )}`,
+          { file: origin ? origin.file : fileLabel },
+        );
         return a;
       }
       e.dataset = a.ds;
@@ -154,6 +233,13 @@ function runTransformTasks() {
           tsk.task,
           "is skipped:",
           ds_name,
+        );
+        reportError(
+          "DATA_NOT_TABLE",
+          `Dataset "${ds_name}" is not a table; ${describeTask(
+            tsk,
+          )} was skipped`,
+          { file: taskFileOf(tsk) },
         );
       }
       return isTbl;
@@ -216,6 +302,11 @@ function runTransformTasks() {
         break;
       default:
         log.warn("Unknown task:", t.task);
+        reportError(
+          "DATA_TASK_UNKNOWN",
+          `Unknown data task: ${t.task || t.T}`,
+          { file: taskFileOf(t) },
+        );
     }
     //
     // Most transforms mutate the array in place and hand it back, so `ds`
@@ -240,6 +331,11 @@ function runRenderTasks() {
     //
     if (!ds || Object.keys(ds).length === 0) {
       log.warn("Data: No data for render in", t.dataset);
+      reportError(
+        "DATA_RENDER_NO_DATA",
+        `No data for render ${describeTask(t)} (dataset: ${t.dataset || t.D})`,
+        { file: taskFileOf(t) },
+      );
       // console.log(datasets);
       return;
     }
@@ -274,6 +370,11 @@ function runRenderTasks() {
         break;
       default:
         log.warn("Unknown render task type:", t.type);
+        reportError(
+          "DATA_RENDER_INVALID",
+          `Unknown render task type: ${t.type}`,
+          { file: taskFileOf(t) },
+        );
     }
   });
   return pages;
@@ -294,7 +395,11 @@ export function initData(fileList, initialData) {
   fileList.forEach((f) => {
     let confm;
     if ((confm = f.name.match(configFile))) {
-      parseDataConfig(f.getContent(), confm[1].toLowerCase());
+      parseDataConfig(
+        f.getContent(),
+        confm[1].toLowerCase(),
+        dataFileLabel(f),
+      );
       return;
     }
     const fext = f.name.match(datatypeRx);
@@ -313,6 +418,11 @@ export function initData(fileList, initialData) {
           value = JSON.parse(f.getContent());
         } catch (e) {
           log.warn("Error parsing", f.name, ":", e.message);
+          reportError(
+            "DATA_PARSE",
+            `JSON parse failed: ${errorText(e)}`,
+            { file: dataFileLabel(f), error: e },
+          );
         }
         break;
       case "yaml":
@@ -321,6 +431,11 @@ export function initData(fileList, initialData) {
           value = yaml.load(f.getContent());
         } catch (e) {
           log.warn("Error parsing", f.name, ":", e.message);
+          reportError(
+            "DATA_PARSE",
+            `YAML parse failed: ${errorText(e)}`,
+            { file: dataFileLabel(f), error: e },
+          );
         }
         break;
       default: // all dsv
@@ -329,13 +444,15 @@ export function initData(fileList, initialData) {
           skipEmptyLines: true, //important!
         });
         if (parsed.errors && parsed.errors.length > 0) {
-          log.warn(
-            "Errors while parsing",
-            f.name,
-            ":",
-            parsed.errors.map((e) => e.message).join(", "),
+          const messages = parsed.errors.map((e) => e.message).join(", ");
+          log.warn("Errors while parsing", f.name, ":", messages);
+          const rows = parsed.errors.map((e) => e.row).join(", ");
+          log.warn("Check rows", rows);
+          reportError(
+            "DATA_CSV_PARSE",
+            `CSV parse failed: ${messages} (rows: ${rows})`,
+            { file: dataFileLabel(f) },
           );
-          log.warn("Check rows", parsed.errors.map((e) => e.row).join(", "));
         }
         value = parsed.data;
       // console.log(parsed.meta);
@@ -354,6 +471,11 @@ export function initData(fileList, initialData) {
     render: () => {
       if (rendered) {
         log.error("Data pages rendering must be done once!");
+        reportError(
+          "DATA_RENDER_TWICE",
+          "Data pages were rendered more than once",
+          { file: "data" },
+        );
         return [];
       }
       rendered = true;

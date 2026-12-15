@@ -3,9 +3,10 @@ const path = require("path");
 const fs = require("fs");
 import { backend as node_backend } from "./backends/node_fs";
 import { backend as watch_backend } from "./backends/watch";
-import { getLogger, setLevel, setBW } from "./lib/logging";
+import { getLogger, setLevel, setBW, isDebugEnabled } from "./lib/logging";
 var log = getLogger("main");
 import colors from "yoctocolors";
+import { formatBuildReport } from "./lib/diagnostics";
 import { execHooks } from "./lib/hooks";
 import { makeSiteAt } from "./lib/make_site";
 import { checkSafeEditor } from "./lib/util/mukha";
@@ -65,6 +66,16 @@ const cliOptions = {
     short: "n",
     description: "Create a new site in the current directory",
   },
+  strict: {
+    type: "boolean",
+    description:
+      "Fail the build (exit 1) when content, components, or data could not be generated; not supported in watch mode yet",
+  },
+  "no-strict": {
+    type: "boolean",
+    description:
+      "Do not fail the build on generation errors, overriding strict: true in site.yaml",
+  },
   loglevel: {
     type: "string",
     short: "l",
@@ -101,10 +112,11 @@ const cliOptions = {
 };
 
 const options = Object.fromEntries(
-  Object.entries(cliOptions).map(([name, { type, short }]) => [
-    name,
-    { type, short },
-  ]),
+  Object.entries(cliOptions).map(([name, { type, short }]) => {
+    const opt = { type };
+    if (short) opt.short = short;
+    return [name, opt];
+  }),
 );
 
 function getHelpText() {
@@ -151,6 +163,10 @@ if (params.values.new) {
   process.exit(0);
 }
 setLevel(params.values.loglevel || "info", true);
+if (params.values.strict && params.values["no-strict"]) {
+  log.error("Can not use --strict and --no-strict together.");
+  process.exit(1);
+}
 //
 // load config
 //
@@ -167,6 +183,22 @@ try {
 }
 //
 Conf.safe_mode = params.values.safe;
+
+let strict = false;
+if (typeof Conf.strict === "boolean") {
+  strict = Conf.strict;
+} else if (Conf.strict !== undefined) {
+  log.warn("Config key 'strict' must be true or false; ignoring:", Conf.strict);
+}
+if (params.values.strict) strict = true;
+if (params.values["no-strict"]) strict = false;
+if (params.values.watch && strict) {
+  log.warn(
+    "Strict mode is not supported in watch mode yet; continuing without it.",
+  );
+  strict = false;
+}
+Conf.strict = strict;
 
 if (params.values.timed) {
   Conf.timed = params.values.timed;
@@ -229,5 +261,17 @@ if (params.values.watch) {
     cleanup: params.values.cleanup,
     config: Conf,
   });
-  node_b.run();
+  const result = node_b.run();
+  if (result && result.failed) {
+    const report = formatBuildReport(result, { debug: isDebugEnabled() });
+    if (report) {
+      console.error();
+      console.error(report);
+    }
+    console.error();
+    console.error(
+      "Note: the output directory may contain partial or overwritten files from this failed build.",
+    );
+    process.exitCode = 1;
+  }
 }

@@ -109,7 +109,7 @@ config/  data/  src/  assets/  hooks/
                         ↑ components/ отсутствует
 ```
 
-Хотя `core.js:142-148` его читает, а в `test/site/components/` лежит набор
+Хотя `core.js:144-150` его читает, а в `test/site/components/` лежит набор
 примеров. Добавить в обе версии:
 
 - узел в mermaid-диаграмму,

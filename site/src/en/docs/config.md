@@ -89,4 +89,8 @@ js_loglevel: 4
 
 # Disable colours and emoji in the output (-C and -b flags).
 nocolor: false
+
+# Strict build mode (--strict and --no-strict flags).
+# Generation errors fail the build with exit code 1; --no-strict takes priority.
+strict: false
 ```

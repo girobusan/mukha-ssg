@@ -31,7 +31,7 @@
 feed_length: 30
 ```
 
-Фактически в `preprocess.js:111` проверяется **только** `rss_length`:
+Фактически в `preprocess.js:112` проверяется **только** `rss_length`:
 
 ```js
 if (config.rss_length) {
@@ -58,7 +58,7 @@ if (config.rss_length) {
 **Фикс:** любое из:
 
 ```js
-// preprocess.js:111
+// preprocess.js:112
 if (config.rss_length || config.feed_length) {
 ```
 
@@ -74,7 +74,7 @@ if (config.rss_length || config.feed_length) {
 **Приоритет:** 🟡 (решение, не баг) | **Проверено:** ✅
 
 **✅ Решено:** код принимает оба ключа, `feed_length` стал основным,
-`rss_length` — устаревшим синонимом (`preprocess.js:114`, `feeds.js:21`).
+`rss_length` — устаревшим синонимом (`preprocess.js:115`, `feeds.js:21`).
 Так и записано в [config.md](../../site/src/ru/docs/config.md#L54-L59) и её
 английской версии.
 

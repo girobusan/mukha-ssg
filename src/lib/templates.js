@@ -16,8 +16,13 @@ import { indexAll } from "./search";
 import { saveLocalData2FrontEnd, injectPageData } from "./js_api";
 import { injectCSS } from "./components";
 import { getLogger } from "./logging";
+import { reportError, reportWarning, hasErrorsFor } from "./diagnostics";
 var log = getLogger("templates");
 var dlog = getLogger("tpl-debug");
+
+function errorText(e) {
+  return (e && e.message) || String(e);
+}
 
 function makeObjectLoader(obj) {
   //
@@ -65,6 +70,11 @@ export function renderAndSave(fullLister, config, templates, writeFn, data) {
     return function (lst, length) {
       if (f.page_count) {
         log.warn("Split to pages more than once, skipping:", f.file.path);
+        reportError(
+          "TPL_SPLIT_TWICE",
+          "splitToPages was called more than once for this page; the second call is ignored",
+          { file: f.file.path },
+        );
         return;
       }
       // console.log("Make pagination!");
@@ -194,17 +204,42 @@ export function renderAndSave(fullLister, config, templates, writeFn, data) {
 
     list.forEach((page) => {
       let SC = makeSafeContext(page, pass);
+      let hadError = false;
 
       if (!secondary && page.meta.excerpt) {
-        if (!page.meta.html) page.meta.excerpt = md2html(page.meta.excerpt);
+        if (!page.meta.html) {
+          try {
+            page.meta.excerpt = md2html(page.meta.excerpt, {
+              file: page.file.path,
+            });
+          } catch (e) {
+            hadError = true;
+            log.warn(
+              "Can not render markdown in excerpt:",
+              page.file.path,
+              errorText(e),
+            );
+            reportError(
+              "MD_EXCERPT",
+              `Markdown render failed for excerpt: ${errorText(e)}`,
+              { file: page.file.path, error: e },
+            );
+          }
+        }
         try {
           page.meta.excerpt = tpl.renderString(page.meta.excerpt, SC);
         } catch (e) {
+          hadError = true;
           log.warn(
             "Can not render template tags in excerpt ",
             page.file.path,
             e.message,
             "\n" + page.meta.excerpt,
+          );
+          reportError(
+            "TPL_EXCERPT",
+            `Template error while rendering excerpt: ${errorText(e)}`,
+            { file: page.file.path, error: e },
           );
         }
       }
@@ -218,20 +253,51 @@ export function renderAndSave(fullLister, config, templates, writeFn, data) {
         try {
           page.html = tpl.renderString(page.content, SC);
         } catch (e) {
-          log.warn("Template tags in content error", page.file.path, e);
+          hadError = true;
+          log.warn(
+            "Template tags in content error",
+            page.file.path,
+            errorText(e),
+          );
+          reportError(
+            "TPL_RENDER",
+            `Template error while rendering page content: ${errorText(e)}`,
+            { file: page.file.path, error: e },
+          );
         }
       }
       // if markdown, render markdown then?
       if (!page.meta.html && page.content) {
         try {
-          page.html = md2html(page.html);
+          page.html = md2html(page.html, { file: page.file.path });
         } catch (e) {
+          hadError = true;
           log.warn(
             "Can not render markdown in content:",
             page.file.path,
-            e.message,
+            errorText(e),
+          );
+          reportError(
+            "MD_RENDER",
+            `Markdown render failed: ${errorText(e)}`,
+            { file: page.file.path, error: e },
           );
         }
+      }
+      if (
+        !secondary &&
+        !hadError &&
+        !hasErrorsFor(page.file.path) &&
+        page.content &&
+        page.content.trim() &&
+        !String(page.html || "").trim()
+      ) {
+        log.warn("Page has content but rendered no HTML:", page.file.path);
+        reportWarning(
+          "PAGE_EMPTY",
+          "Page had source content but rendered to empty HTML",
+          { file: page.file.path },
+        );
       }
       // html ready, try to fill excerpt
       // excerpt by deafult wrapped to <P>

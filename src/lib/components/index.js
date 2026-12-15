@@ -14,7 +14,12 @@ import { stringify2JSON } from "../util/base.js";
 import { inject } from "../util/html.js";
 import { longHash, shortHash } from "../util/hashes.js";
 import { getLogger } from "../logging";
+import { reportError } from "../diagnostics";
 var log = getLogger("comps");
+
+function errorText(e) {
+  return (e && e.message) || String(e);
+}
 //
 const preact = require("preact");
 const hooks = require("preact/hooks");
@@ -152,7 +157,7 @@ export function createElement(fn_name, props) {
   try {
     return preact.h(fn, props);
   } catch (e) {
-    log.error("Can not create element: ", e);
+    log.error("Can not create element: ", errorText(e));
   }
 }
 
@@ -245,7 +250,14 @@ export function renderComponentToString(fn_name, props = {}, context) {
     //
     html = renderToString(element);
   } catch (e) {
-    log.error("Can not render to string:", e);
+    log.error("Can not render to string:", errorText(e));
+    reportError(
+      "COMP_RENDER",
+      `Component failed to render: ${fn_name}: ${
+        (e && e.message) || String(e)
+      }`,
+      { file: currentPage, error: e },
+    );
     html = e;
   }
   return tag_open + html + tag_close;
@@ -368,6 +380,14 @@ export function initComponents(flist) {
         .join(", "),
     );
     log.warn("Not found or circular deps:", not_found.sort().join(", "));
+    reportError(
+      "COMP_DEPS",
+      `Component dependencies are not satisfied: ${sortTable
+        .map((e) => e.name)
+        .sort()
+        .join(", ")}; missing or circular: ${not_found.sort().join(", ")}`,
+      { file: "components" },
+    );
     // if nothing is left, everything is ok (for now)
   } else {
     log.info("Components load order established. Passes:", pass);
@@ -422,7 +442,14 @@ export function initComponents(flist) {
         log.info(n, "loaded.");
         log.debug("exports:", Object.keys(env.module.exports));
       } catch (e) {
-        log.error("Can not load module", n, e);
+        log.error("Can not load module", n, errorText(e));
+        reportError(
+          "COMP_LOAD",
+          `Component module failed to load: ${n}: ${
+            (e && e.message) || String(e)
+          }`,
+          { file: `components/${n}`, error: e },
+        );
       }
       //
       ord++;

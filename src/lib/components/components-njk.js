@@ -1,6 +1,7 @@
 import { findFunction, renderComponentToString } from "./index.js";
 import { runtime } from "nunjucks";
 import { getLogger } from "../logging.js";
+import { reportError } from "../diagnostics.js";
 // import { renderString } from "nunjucks";
 var log = getLogger("comps-tpl");
 //
@@ -53,11 +54,19 @@ context.ctx [
       delete props.__keywords;
     }
     if (body) props.body = body();
+    const pagePath =
+      context.ctx.path ||
+      (context.ctx.page && context.ctx.page.file
+        ? context.ctx.page.file.path
+        : undefined);
     const FN = findFunction(comp_name);
     if (!FN) {
       // Do not fall through to renderComponentToString: it would call
       // preact.h(null, ...) and take the whole page content down with it.
       log.warn("No component found:", comp_name);
+      reportError("COMP_NOT_FOUND", `Component not found: ${comp_name}`, {
+        file: pagePath,
+      });
       return new runtime.SafeString(props.body || "");
     }
     try {
@@ -66,6 +75,13 @@ context.ctx [
       // Keep the page alive even if a component throws.
       log.debug(e);
       log.info("Can not create element:", comp_name);
+      reportError(
+        "COMP_RENDER",
+        `Component failed to render: ${comp_name}: ${
+          (e && e.message) || String(e)
+        }`,
+        { file: pagePath, error: e },
+      );
       r = props.body || "";
     }
 

@@ -36,7 +36,7 @@ export function shorten(tbl, input_col, short_col_name, _, long) {
 ```
 
 Четвёртый параметр (`short`) объявлен как `_` и не используется; читается
-пятый (`long`). Вызов из `data.js:156`:
+пятый (`long`). Вызов из `data.js:272`:
 
 ```js
 (ds = shorten(ds, t.input_col, t.output_col, t.short, t.long));
@@ -67,7 +67,7 @@ export function shorten(tbl, input_col, short_col_name, _, long) {
 **Приоритет:** 🟡 | **Проверено:** ⚠️ по коду
 
 ```js
-// src/lib/data.js:175-177
+// src/lib/data.js:297-300
 case "pass2js":
 case "save2js":
   saveGlobalData4JS(null, t.dataset, ds);
@@ -106,7 +106,7 @@ const dUrl = "/_js/data/global/" + d.ns + "/" + d.name.replace(/\./g, "/") + ".j
 `data.js:167` передаёт `t.input_col`:
 
 ```js
-// src/lib/data.js:167
+// src/lib/data.js:253
 (ds = aggregate(ds, t.type, t.group_by, t.input_col, t.output_col));
 ```
 
@@ -202,7 +202,7 @@ const dUrl = "/_js/data/global/" + d.ns + "/" + d.name.replace(/\./g, "/") + ".j
 Задача не документирована вообще, но присутствует в `data.js:172-174`:
 
 ```js
-// src/lib/data.js:172
+// src/lib/data.js:258
 case "number":
   tester() && (ds = number(ds, t.cols || t.columns, t.locale));
   break;
@@ -243,7 +243,7 @@ const toN = (s) => {
 **Приоритет:** 🔴 | **Проверено:** ✅ | **✅ ИСПРАВЛЕНО**
 
 ```js
-// src/lib/data.js:131-138
+// src/lib/data.js:210-217
 case "unpivot":
   tester() &&
     (ds = unpivot(
@@ -312,7 +312,7 @@ Cannot convert undefined or null to object
 Было:
 
 ```js
-// src/lib/data.js:184-187
+// src/lib/data.js:270-273
 case "idfy":
   tester &&                                  // ← вызов забыт
     (ds = idfy(ds, t.input_col, t.output_col || t.input_col, null, t.type));
@@ -326,7 +326,7 @@ case "idfy":
   документации это не было описано.
 
 **Фикс:** `tester()` теперь вызывается, как у остальных задач
-(`src/lib/data.js:184-187`). Неиспользуемый `dictHandler` удалён из `idfy`, а
+(`src/lib/data.js:270-273`). Неиспользуемый `dictHandler` удалён из `idfy`, а
 `idfyArray` больше не возвращает словарь (`src/lib/data_transform.js:48-67`,
 `204-227`). `type` приводится к строке и сравнивается без учёта регистра. В
 [data_config_tasks.md](../../site/src/ru/docs/data_config_tasks.md) и её
@@ -351,9 +351,9 @@ case "idfy":
 **Приоритет:** 🟡 | **Проверено:** ✅ | **✅ ИСПРАВЛЕНО**
 
 ```js
-// src/lib/data.js:24
+// src/lib/data.js:26
 const datatypeRx = /\.(csv|tsv|json|dsv|yaml)$/i;
-// src/lib/data.js:25
+// src/lib/data.js:26
 const configFile = /data\.config\.(json|yaml)$/i;
 ```
 
@@ -374,7 +374,7 @@ yaml».
 
 Раньше парсер ставил `task = "set_ds"` такому пункту, и он попадал в
 `transform_tasks` наравне с настоящими задачами. В `runTransformTasks` для него
-выполнялись `retrieveByStr` и `makeTester` (`src/lib/data.js:163-164`), затем
+выполнялись `retrieveByStr` и `makeTester` (`src/lib/data.js:249-250`), затем
 `case "set_ds"` делал `break`. Заметка выше ошибочно
 утверждала, что явный `task: set_ds` попадает в `Unknown task` — на самом деле
 этот `case` был, и такой пункт молча работал.
@@ -404,7 +404,7 @@ yaml».
 **Приоритет:** 🟡 | **Проверено:** ✅ | **✅ ИСПРАВЛЕНО (12.12.2026)**
 
 ```js
-// src/lib/data.js:29
+// src/lib/data.js:30
 var rendered = false;
 // src/lib/data.js:357-366
 render: () => {
@@ -431,7 +431,7 @@ render: () => {
 **Приоритет:** 🟡 | **Проверено:** ✅ | **✅ ИСПРАВЛЕНО**
 
 ```js
-// src/lib/preprocess.js:31-40
+// src/lib/preprocess.js:32-41
 const isoParsed = Date.parse(dt);
 if (!Number.isNaN(isoParsed)) return new Date(isoParsed);
 
@@ -494,7 +494,7 @@ if (!Array.isArray(confcontent)) {
 **Приоритет:** 🟡 | **Проверено:** ✅ (частично) | **✅ ИСПРАВЛЕНО**
 
 **✅ Исправлено:** `runTransformTasks` теперь записывает результат, если
-функция вернула новый массив (`src/lib/data.js:221-225`); `number`
+функция вернула новый массив (`src/lib/data.js:312-316`); `number`
 возвращает таблицу (см. D3). Контракт по-прежнему смешанный, но
 `ds = fn(ds, ...)` работает и для мутирующих, и для возвращающих новую
 таблицу функций.

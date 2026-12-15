@@ -4,6 +4,7 @@ const multi = require("lunr-languages/lunr.multi");
 import { langs as langDict } from "./multilang";
 import { saveGlobalData4JS, saveLib } from "../js_api";
 import { getLogger } from "../logging";
+import { reportError } from "../diagnostics";
 var log = getLogger("search");
 const incl = {
   ru: require("./incl/lunr.ru.min.js?raw"),
@@ -42,7 +43,14 @@ export function indexAll(lst, keepExcerpts, langs_in) {
           l,
         );
       }
-      langDict[l] ? langDict[l](lunr) : console.warn("Unknown language", l);
+      if (langDict[l]) {
+        langDict[l](lunr);
+      } else {
+        console.warn("Unknown language", l);
+        reportError("SEARCH_LANG", `Unknown search language: ${l}`, {
+          file: "config/site.yaml",
+        });
+      }
     });
   }
   var path2title = [];

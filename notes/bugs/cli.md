@@ -14,7 +14,7 @@
 | `draft: true` в метаданных | файл пропускается **всегда**, это черновик |
 | `-t` / `--timed` | дополнительно пропускает страницы с датой в будущем |
 
-В коде (`preprocess.js:132,169`):
+В коде (`preprocess.js:133,169`):
 
 ```js
 let timeFrame = config.timed ? new Date().getTime() : Infinity;
@@ -62,7 +62,7 @@ let skipIt = pf.meta.date.getTime() > timeFrame || pf.meta.draft;
 
 **Приоритет:** 🔴 | **Проверено:** ✅
 
-`-n/--new` вызывает `makeSiteAt()` (`cli.js:47-50`), который использовал
+`-n/--new` вызывает `makeSiteAt()` (`cli.js:48-51`), который использовал
 `readline-sync` (`make_site.js:3`).
 
 #### Откуда брался `read.sh`
@@ -203,7 +203,7 @@ The current environment doesn't support interactive reading from TTY.
 
 **Приоритет:** 🟡 | **Проверено:** ✅
 
-Было (`cli.js:109-111`):
+Было (`cli.js:121-123`):
 
 ```js
 let port = +params.values.port;
@@ -316,7 +316,7 @@ total listening-callback calls: 2
 
 **Приоритет:** 🟡 | **Проверено:** ✅
 
-`cli.js:23-37` объявляет тринадцать опций. В таблице CLI не хватало трёх:
+`cli.js:24-38` объявляет тринадцать опций. В таблице CLI не хватало трёх:
 
 | флаг | что делает |
 |---|---|
@@ -336,7 +336,22 @@ total listening-callback calls: 2
   `5` (`debug`). На серверный вывод не влияет.
 - `-l` принимает и имена (`fatal`, `error`, `warn`, `info`, `debug`), и
   числом (`0`–`5`); неверное значение даёт `log.setLevel() called with
-  invalid level`, но сборка продолжается.
+  invalid level` и завершает запуск до начала сборки.
 
 **Сделано:** флаги добавлены в таблицы `cli.md` (RU и EN) и в
 `data/api/cli.yaml`.
+
+---
+
+### C7. `-l fatal` ронял запуск
+
+**Приоритет:** 🔴 | **Проверено:** ✅
+
+`loglevel` не знает уровня `fatal`. `setLevel` передавал строку напрямую, и
+`log.setLevel("fatal")` бросал `TypeError`; обработчик `uncaughtException`
+печатал сообщение и завершал процесс с кодом 1 ещё до загрузки конфига.
+`-l fatal` не работал, хотя описан в справке и документации.
+
+**Исправлено:** `fatal` теперь отображается на `ERROR` — самый строгий
+уровень, который поддерживает `loglevel` (`src/lib/logging.js:86-89`).
+Отчёт строгого режима при этом всё равно печатается напрямую в `stderr`.

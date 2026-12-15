@@ -20,7 +20,7 @@ site.yaml: js_api: true
 
 **Приоритет:** 🟡 | **Проверено:** ✅
 
-`components/index.js:198-212`:
+`components/index.js:203-217`:
 
 ```js
 if (props && Object.keys(props).length > 0) {
@@ -37,7 +37,7 @@ if (props && Object.keys(props).length > 0) {
 
 Проблема: `saveGlobalData4JS` складывает данные в память (`js_api/index.js:80`),
 а файлы пишутся только из `saveJSAPIfiles`, который вызывается **только при
-`config.js_api`** (`core.js:200-203`).
+`config.js_api`** (`core.js:211-214`).
 
 Проверка: компонент с `payload` в 400 символов и `js_api: false` даёт
 
@@ -67,7 +67,7 @@ props короткие.
 
 **Приоритет:** 🔵 | **Проверено:** ⚠️ по коду
 
-`components/index.js:200` ставит `["data-do-rehydrate", true]`, но клиент
+`components/index.js:206` ставит `["data-do-rehydrate", true]`, но клиент
 (`js_api/frontend/components-fns.js:95-107`) читает только
 `data-component-name`, `data-component-id`, `data-props-encoded`,
 `data-props-id`. Атрибут ни на что не влияет — статические компоненты
@@ -87,7 +87,7 @@ props короткие.
 
 Это не полноценные CJS-модули, а подмножество. `components-util.js:5-7` парсит
 модуль через `acorn` с `sourceType: "script"`, а исполнение идёт через
-`vm.runInContext` (`components/index.js:412`). Доступны `require()`,
+`vm.runInContext` (`components/index.js:431`). Доступны `require()`,
 `module.exports` и `console`; `exports`, `__filename`, `__dirname`,
 `module.filename`, `require.resolve` — нет. ✅ проверено (компонент с
 `__filename`/`__dirname` видит `undefined`).
@@ -107,7 +107,7 @@ ESM-синтаксис падает ещё на этапе разбора зав
 попадёт в граф зависимостей.
 
 Относительные пути (`./dep.js`, `../dep.js`, подкаталоги) работают и на
-сервере, и на клиенте (`resolveModule` в `components/index.js:81-90` и
+сервере, и на клиенте (`resolveModule` в `components/index.js:87-96` и
 `components-fns.js:33-41`). Пути разрешаются внутри `components/`; выйти за
 пределы папки нельзя.
 
@@ -133,7 +133,7 @@ ESM-синтаксис падает ещё на этапе разбора зав
 ### CSS
 
 `require("./x.css")` привязывает стили к странице; вставка — через `injectCSS`
-(`components/index.js:254`), который использует `util.inject`
+(`components/index.js:266`), который использует `util.inject`
 (`util/html.js:142`). Код вставляется перед последним `</body>`, иначе перед
 `</html>`, иначе в конец документа; окончание шаблона не важно.
 
@@ -150,7 +150,7 @@ rel="stylesheet">` появляется. ✅ проверено (15.12.2026)
 ```
 
 но фактически компонент работает — побеждает загруженный позже (`lookup`
-перезаписывается в `index.js:425-441`). Сообщение вводит в заблуждение.
+перезаписывается в `src/lib/components/index.js:460-465`). Сообщение вводит в заблуждение.
 
 ---
 
@@ -165,7 +165,7 @@ rel="stylesheet">` появляется. ✅ проверено (15.12.2026)
 Полное описание — в [watch.md](watch.md#w1-состояние-накапливается-между-пересборками).
 
 Компонентная часть: `resetComponentsState()`
-(`components/index.js:273-284`) очищает `loaded`, `assets`, `lookup`,
+(`components/index.js:284-295`) очищает `loaded`, `assets`, `lookup`,
 `rehydrationCache`, `cssToInject` и `componentIDs`. Вызывается в начале
 `initComponents` **до** проверки на пустой список, поэтому удаление всего
 каталога `components/` тоже сбрасывает старые модули.

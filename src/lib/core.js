@@ -6,6 +6,7 @@ import { initComponents } from "./components/index";
 import { getLogger } from "./logging";
 var log = getLogger("core");
 import { saveJSAPIfiles, setJSLogLevel, resetJSAPIState } from "./js_api";
+import { beginBuild, finishBuild } from "./diagnostics";
 
 function makeSitePath(sitedir, filename) {
   let p = posixpath.join(sitedir, filename);
@@ -76,6 +77,7 @@ function runSSG({
   //
   const Callback = makeCallbacks(callback);
   log.info("Start generation...");
+  beginBuild({ strict: Config.strict === true });
   Callback.status("start", 0);
   // Watch mode runs this function repeatedly in the same process: start every
   // build from empty module state so removed sources cannot leak through.
@@ -210,6 +212,12 @@ function runSSG({
     setJSLogLevel(Config.js_loglevel);
     saveJSAPIfiles(loggedWriteFn, loggedCopyFn);
   }
-  Callback.status("done");
-  log.info("Generation done.");
+  const result = finishBuild();
+  Callback.status("done", result);
+  if (result.failed) {
+    log.error("Generation finished with errors.");
+  } else {
+    log.info("Generation done.");
+  }
+  return result;
 }

@@ -1,6 +1,7 @@
 import { md } from "./markdown";
 import { extractFM } from "./fm_extractor";
 import { runInsert } from "./inserts";
+import { reportError } from "./diagnostics";
 const yaml = require("js-yaml");
 //
 // render nd with add goodies (exept nunjucks syntax)
@@ -11,8 +12,7 @@ const fencedRx = /`{3,5}\n(.*?)`{3,5}\n/ms;
 //
 const shortenSyntaxRx = /^```@([a-zA-Z0-9-_]+)\n(.*?)\n```$/gms;
 
-export function md2html(md_src, _) {
-  // TODO: check the second param usage
+export function md2html(md_src, ctx = {}) {
   if (!md_src) {
     return "";
   }
@@ -23,7 +23,13 @@ export function md2html(md_src, _) {
   let newMd = md_src.replace(helperRx, (m, g1, g2, g3) => {
     let prms_found = g3.match(fencedRx);
     let parameters = prms_found ? yaml.load(prms_found[1]) : {};
-    inserts_full.push(runInsert(g2, g3.replace(fencedRx, ""), parameters) || m);
+    const inserted = runInsert(g2, g3.replace(fencedRx, ""), parameters);
+    if (inserted === null) {
+      reportError("MD_INSERT_UNKNOWN", `Unknown markdown insert: ${g2}`, {
+        file: ctx.file,
+      });
+    }
+    inserts_full.push(inserted || m);
     return `<!--#${inserts_full.length - 1}#-->`;
   });
   // extract all inserts — shorten syntax
@@ -36,24 +42,21 @@ export function md2html(md_src, _) {
     } catch (e) {
       // console.error(e);
     }
-    inserts_short.push(runInsert(g1, g2, guessParams) || m);
+    const inserted = runInsert(g1, g2, guessParams);
+    if (inserted === null) {
+      reportError("MD_INSERT_UNKNOWN", `Unknown markdown insert: ${g1}`, {
+        file: ctx.file,
+      });
+    }
+    inserts_short.push(inserted || m);
     return `<!--##${inserts_short.length - 1}##-->`;
   });
-  let newHTML;
-  try {
-    newHTML = md.render(newMd);
-  } catch (e) {
-    console.log("Markdown render error", e);
-  }
+  let newHTML = md.render(newMd);
   // replace markers with inserts result
-  try {
-    newHTML = newHTML.replace(
-      /<!--##(\d+)##-->/g,
-      (_, g1) => inserts_short[+g1],
-    );
-    newHTML = newHTML.replace(/<!--#(\d+)#-->/g, (_, g1) => inserts_full[+g1]);
-  } catch (e) {
-    console.log("Inserts insertion error", e);
-  }
+  newHTML = newHTML.replace(
+    /<!--##(\d+)##-->/g,
+    (_, g1) => inserts_short[+g1],
+  );
+  newHTML = newHTML.replace(/<!--#(\d+)#-->/g, (_, g1) => inserts_full[+g1]);
   return newHTML;
 }

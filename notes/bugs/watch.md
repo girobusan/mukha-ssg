@@ -32,8 +32,8 @@
 #### Компоненты (до фикса)
 
 `initComponents` чистил `loaded`, `assets`, `lookup`, `rehydrationCache`, но не
-`componentIDs` (`src/lib/components/index.js:158`) и `cssToInject`
-(`src/lib/components/index.js:25`), и вообще возвращался раньше очистки, если
+`componentIDs` (`src/lib/components/index.js:164`) и `cssToInject`
+(`src/lib/components/index.js:31`), и вообще возвращался раньше очистки, если
 каталог `components/` пуст.
 
 `data-component-id` рос от пересборки к пересборке (`1` → `4` → `7`…), а
@@ -43,9 +43,9 @@
 использоваться.
 
 **Фикс:** `resetComponentsState()`
-(`src/lib/components/index.js:273-284`) очищает все пять структур и
+(`src/lib/components/index.js:284-295`) очищает все пять структур и
 вызывается в начале `initComponents` до проверки на пустой список
-(`components/index.js:286-292`).
+(`components/index.js:297-304`).
 
 #### Данные JS API (до фикса)
 
@@ -68,7 +68,7 @@ const localPageData = new Map();
 
 #### Данные (до фикса)
 
-`src/lib/data.js:26-30`: `datasets`, `NS`, `transform_tasks`, `rendered`,
+`src/lib/data.js:27-31`: `datasets`, `NS`, `transform_tasks`, `rendered`,
 `render_tasks`.
 
 Уточнение к прежней версии заметки: `datasets` **не** накапливался —
@@ -78,8 +78,8 @@ const localPageData = new Map();
 страницы. Флаг `rendered` вообще никогда не выставлялся в `true`, поэтому
 защита «render только один раз» была мёртвой.
 
-**Фикс:** `resetDataState()` (`src/lib/data.js:34-41`). `render()`
-(`data.js:357-366`) теперь выставляет `rendered` и при повторном вызове
+**Фикс:** `resetDataState()` (`src/lib/data.js:36-43`). `render()`
+(`data.js:471-483`) теперь выставляет `rendered` и при повторном вызове
 возвращает `[]`, а не `undefined`.
 
 #### Кэш watch-сервера (до фикса)
@@ -94,7 +94,7 @@ const localPageData = new Map();
 
 #### Где сбрасывается
 
-`runSSG` (`src/lib/core.js:82-83`) вызывает `resetJSAPIState()` и
+`runSSG` (`src/lib/core.js:84-85`) вызывает `resetJSAPIState()` и
 `resetDataState()` до `initData`; `initComponents` сбрасывает компонентную
 часть сам.
 

@@ -1,5 +1,6 @@
 const path = require("path");
 import { getLogger } from "./logging";
+import { reportError } from "./diagnostics";
 var log = getLogger("postprocess");
 
 //                            poster, my ass!
@@ -24,6 +25,9 @@ function fixLink(to, from, lister, site_url) {
     // well formed?
     if (splitAt == -1) {
       log.warn("Malformed /+ link at", from, ":", linkstr);
+      reportError("LINK_MALFORMED", `Malformed /+ link: ${linkstr}`, {
+        file: from || "feed",
+      });
       return to;
     }
     // to what file?
@@ -33,6 +37,9 @@ function fixLink(to, from, lister, site_url) {
     ].map((p) => p.trim());
     if (!parts[1]) {
       log.warn("Malformed /+ link, no value at", from);
+      reportError("LINK_MALFORMED", `Malformed /+ link, no value: ${linkstr}`, {
+        file: from || "feed",
+      });
       return to;
     }
     // console.log("looking for", to);
@@ -40,6 +47,11 @@ function fixLink(to, from, lister, site_url) {
 
     if (!f) {
       log.warn("Can not find target of /+ link from", from, ":", linkstr);
+      reportError(
+        "LINK_TARGET_NOT_FOUND",
+        `Can not find target of /+ link: ${linkstr}`,
+        { file: from || "feed" },
+      );
       return to;
     }
     // else {
