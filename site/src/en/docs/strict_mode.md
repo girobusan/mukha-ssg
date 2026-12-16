@@ -17,6 +17,12 @@ The mode is enabled by the `--strict` flag or the `strict: true` key in `site.ya
 mukha-ssg --strict
 ```
 
+## Dry run
+
+The `--dry-run` flag performs the build in strict mode without writing output files. It enables strict mode automatically; it cannot be combined with `--no-strict`. The output directory is not created or changed; the only possible exception is an explicitly requested manifest file when its path points inside it. `cleanup` and hooks are not run (if hooks are not disabled with `-S`, a warning is printed). This is useful for LLM agents and CI: validate first, then run the real build.
+
+The list of files that would be written can be saved with the `--manifest` option; see the "File manifest" section in [Command line usage](/+doc:cli_en). In `--dry-run` this is the only file that is written. The flag cannot be combined with `--watch` or `--new`.
+
 ## What counts as an error
 
 In strict mode only problems that prevented the generator from performing an action or that lost part of the result are errors:
@@ -34,6 +40,6 @@ Warnings do not fail the build. For example, markdown without a `title` is copie
 
 On an error, strict mode prints a report to `stderr`: `Errors: N`, the page or file path, and the reason. A stack trace is printed only at `-l debug`. The exit code is 1. If there were only warnings, the exit code is 0. The report is not suppressed by the logging level: even `-l fatal` shows it.
 
-The build still runs to completion, so some files in the output directory may already have been overwritten. That result must not be treated as complete; the calling process decides what to do next. `cleanup` and the `after` hook are not run on failure.
+The build still runs to completion, so in normal mode some files in the output directory may already have been overwritten. That result must not be treated as complete; the calling process decides what to do next. `cleanup` and the `after` hook are not run on failure. In `--dry-run` no files are written, so no partial output is left behind.
 
 Strict mode is not supported in `--watch` mode yet: the flag is ignored with a warning.

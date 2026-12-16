@@ -76,6 +76,17 @@ const cliOptions = {
     description:
       "Do not fail the build on generation errors, overriding strict: true in site.yaml",
   },
+  "dry-run": {
+    type: "boolean",
+    description:
+      "Build with strict mode without writing output files; hooks and cleanup are skipped",
+  },
+  manifest: {
+    type: "string",
+    arg: "<file>",
+    description:
+      "On a successful build, save the list of output files to this file",
+  },
   loglevel: {
     type: "string",
     short: "l",
@@ -149,6 +160,7 @@ function getHelpText() {
 const params = parseArgs({ options });
 const input_dir = path.normalize(params.values.input || "./site");
 const output_dir = path.normalize(params.values.output || "./static");
+const dry_run = Boolean(params.values["dry-run"]);
 //
 if (params.values.help) {
   console.log(getHelpText());
@@ -158,6 +170,10 @@ if (params.values.version) {
   console.log(VERSION);
   process.exit(0);
 }
+if (params.values.new && (dry_run || params.values.manifest)) {
+  console.error("Can not use --dry-run or --manifest with --new.");
+  process.exit(1);
+}
 if (params.values.new) {
   makeSiteAt();
   process.exit(0);
@@ -165,6 +181,20 @@ if (params.values.new) {
 setLevel(params.values.loglevel || "info", true);
 if (params.values.strict && params.values["no-strict"]) {
   log.error("Can not use --strict and --no-strict together.");
+  process.exit(1);
+}
+if (dry_run && params.values["no-strict"]) {
+  log.error(
+    "Can not use --dry-run with --no-strict: dry run enables strict mode.",
+  );
+  process.exit(1);
+}
+if (dry_run && params.values.watch) {
+  log.error("Can not use --dry-run with --watch.");
+  process.exit(1);
+}
+if (params.values.manifest && params.values.watch) {
+  log.error("Can not use --manifest with --watch.");
   process.exit(1);
 }
 //
@@ -192,6 +222,7 @@ if (typeof Conf.strict === "boolean") {
 }
 if (params.values.strict) strict = true;
 if (params.values["no-strict"]) strict = false;
+if (dry_run) strict = true;
 if (params.values.watch && strict) {
   log.warn(
     "Strict mode is not supported in watch mode yet; continuing without it.",
@@ -239,7 +270,16 @@ if (Conf.edit_cmd) {
 //
 
 // `before`
-if (!params.values.safe) execHooks("before", input_dir, "Before hooks");
+if (dry_run) {
+  if (!params.values.safe) {
+    log.warn("Dry run: before and after hooks are skipped.");
+  }
+  if (params.values.cleanup) {
+    log.warn("Dry run: cleanup is skipped.");
+  }
+} else if (!params.values.safe) {
+  execHooks("before", input_dir, "Before hooks");
+}
 if (params.values.watch) {
   const { port, notice } = parsePort(params.values.port);
   if (notice) log.warn(notice);
@@ -260,6 +300,8 @@ if (params.values.watch) {
     timed: params.values.timed,
     cleanup: params.values.cleanup,
     config: Conf,
+    dry_run: dry_run,
+    manifest: params.values.manifest,
   });
   const result = node_b.run();
   if (result && result.failed) {
@@ -270,8 +312,15 @@ if (params.values.watch) {
     }
     console.error();
     console.error(
-      "Note: the output directory may contain partial or overwritten files from this failed build.",
+      dry_run
+        ? "Dry run: no output files were written."
+        : "Note: the output directory may contain partial or overwritten files from this failed build.",
     );
+    if (params.values.manifest) {
+      console.error(
+        "The manifest was not written because the build failed.",
+      );
+    }
     process.exitCode = 1;
   }
 }

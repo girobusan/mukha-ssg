@@ -82,6 +82,20 @@
     ru: "Отключает строгий режим, даже если в site.yaml указано strict: true"
     en: "Disables strict mode even if site.yaml has strict: true"
 
+- short: ""
+  long: "--dry-run"
+  value: ""
+  description:
+    ru: "Проверяет сборку в строгом режиме, не записывая выходные файлы; хуки и cleanup пропускаются"
+    en: "Checks the build in strict mode without writing output files; hooks and cleanup are skipped"
+
+- short: ""
+  long: "--manifest"
+  value: "file"
+  description:
+    ru: "После успешной сборки сохраняет список выходных файлов в указанный файл"
+    en: "After a successful build, saves the list of output files to the specified file"
+
 - short: "-l"
   long: "--loglevel"
   value: "string"

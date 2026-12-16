@@ -68,6 +68,31 @@ function makeCopyFn(_, outDir) {
     fs.cpSync(from_p, to_p, { recursive: true, force: true });
   };
 }
+
+function uniqueWrittenPaths(written) {
+  const paths = new Set();
+  for (const entry of written) {
+    if (!entry || !entry.path) continue;
+    const p = String(entry.path)
+      .replace(/\\/g, "/")
+      .replace(/^\/+/, "");
+    if (p) paths.add(p);
+  }
+  return Array.from(paths).sort();
+}
+
+function writeManifest(filePath, written) {
+  const files = uniqueWrittenPaths(written);
+  const content = files.length ? files.join("\n") + "\n" : "";
+  try {
+    fs.writeFileSync(filePath, content, { encoding: "utf8" });
+  } catch (e) {
+    const err = new Error(`Can not write manifest ${filePath}: ${e.message}`);
+    err.code = e.code || "MANIFEST_WRITE";
+    throw err;
+  }
+  log.info("File list saved to", filePath, `(${files.length} files).`);
+}
 export function cleanupAfter(writtenFiles, out_dir) {
   log.info("Cleaning up...");
 
@@ -158,13 +183,22 @@ function makeMemoGetContent(p) {
   };
 }
 
-export function backend({ in_dir, out_dir, cleanup, config }) {
+export function backend({
+  in_dir,
+  out_dir,
+  cleanup,
+  config,
+  dry_run = false,
+  manifest,
+}) {
   let written = [];
+  const writeOutputFile = dry_run ? () => {} : makeWriteFn(out_dir);
+  const copyFile = dry_run ? () => {} : makeCopyFn(in_dir, out_dir);
 
   const core = createCore({
     listSourceFiles: makeReadSrcListFn(in_dir),
-    writeOutputFile: makeWriteFn(out_dir),
-    copyFile: makeCopyFn(in_dir, out_dir),
+    writeOutputFile,
+    copyFile,
     callback: (c) => {
       if (c.type === "file" && c.to) {
         written.push({ path: c.to, op: c.stage });
@@ -178,12 +212,22 @@ export function backend({ in_dir, out_dir, cleanup, config }) {
           // anything from the output directory and do not run post-build hooks.
           return;
         }
+        if (dry_run) {
+          if (manifest) writeManifest(manifest, written);
+          log.info(
+            "Dry run complete. Would write",
+            written.length,
+            "files total.",
+          );
+          return;
+        }
         if (cleanup) {
           cleanupAfter(
             written.map((e) => e.path),
             out_dir,
           );
         }
+        if (manifest) writeManifest(manifest, written);
         if (!config.safe_mode) execHooks("after", in_dir, absPath(out_dir));
         //
         log.info("Site ready. Written", written.length, "files total.");

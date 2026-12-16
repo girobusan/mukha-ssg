@@ -28,6 +28,8 @@ Additionally, you can use command line keys:
 | -b | --bw-text | — | Same as `-C`; an alternative name |
 | — | --strict | — | Enables strict mode: generation errors fail the build with exit code `1` and a detailed report. Not supported in watch mode yet |
 | — | --no-strict | — | Disables strict mode even if `site.yaml` has `strict: true` |
+| — | --dry-run | — | Checks the build in strict mode without writing output files. Hooks and `cleanup` are skipped |
+| — | --manifest | file | After a successful build, saves the list of output files to the specified file |
 </small>
 
 ## Examples
@@ -47,4 +49,19 @@ mukha-ssg --output blog -c
 
 ## Strict mode
 
-`--strict` makes generation errors fatal and exits with code `1`. It is recommended for LLM agents and automated builds; see the [Strict mode](/+doc:strict_en) page for the error list and report format. The `strict: true` key in `site.yaml` enables the same mode, and `--no-strict` disables it.
+`--strict` makes generation errors fatal and exits with code `1`. It is recommended for LLM agents and automated builds; see the [Strict mode](/+doc:strict_en) page for the error list and report format. The `strict: true` key in `site.yaml` enables the same mode, and `--no-strict` disables it. The `--dry-run` flag performs the same strict check without writing output files; see the Strict mode page for details.
+
+## File manifest
+
+The `--manifest <file>` option saves the list of output files after a successful build, one path per line. The list is not printed to the console; the log only reports that it was saved and how many files it contains. The option works with both a normal build and `--dry-run`.
+
+```bash
+mukha-ssg --manifest plan.txt
+mukha-ssg --strict --dry-run --manifest plan.txt
+```
+
+Manifest paths are relative to the output directory, use the `/` separator, are sorted, and contain no duplicates. This is the list of files written by Mukha itself; files created by hooks are not included (and in `--dry-run` hooks are not run). Files that `cleanup` would remove and changes in file contents cannot be derived from this list: it is a plan of files to write, not a report of changes.
+
+If the build fails (exit code `1`), the manifest is not written. A file left from a previous successful run remains in place: do not rely on it unless the exit code is 0. If the manifest cannot be written, the build exits with code `1`. The directory for the manifest file must already exist.
+
+In `--dry-run`, the manifest is the only file that is written; if its path is outside the output directory, the output directory is not changed. It is better to place it outside the output directory, otherwise `cleanup` may treat it as an extra file. The option cannot be combined with `--watch` or `--new`.
