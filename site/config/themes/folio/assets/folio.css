@@ -782,6 +782,11 @@ a:hover {
   margin-bottom: 0;
 }
 
+.article-content > h2:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+
 .article-content h2,
 .article-content h3,
 .article-content h4 {
@@ -983,17 +988,12 @@ pre:hover .copy-button,
 }
 
 .article-content table th {
-  background: var(--surface-soft);
   color: var(--text-strong);
   font-weight: 650;
   white-space: nowrap;
 }
 
-.article-content table tr:last-child td {
-  border-bottom: 0;
-}
-
-.article-content table tr:nth-child(even) td {
+.article-content table tbody tr:nth-child(odd) td {
   background: color-mix(in srgb, var(--surface-soft) 45%, transparent);
 }
 
