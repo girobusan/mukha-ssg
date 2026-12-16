@@ -44,27 +44,7 @@ Takes source files from the `site` directory, saves the result in `blog`, and cl
 mukha-ssg --output blog -c
 ```
 
+
 ## Strict mode
 
-By default the build is tolerant: some problems are printed as warnings and the command exits with code 0. Strict mode makes such errors fatal. It is enabled by the `--strict` flag or the `strict: true` key in `site.yaml`; `--no-strict` disables it even if the config says otherwise.
-
-In strict mode only problems that prevented the generator from performing an action or that lost part of the result are errors:
-
-- a Nunjucks error while rendering page content or an excerpt;
-- a markdown or markdown insert error;
-- a missing component, a component module that failed to load, a component that throws while rendering, or unresolved component dependencies;
-- `data.config` or data file parse errors, an unknown task, a missing dataset, and similar data errors;
-- a file read error, an unresolved smart link, an unknown search language;
-- a repeated `splitToPages` call.
-
-Warnings do not fail the build. For example, markdown without a `title` is copied as-is and produces a warning; a page with content but empty HTML also gets a warning. A missing `data.config` is normal and produces no message.
-
-On an error, strict mode prints a report to `stderr`: `Errors: N`, the page or file path, and the reason. A stack trace is printed only at `-l debug`. The exit code is 1. If there were only warnings, the exit code is 0. The report is not suppressed by the logging level: even `-l fatal` shows it.
-
-The build still runs to completion, so some files in the output directory may already have been overwritten. That result must not be treated as complete; the calling process decides what to do next. `cleanup` and the `after` hook are not run on failure.
-
-Strict mode is not supported in `--watch` mode yet: the flag is ignored with a warning.
-
-```bash
-mukha-ssg --strict
-```
+`--strict` makes generation errors fatal and exits with code `1`. It is recommended for LLM agents and automated builds; see the [Strict mode](/+doc:strict_en) page for the error list and report format. The `strict: true` key in `site.yaml` enables the same mode, and `--no-strict` disables it.

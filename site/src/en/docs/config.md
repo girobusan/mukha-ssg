@@ -94,3 +94,5 @@ nocolor: false
 # Generation errors fail the build with exit code 1; --no-strict takes priority.
 strict: false
 ```
+
+The `strict` key enables strict build mode. It is recommended for LLM agents and automated builds; see the [Strict mode](/+doc:strict_en) page for details.
