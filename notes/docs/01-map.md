@@ -27,8 +27,8 @@
 | Исходник | Строк | Документация | Состояние |
 |---|---|---|---|
 | `src/lib/markdown.js` | 26 | [markdown.md](../../site/src/ru/docs/markdown.md) | 🟡 список плагинов не описан |
-| `src/lib/md_parser.js` | 59 | [inserts.md](../../site/src/ru/docs/inserts.md) | 🟡 «В ПРОЦЕССЕ» |
-| `src/lib/inserts.js` | 100 | [inserts.md](../../site/src/ru/docs/inserts.md) | 🟡 7 вставок, описаны 4 и без параметров |
+| `src/lib/md_parser.js` | 59 | [inserts.md](../../site/src/ru/docs/inserts.md) | ✅ обе формы синтаксиса |
+| `src/lib/inserts.js` | 100 | [inserts.md](../../site/src/ru/docs/inserts.md) | ✅ все 7 вставок и их параметры |
 | `src/markdown-it-multimd-table-ext.js` | 772 | — | ❌ таблицы с `colspan`/`headerless` не описаны |
 | `src/lib/template_additions.js` | 64 | [to_table.md](../../site/src/ru/docs/to_table.md) | 🟡 `shorten`, `un_para`, `add_para` не описаны |
 

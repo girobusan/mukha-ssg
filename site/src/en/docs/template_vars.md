@@ -121,7 +121,8 @@ pages and fills `page_count`, `page_number`, `page_links` and `list_page`.
 ```
 {% endraw %}
 
-Call it **at most once per page**.
+Call it **at most once per page** — see
+[Pages and pagination](/+doc:pagination_en) for details.
 
 ## html
 
@@ -253,7 +254,7 @@ Each result element:
 ```
 {% endraw %}
 
-The RU documentation has a dedicated page on pagination; the English one is not written yet.
+See [Pages and pagination](/+doc:pagination_en) for details.
 
 ### util.debug(...) and util.debugObj(object)
 

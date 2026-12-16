@@ -11,7 +11,7 @@ The page object represents a page on the site. The following fields are availabl
 - `content` — raw page content in markdown
 - `html` — after processing, text rendered into html (available only in templates).
 - `meta` — page metadata (see below)
-- `file` — an object, representing a file. Important field — `file.path` contains the path to the page, generated from the file **on the site.**
+- `file` — a [file object](/+doc:file_obj_en). Important field — `file.path` contains the path to the page, generated from the file **on the site.**
 - `permalink` — link to the page on the site, like the `file.path`, but for paginated content contains link to first page.
 - `virtual` — true for virtual pages
 - `index` — true if the page is an `index.md` file or any of its subpages

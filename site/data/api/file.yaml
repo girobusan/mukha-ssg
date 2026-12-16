@@ -1,8 +1,13 @@
 - field: src
   note: Путь либо иной идентификатор исходного файла
+  note_en: Path or another identifier of the source file
 - field: getContent()
   note: |-
     Функция, возвращающая необработанное содержимое
     исходного файла
+  note_en: |-
+    A function that returns the raw content
+    of the source file
 - field: path
   note: Путь до сгенерированного файла на сайте
+  note_en: Path to the generated file on the site

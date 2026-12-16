@@ -8,13 +8,13 @@ excerpt: |-
 {% raw %}
 
 ```yaml
-# add sug for making urls
+# add slug for making URLs
 - task: slugify
   dataset: tables.movies
   input_col: name
   output_col: slug
 
-# render page for each  row
+# render page for each row
 - task: render
   type: row
   dataset: tables.movies
@@ -36,7 +36,7 @@ excerpt: |-
   col: year
   path: "/movies/year_[value].html"
   # use html here, because md may mess up
-  # the nunjuck syntax
+  # the Nunjucks syntax
   html: |-
     <ul>
     {% for p in page.local_data %}
@@ -46,11 +46,11 @@ excerpt: |-
     <hr />
   meta:
     title: "Year [value]"
-    date: "2022.11.12 23.23"
+    date: "2022.11.12 23:23"
     group: movie_year
 ```
 
-То же самое, но `json` :
+То же самое в формате `json`:
 
 ```json
 [
@@ -81,7 +81,7 @@ excerpt: |-
     "html": "<ul>\n{% for p in page.local_data %}\n<li><a href=\"/movies/{{ p.slug }}.html\">{{ p.name}}</a></li>\n{% endfor %}\n</ul>\n<hr />",
     "meta": {
       "title": "Year [value]",
-      "date": "2022.11.12 23.23",
+      "date": "2022.11.12 23:23",
       "group": "movie_year"
     }
   }
