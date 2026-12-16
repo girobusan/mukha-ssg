@@ -25,7 +25,7 @@ A page is generated for each year, listing all movies released in that year. The
     title: "[year]"
     excerpt: "Movies released: [movies_year]"
   markdown: |-
-    {% for row in page.local_data %}
+    {% for row in page.source_data %}
     - {{row.company}} : [{{ row.name_en }}](/examples/movies/{{row.movie_slug}}.html)
     {% endfor %}
 ```

@@ -43,10 +43,10 @@
     croup: years
     excerpt: "Вышло фильмов: [movies_year]"
   markdown: |-
-    {% for row in page.local_data %}
+    {% for row in page.source_data %}
     - {{row.company}} : [{{ row.name_ru }}](/ru/examples/movies/{{row.movie_slug}}.html)
     {% endfor %}
-    {{ saveData("test" , page.local_data) }}
+    {{ saveData("test" , page.source_data) }}
 
 # render english
 - task: render
@@ -73,10 +73,10 @@
     croup: years
     excerpt: "Movies: [movies_year]"
   markdown: |-
-    {% for row in page.local_data %}
+    {% for row in page.source_data %}
     - {{row.company}} : [{{ row.name_en }}](/en/examples/movies/{{row.movie_slug}}.html)
     {% endfor %}
-    {{ saveData("test" , page.local_data) }}
+    {{ saveData("test" , page.source_data) }}
 
 - task: render
   type: key
@@ -85,11 +85,11 @@
   meta:
     title: "Ice And Fire, [key]"
   markdown: |-
-    {{ page.local_data.name}}
+    {{ page.source_data.name}}
     ========================
 
-    - Gender: **{{page.local_data.gender}}**
-    - API URL: **{{page.local_data.url}}**
+    - Gender: **{{page.source_data.gender}}**
+    - API URL: **{{page.source_data.url}}**
 
 - task: render
   type: key
@@ -98,8 +98,8 @@
   meta:
     title: "Ice And Fire, [key]"
   markdown: |-
-    {{ page.local_data.name}}
+    {{ page.source_data.name}}
     ========================
 
-    - Gender: **{{page.local_data.gender}}**
-    - API URL: **{{page.local_data.url}}**
+    - Gender: **{{page.source_data.gender}}**
+    - API URL: **{{page.source_data.url}}**

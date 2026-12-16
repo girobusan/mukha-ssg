@@ -25,7 +25,7 @@ doc: generation_col_ru
     title: "[year]"
     excerpt: "Вышло фильмов: [movies_year]"
   markdown: |-
-    {% for row in page.local_data %}
+    {% for row in page.source_data %}
     - {{row.company}} : [{{ row.name_ru }}](/examples/movies/{{row.movie_slug}}.html)
     {% endfor %}
 ```

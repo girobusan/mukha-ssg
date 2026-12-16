@@ -52,13 +52,13 @@ window.Mukha.getData("your.dataset.name")
 ### Passing local data
 
 Local data is passed with a template function, which can be called both in templates
-and in content. In the example we save the `local_data` field, which holds the data
+and in content. In the example we save the `source_data` field, which holds the data
 of pages generated from datasets.
 Unlike global data, we need to set an arbitrary name under which the data is saved.
 
 {% raw %}
 ```jinja
-{{ saveData("myData" , page.local_data) }}
+{{ saveData("myData" , page.source_data) }}
 ```
 {% endraw %}
 

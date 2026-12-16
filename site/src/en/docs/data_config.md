@@ -39,7 +39,7 @@ excerpt: |-
   # the Nunjucks syntax
   html: |-
     <ul>
-    {% for p in page.local_data %}
+    {% for p in page.source_data %}
     <li><a href="/movies/{{ p.slug }}.html">{{ p.name}}</a></li>
     {% endfor %}
     </ul>
@@ -78,7 +78,7 @@ The same in `json` format:
     "dataset": "tables.movies",
     "col": "year",
     "path": "/movies/year_[value].html",
-    "html": "<ul>\n{% for p in page.local_data %}\n<li><a href=\"/movies/{{ p.slug }}.html\">{{ p.name}}</a></li>\n{% endfor %}\n</ul>\n<hr />",
+    "html": "<ul>\n{% for p in page.source_data %}\n<li><a href=\"/movies/{{ p.slug }}.html\">{{ p.name}}</a></li>\n{% endfor %}\n</ul>\n<hr />",
     "meta": {
       "title": "Year [value]",
       "date": "2022.11.12 23:23",

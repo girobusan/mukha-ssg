@@ -334,8 +334,10 @@ function prepPage({ meta, content, path, html }, repDict, data) {
     null, // html ? makeSubst(html, repDict) : "",
     // html ? makeSubst(html, repDict) : "", // prehtml
   );
-  page.local_data = data; // REVIEW:
-  page.source_data = data; // maybe?
+  page.source_data = data;
+  // Backward compatibility: `local_data` is a deprecated alias for
+  // `source_data` and will be removed in a future release.
+  page.local_data = data;
   return page;
 }
 

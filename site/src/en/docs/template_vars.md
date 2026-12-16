@@ -142,7 +142,7 @@ Stores data so that a client script can read it through the
 
 {% raw %}
 ```jinja
-{{ saveData("chart", page.local_data) }}
+{{ saveData("chart", page.source_data) }}
 ```
 {% endraw %}
 

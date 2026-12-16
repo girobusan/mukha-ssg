@@ -26,7 +26,7 @@ The page object represents a page on the site. The following fields are availabl
 
 ### Only for pages generated from data:
 
-- `local_data` — if the page was generated from data — the data of this page
+- `source_data` — if the page was generated from data — the data of this page
 
 ## Metadata (page.meta)
 

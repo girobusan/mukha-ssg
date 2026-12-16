@@ -299,11 +299,11 @@ Column values from the processed dataset can be inserted into property values us
 
 ### type: row
 
-The simplest: pages are generated for each table row. The generated page's `local_data` field will contain a single-row table.
+The simplest: pages are generated for each table row. The generated page's `source_data` field will contain a single-row table.
 
 ### type: col
 
-Pages are generated for each unique value in the specified column. In the generated page, the `local_data` field will contain a table subset during generation - all rows where the selected column's value is the same.
+Pages are generated for each unique value in the specified column. In the generated page, the `source_data` field will contain a table subset during generation - all rows where the selected column's value is the same.
 
 This data can be iterated through using template tags, and/or saved for use in client scripts via JavaScript API.
 
@@ -314,4 +314,4 @@ generate pages from JSON, or one page per dataset (file) in a subdirectory.
 For this, `dataset` points at a directory rather than a single file.
 
 Only one substitution is available — `key`; the data from the files (the
-object's fields) are available in the `local_data` variable.
+object's fields) are available in the `source_data` variable.

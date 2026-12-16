@@ -19,10 +19,10 @@ id: 1574fe2b00951f2eabf2760efdc6c2c4
   meta:
     title: "Ice And Fire, [key]"
   markdown: |-
-    {{ page.local_data.name}}
+    {{ page.source_data.name}}
     ========================
 
-    - Gender: **{{page.local_data.gender}}**
-    - API URL: **{{page.local_data.url}}**
+    - Gender: **{{page.source_data.gender}}**
+    - API URL: **{{page.source_data.url}}**
 ```
 {% endraw %}
