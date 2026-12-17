@@ -65,8 +65,15 @@
   long: "--new"
   value: ""
   description:
-    ru: "Создание нового сайта в текущей директории"
-    en: "Create a new site in the current directory"
+    ru: "Создаёт новый сайт из встроенного шаблона в каталоге `mysite` (или в каталоге из `--dir`)"
+    en: "Creates a new site from the built-in template in `mysite` (or the directory from `--dir`)"
+
+- short: ""
+  long: "--dir"
+  value: "directory"
+  description:
+    ru: "Каталог для нового сайта; используется вместе с `--new`"
+    en: "Target directory for a new site; used together with `--new`"
 
 - short: ""
   long: "--strict"

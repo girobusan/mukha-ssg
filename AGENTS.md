@@ -182,11 +182,6 @@ npm run build_site    # prebuild → build → node dist/mukha.js -o docs
    `запрошенный → 4242 → свободный`. Не добавляйте предварительный
    `net.connect`: это TOCTOU и лишние соединения к чужим сервисам
    ([C3](notes/bugs/cli.md#как-определяется-занят-и-две-оговорки)).
-9. **`mukha -n` на Windows-консоли не проверялся.** Свой читатель stdin
-   (`src/lib/util/readline.js`) читает байты через `fs.readSync`; для пайпа и
-   CI это верно, но в консоли Windows кодировка (866/1251 вместо UTF-8) и
-   Ctrl+D могут вести себя иначе
-   ([C1](notes/bugs/cli.md#-возможное-слабое-место-windows-консоль)).
 
 ## Стиль правок
 

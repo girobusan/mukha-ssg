@@ -7,49 +7,64 @@ const webpack = require("webpack");
 const pkg = require("./package.json");
 const TerserPlugin = require("terser-webpack-plugin");
 
+// Files under site_tpl are template payload, not code to be compiled. They are
+// imported as raw strings by src/lib/make_site.js.
+const siteTemplatePath = /[\\/]site_tpl[\\/]/;
+
 const commonSettings = {
   module: {
     rules: [
       {
+        test: siteTemplatePath,
+        type: "asset/source",
+      },
+      {
         test: /\.svg$/,
         resourceQuery: /raw/,
+        exclude: siteTemplatePath,
         type: "asset/source",
       },
       {
         test: /\.js$/,
         resourceQuery: /raw/,
+        exclude: siteTemplatePath,
         type: "asset/source",
       },
 
       {
         test: /\.svg$/,
         resourceQuery: { not: [/raw/] },
+        exclude: siteTemplatePath,
         type: "asset/inline",
       },
       {
         test: /\.htm$/,
         resourceQuery: /raw/,
+        exclude: siteTemplatePath,
         type: "asset/source",
       },
 
       {
         test: /\.\w+$/,
         resourceQuery: /raw/,
+        exclude: siteTemplatePath,
         type: "asset/source",
       },
       {
         test: /\.(less|css|scss)$/,
+        exclude: siteTemplatePath,
         use: ["style-loader", "css-loader", "sass-loader"],
       },
       {
         test: /\.m?js$/,
-        exclude: /(node_modules|bower_components)/,
+        exclude: [/node_modules|bower_components/, siteTemplatePath],
         use: {
           loader: "babel-loader",
         },
       },
       {
         test: /\.(woff|ttf)$/,
+        exclude: siteTemplatePath,
         use: [
           {
             loader: "file-loader",

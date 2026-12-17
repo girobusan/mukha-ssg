@@ -32,7 +32,8 @@ npm install -g  mukha-ssg
 mukha -n
 ```
 
-Freshly created site will have minimal functionality, check example site for more.
+The new site is created from a built-in template and includes `README.md` and
+`AGENTS.md` with the first customization steps.
 
 ## With new site, you can...
 

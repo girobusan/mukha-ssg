@@ -7,11 +7,30 @@ order: "001_005"
 doc: make_site_en
 ---
 
-To quickly create a site, you can run the generator with the `-n` (`--new`) key.
+The `-n` (`--new`) key creates a new site from the built-in template. It asks
+no questions:
 
 ```bash
 mukha-ssg -n
 ```
 
-You will need to answer a few questions, and the site will be created. The site is created with a simple theme and minimal settings.
+By default, the project is created in the `mysite` directory next to the
+current one. Use `--dir` to choose another directory:
 
+```bash
+mukha-ssg -n --dir my-blog
+```
+
+If the directory already exists, the command fails and overwrites nothing.
+The template includes a theme, several pages, and blog and tag examples; its
+files are copied into the new site as is.
+
+After creation, read `README.md` (for people) or `AGENTS.md` (for LLM agents):
+they describe the first steps. Site settings live in
+`site/config/site.yaml`; the comments in that file are preserved and explain
+the fields. Then you can start the preview:
+
+```bash
+cd mysite
+mukha-ssg -w
+```

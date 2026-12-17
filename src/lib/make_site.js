@@ -1,85 +1,41 @@
 const path = require("path");
 const fs = require("fs");
-import { dump } from "js-yaml";
-import { makeLineReader } from "./util/readline";
 
-const njk = require("../../site_tpl/site/config/themes/bland/templates/index.njk?raw");
-const idx = `---
-title: Welcome!
-tags: frontpage
----
-Welcome to your newly created site
-`;
-const dirs = [
-  ["config"],
-  ["src"],
-  ["assets"],
-  ["config", "themes"],
-  ["config", "themes", "bland"],
-  ["config", "themes", "bland", "templates"],
-];
+// The template is a normal site directory. Webpack turns every file in it
+// into a string, so the generator can stay a single executable file.
+const siteTplContext = require.context(
+  "../../site_tpl",
+  true,
+  /^\.\/(?!static\/|node_modules\/|\.git\/|package-lock\.json$)/,
+);
 
-export function makeSiteAt() {
-  var sitedirname = "mysite";
-  var conf = {
-    title: "Very New One",
-    motto: "Fresh and empty!",
-    url: "",
-    theme: "bland",
-    description: "",
-    list_length: 10,
-    tags_dir: "/tags",
-    tags_page: "/tags/index.html",
-  };
-  const readLine = makeLineReader(0);
-  const ask = (prompt, fallback) => {
-    const answer = readLine(prompt);
-    if (answer === null) {
-      // End of input: stop asking instead of spinning on empty answers.
-      throw { cancelled: true };
-    }
-    return answer || fallback;
-  };
-  try {
-    sitedirname = ask("Site directory name:", sitedirname);
-    conf.title = ask("Site title:", conf.title);
-    conf.url = ask("Site url:", "");
-    conf.motto = ask("Short motto, if you wish:", conf.motto);
-  } catch (e) {
-    if (e && e.cancelled) {
-      console.log();
-      console.log("Cancelled, nothing was created.");
-      return;
-    }
-    throw e;
+function siteTemplateFiles() {
+  return siteTplContext.keys().map((key) => ({
+    path: key.replace(/^\.\//, ""),
+    content: siteTplContext(key),
+  }));
+}
+
+export function makeSiteAt(sitedirname = "mysite") {
+  if (fs.existsSync(sitedirname)) {
+    const err = new Error(`Directory already exists: ${sitedirname}`);
+    err.code = "EEXIST";
+    throw err;
   }
-  let conftxt = dump(conf);
-  //
-  let based = path.join(sitedirname, "site");
-  //
-  if (!fs.existsSync(sitedirname)) fs.mkdirSync(sitedirname, { force: true });
-  if (!fs.existsSync(based)) fs.mkdirSync(based, { force: true });
-  dirs.forEach((da) => {
-    let d = path.join(based, ...da);
-    console.log("creating", d);
-    if (!fs.existsSync(d)) fs.mkdirSync(d, { force: true });
+
+  fs.mkdirSync(sitedirname, { recursive: true });
+  siteTemplateFiles().forEach((file) => {
+    const dest = path.join(sitedirname, ...file.path.split("/"));
+    fs.mkdirSync(path.dirname(dest), { recursive: true });
+    fs.writeFileSync(dest, file.content);
   });
-  try {
-    fs.writeFileSync(path.join(based, "config", "site.yaml"), conftxt, {
-      force: true,
-      recursive: true,
-    });
-    fs.writeFileSync(
-      path.join(based, "config", "themes", "bland", "templates", "index.njk"),
-      njk,
-    );
-    fs.writeFileSync(path.join(based, "src", "index.md"), idx);
-  } catch (e) {
-    console.log("Can not write some files:", e.message);
-  }
+
   console.log();
-  console.log("Your site is ready. To view:");
+  console.log(`Site created in ${sitedirname}.`);
+  console.log();
+  console.log("Read README.md (people) or AGENTS.md (LLM agents) for next steps.");
+  console.log();
+  console.log("To preview:");
   console.log(`  cd ${sitedirname}
-  mukha-ssg -w
-`);
+  mukha-ssg -w`);
 }

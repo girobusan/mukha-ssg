@@ -64,7 +64,12 @@ const cliOptions = {
   new: {
     type: "boolean",
     short: "n",
-    description: "Create a new site in the current directory",
+    description: "Create a new site from the built-in template",
+  },
+  dir: {
+    type: "string",
+    arg: "<dir>",
+    description: "Target directory for --new (default: ./mysite)",
   },
   strict: {
     type: "boolean",
@@ -153,7 +158,8 @@ function getHelpText() {
     "Examples:",
     "  mukha-ssg -i site -o static   Build ./site into ./static",
     "  mukha-ssg -w -p 8000          Preview with live reload on port 8000",
-    "  mukha-ssg -n                  Create a new site in the current directory",
+    "  mukha-ssg -n                  Create a new site in ./mysite",
+    "  mukha-ssg -n --dir blog       Create a new site in ./blog",
   ].join("\n");
 }
 
@@ -174,8 +180,12 @@ if (params.values.new && (dry_run || params.values.manifest)) {
   console.error("Can not use --dry-run or --manifest with --new.");
   process.exit(1);
 }
+if (params.values.dir && !params.values.new) {
+  console.error("Can not use --dir without --new.");
+  process.exit(1);
+}
 if (params.values.new) {
-  makeSiteAt();
+  makeSiteAt(params.values.dir || "mysite");
   process.exit(0);
 }
 setLevel(params.values.loglevel || "info", true);
