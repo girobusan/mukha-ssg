@@ -364,7 +364,8 @@ function DataReader() {
 ## `data_config_tasks.md`
 
 **Файл:** [site/src/ru/docs/data_config_tasks.md](../../site/src/ru/docs/data_config_tasks.md)
-(252 строки — самая большая страница).
+(282 строки — самая большая страница; генерация страниц вынесена в
+`data_render.md`).
 
 ### Исправить
 
@@ -431,6 +432,22 @@ function DataReader() {
 объект). Ограничение «только таблицы» относится к трансформирующим действиям:
 `sort`, `aggregate`, `slugify`, `idfy`, `hash`, `combine`, `del_cols`,
 `number`, `unpivot`.
+
+## `data_render.md` — ✅ СДЕЛАНО
+
+**Файлы:** `site/src/{ru,en}/docs/data_render.md`.
+
+Раздел «Генерация страниц» вынесен из `data_config_tasks.md` в отдельную
+страницу в обоих языках. Описаны `render`, параметры, подстановки и типы
+`row`/`col`/`key`.
+
+Попутно исправлено:
+
+- EN «Two main generation types» → три типа;
+- `type: row`: `page.source_data` — объект строки, а не «таблица из одной строки»;
+- `type: col`: подстановки в `path`/`meta` берутся из первой строки выборки;
+- упомянут устаревший псевдоним `local_data`;
+- в примере `[name]` заменён на `[name_ru]`/`[name_en]`, исправлены опечатки.
 
 ## `page_obj.md`
 

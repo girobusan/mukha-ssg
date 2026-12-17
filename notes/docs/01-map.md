@@ -36,7 +36,7 @@
 
 | Исходник | Строк | Документация | Состояние |
 |---|---|---|---|
-| `src/lib/data.js` | 316 | [data_basic.md](../../site/src/ru/docs/data_basic.md), [data_config_tasks.md](../../site/src/ru/docs/data_config_tasks.md), [data_config.md](../../site/src/ru/docs/data_config.md), [data_config_short_syntax.md](../../site/src/ru/docs/data_config_short_syntax.md) | 🟡 много расхождений |
+| `src/lib/data.js` | 316 | [data_basic.md](../../site/src/ru/docs/data_basic.md), [data_config_tasks.md](../../site/src/ru/docs/data_config_tasks.md), [data_render.md](../../site/src/ru/docs/data_render.md), [data_config.md](../../site/src/ru/docs/data_config.md), [data_config_short_syntax.md](../../site/src/ru/docs/data_config_short_syntax.md) | 🟡 много расхождений |
 | `src/lib/data_transform.js` | 352 | [data_config_tasks.md](../../site/src/ru/docs/data_config_tasks.md) | 🟡 `number` не описан, `unpivot` «скоро» |
 | `src/lib/util/data.js` | 148 | — | ➖ внутренние `writeByString`/`retrieveByStr` |
 

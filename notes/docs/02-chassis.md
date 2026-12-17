@@ -16,14 +16,14 @@
 ### 1.1. `data_in_template.md` не существует ни в одном языке
 
 ```
-contents.yaml:41    - data_in_template.md
+contents.yaml:51    - data_in_template.md
 ```
 
 Проверка:
 
 ```
-ru listed: 28, have: 28, missing: data_in_template.md
-en listed: 28, have: 19, missing: 11 (включая data_in_template.md)
+ru listed: 33, have: 33, missing: data_in_template.md
+en listed: 33, have: 33, missing: data_in_template.md
 ```
 
 Варианты:

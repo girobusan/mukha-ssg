@@ -3,13 +3,13 @@ title: Data Processing
 doc: data_config_en
 ---
 
-Sometimes you may need not just to connect data to your site, but also process it and/or generate pages from it. This is optional but possible.
+Sometimes you may need not just to connect data to your site, but also process it. This is optional but possible.
 
 ----
 
-The configuration file `data.config.yaml` (or `data.config.json`) defines how data will be processed before being connected to the site. It also configures page generation from data.
+The configuration file `data.config.yaml` (or `data.config.json`) defines how data will be processed before being connected to the site. Page generation from data is configured in the same file and is described on a [separate page](/+doc:data_render_en).
 
-The file is written in `yaml` or `json` format. It consists of a list of data operations (array of objects). All actions described in the file are performed sequentially, except for page generation - pages are generated strictly after all other actions are completed.
+The file is written in `yaml` or `json` format. It consists of a list of data operations (array of objects). Data operations are performed sequentially; page generation is a separate action performed after them.
 
 Each action has mandatory parameters `dataset` and `task`. Below is the general scheme, all examples here and below are in `yaml` format.
 
@@ -275,43 +275,5 @@ rows.
 
 ## Page Generation
 
-The **render** action generates pages from tabular data. Render actions are executed after all others.
-
-Two main generation types are defined by the type parameter (see below). Other parameters determine the location and content of generated pages.
-
-- `path` - Full address of the generated page
-- `meta` - Metadata, any fields can be filled
--  `markdown` or `html` - Page content can be generated either in markdown or directly in html (in the latter case the text won't be processed by markdown parser). Template tags will be processed in any case.
-
-Column values from the processed dataset can be inserted into property values using simple substitution syntax:
-
-```yaml
-
-  task: render
-  dataset: examples.movies
-  type: row
-  # Filename will be generated from movie_slug column
-  path: /examples/movies/[movie_slug].html
-  meta:
-  # Page title = name field
-    title: "[name]"
-```
-
-### type: row
-
-The simplest: pages are generated for each table row. The generated page's `source_data` field will contain a single-row table.
-
-### type: col
-
-Pages are generated for each unique value in the specified column. In the generated page, the `source_data` field will contain a table subset during generation - all rows where the selected column's value is the same.
-
-This data can be iterated through using template tags, and/or saved for use in client scripts via JavaScript API.
-
-### type: key
-
-Here pages are generated for every key (field) of an object. That way you can
-generate pages from JSON, or one page per dataset (file) in a subdirectory.
-For this, `dataset` points at a directory rather than a single file.
-
-Only one substitution is available — `key`; the data from the files (the
-object's fields) are available in the `source_data` variable.
+Page generation from data is described on a separate page:
+[Generating pages from data](/+doc:data_render_en).

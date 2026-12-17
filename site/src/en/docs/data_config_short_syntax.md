@@ -50,6 +50,8 @@ If several consecutive operations use the same dataset, the `dataset` key can be
 
 For `render` and `aggregate`, the two keys `task` and `type` can be replaced by a short form:
 
+See [Generating pages from data](/+doc:data_render_en) for `render` details, and [Data Processing](/+doc:data_config_en) for `aggregate`.
+
 ```yaml
 
 # instead of:
