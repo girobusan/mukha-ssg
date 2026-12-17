@@ -19,7 +19,12 @@ export function makeFeed(lst, config, feeds) {
   // Neither limit set would mean "all pages" via slice(0, undefined);
   // a conservative default keeps large sites from dumping everything.
   const limit = config.feed_length || config.rss_length || 20;
-  let posts = lst.unwrap().slice(0, limit);
+  // The Atom renderer requires every item to have a date. Pages without a
+  // date (for example generated tag pages) are skipped for both feed formats.
+  let posts = lst
+    .unwrap()
+    .filter((p) => p.meta.date)
+    .slice(0, limit);
   posts.forEach((p) => {
     // :TODO: — remove ↓
     // console.log(p);
