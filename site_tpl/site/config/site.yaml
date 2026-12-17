@@ -1,14 +1,86 @@
-#site properties
+# About the site
 title: "Mukha example site"
+
+# Short "motto"
 motto: "Proud to be default"
-url: "https://example.site"
-theme: bland
+
+# Image displayed when linking to the site and in feeds.
+# Path relative to the site root; leave empty if there is no image.
+image: ""
+
+# Site description, displayed in feeds.
 description: |-
   The example site for Mukha SSG
   also experimental theme
   with some css
+
+# Author, used in feeds.
+author: ""
+
+# Site URL. Should not end with "/".
+# If the site is located in a subdirectory, include it in the URL.
+url: "https://example.site"
+
+# Theme name. Must match a directory in site/config/themes/.
+theme: bland
+
+# How many list items should be on one page by default when splitting
+# a list into pages.
 list_length: 10
-#tags...
+
+# Path to the directory where tag files will be stored.
 tags_dir: "/tags"
+
+# If this option is defined and the specified file is present on the site,
+# the `list` property of this file will be populated with a list of tags,
+# sorted alphabetically.
 tags_page: "/tags/index.html"
-edit_cmd: nvim
+
+# RSS and Atom output paths. Feeds are generated when at least one of
+# feed_length or rss_length is set, and include only pages with a date in
+# their front matter.
+rss_uri: "/rss.xml"
+atom_uri: "/atom.xml"
+
+# Maximum number of posts in RSS and Atom feeds.
+# rss_length is accepted as an older alias for this key.
+feed_length: 30
+
+# Older alias for feed_length; both names are accepted.
+rss_length: 30
+
+# Editor invocation command used by preview mode.
+# Leave empty to disable editor links.
+edit_cmd:
+
+# Enable the JavaScript API. Required by the built-in search.
+js_api: true
+
+# Enable built-in search.
+# To use search on the site, install the search client or component and add it
+# to the template; see the documentation.
+search: true
+
+# Save and display article excerpts in search results.
+keep_excerpts: true
+
+# Languages used to index content for search. Must be an array, even if there
+# is only one language:
+#   search_lang: ["ru"]
+# For search only in English, the language can be omitted.
+search_lang: ["ru", "en"]
+
+# Skip pages dated in the future. Does not affect drafts: drafts are always
+# skipped. Usually set with the -t flag.
+timed: false
+
+# Log level of the JavaScript API in the browser.
+# 1 - fatal, 2 - error, 3 - warn, 4 - info, 5 - debug.
+js_loglevel: 4
+
+# Disable colours and emoji in build output. Usually set with -C or -b.
+nocolor: false
+
+# Strict build mode: generation errors fail the build with exit code 1.
+# Usually set with --strict or --no-strict; --no-strict takes priority.
+strict: false
