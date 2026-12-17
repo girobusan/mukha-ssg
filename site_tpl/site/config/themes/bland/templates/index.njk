@@ -4,19 +4,19 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
   <title>{{config.title}} : {{page.meta.title}}</title>
-  <style>
-    body,
-    html {
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI',
-        Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
-      line-height: 1.4em;
-    }
-
-    .page_li p {
-      margin-top: 0;
-    }
-  </style>
+  <script>
+    (function () {
+      try {
+        var theme = localStorage.getItem("bland-theme");
+        if (theme === "light" || theme === "dark") {
+          document.documentElement.setAttribute("data-theme", theme);
+        }
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="/_theme/style.css">
   {{ jsapi }}
 </head>
 
@@ -28,41 +28,85 @@
 {% endif %}
 
 <body>
-  <nav>
-    <a href="/index.html"><strong>{{config.title}}</strong></a>&nbsp;
-    {% for M in MENU %}
-    <a href="{{M.file.path}}">{{M.meta.title}}</a>
-    {% if not loop.last %}&nbsp;{% endif %}
-    {% endfor %}
-  </nav>
-  <hr>
-  <main>
-    <h1>{{meta.title}}</h1>
-    {% if page.meta.tags %}
-    {% for T in page.meta.tags %}
-    <small>
-      <a href="{{T.file.path}}">{{T.meta.title}}</a>{% if not loop.last %}, {% endif %}
-    </small>
-    {% endfor %}
+  <header class="site-header">
+    <nav class="site-nav">
+      <div class="site-title">
+        <a href="/index.html"><strong>{{config.title}}</strong></a>
+      </div>
+      <div class="site-menu">
+        {% for M in MENU %}
+        <a href="{{M.file.path}}">{{M.meta.title}}</a>
+        {% endfor %}
+        <button class="theme-toggle" type="button" aria-label="Toggle light/dark theme"
+          title="Toggle light/dark theme">
+          <svg class="icon-moon" viewBox="0 0 24 24" width="16" height="16" fill="none"
+            stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
+            stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"></path>
+          </svg>
+          <svg class="icon-sun" viewBox="0 0 24 24" width="16" height="16" fill="none"
+            stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
+            stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"></path>
+          </svg>
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <main class="page">
+    <header class="page-header">
+      <h1>{{meta.title}}</h1>
+      {% if page.meta.tags %}
+      <div class="tags">
+        {% for T in page.meta.tags %}
+        <a class="tag" href="{{T.file.path}}">{{T.meta.title}}</a>
+        {% endfor %}
+      </div>
+      {% endif %}
+    </header>
+
+    <article class="prose">{{html}}</article>
+
+    {% if LIST and LIST.length %}
+    <ul class="page-list">
+      {% for P in LIST %}
+      <li class="page-list-item">
+        <a class="page-list-title" href="{{P.file.path}}">{{P.meta.title}}</a>
+        {% if P.meta.excerpt and not page.tag %}
+        <div class="page-list-excerpt">{{P.meta.excerpt}}</div>
+        {% endif %}
+      </li>
+      {% endfor %}
+    </ul>
     {% endif %}
-    <article>{{html}}</article>
   </main>
 
-  {% if LIST %}
-  <ul>
-    {% for P in LIST %}
-    <li class="page_li"><a href="{{P.file.path}}"><strong>{{P.meta.title}}</strong></a><br>
-      {% if P.meta.excerpt and not page.tag %}
-      <small>{{P.meta.excerpt}}</small>
-      {% endif %}
-    </li>
-    {% endfor %}
-  </ul>
-  {% endif %}
-  <hr>
-  <footer>
+  <footer class="site-footer">
     <small>{% if config.motto %}{{config.motto}}{% endif %}</small>
   </footer>
+
+  <script>
+    (function () {
+      var root = document.documentElement;
+      var button = document.querySelector(".theme-toggle");
+      if (!button) return;
+
+      button.addEventListener("click", function () {
+        var current =
+          root.getAttribute("data-theme") ||
+          (window.matchMedia("(prefers-color-scheme: dark)").matches
+            ? "dark"
+            : "light");
+        var next = current === "dark" ? "light" : "dark";
+        root.setAttribute("data-theme", next);
+        try {
+          localStorage.setItem("bland-theme", next);
+        } catch (e) {}
+      });
+    })();
+  </script>
 
 </body>
 
