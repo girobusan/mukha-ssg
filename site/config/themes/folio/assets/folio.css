@@ -1207,7 +1207,7 @@ pre:hover .copy-button,
 
 .pagination {
   max-width: 1040px;
-  margin: 1.4rem auto 0;
+  margin: 1.4rem auto 2.25rem;
   padding: 0 28px;
 }
 
