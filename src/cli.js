@@ -62,14 +62,10 @@ const cliOptions = {
     description: "Preview server port (default: 4242; 0 = any free port)",
   },
   new: {
-    type: "boolean",
-    short: "n",
-    description: "Create a new site from the built-in template",
-  },
-  dir: {
     type: "string",
-    arg: "<dir>",
-    description: "Target directory for --new (default: ./mysite)",
+    short: "n",
+    arg: "[<dir>]",
+    description: "Create a new site from the built-in template (default: ./mysite)",
   },
   strict: {
     type: "boolean",
@@ -135,6 +131,33 @@ const options = Object.fromEntries(
   }),
 );
 
+// parseArgs cannot mark a string option as having an optional value. For the
+// `-n`/`--new` flag, insert the default directory when no value was supplied,
+// so that both `mukha -n` and `mukha -n blog` work.
+function normalizeArgs(argv) {
+  const normalized = [];
+  let afterDoubleDash = false;
+  for (let i = 0; i < argv.length; i++) {
+    const arg = argv[i];
+    if (arg === "--") {
+      afterDoubleDash = true;
+      normalized.push(arg);
+      continue;
+    }
+    const next = argv[i + 1];
+    if (
+      !afterDoubleDash &&
+      (arg === "-n" || arg === "--new") &&
+      (next === undefined || next.startsWith("-"))
+    ) {
+      normalized.push("--new=mysite");
+      continue;
+    }
+    normalized.push(arg);
+  }
+  return normalized;
+}
+
 function getHelpText() {
   const optionLines = Object.entries(cliOptions).map(([name, option]) => {
     let flags = option.short ? `-${option.short}, ` : "";
@@ -159,14 +182,19 @@ function getHelpText() {
     "  mukha-ssg -i site -o static   Build ./site into ./static",
     "  mukha-ssg -w -p 8000          Preview with live reload on port 8000",
     "  mukha-ssg -n                  Create a new site in ./mysite",
-    "  mukha-ssg -n --dir blog       Create a new site in ./blog",
+    "  mukha-ssg -n blog             Create a new site in ./blog",
   ].join("\n");
 }
 
-const params = parseArgs({ options });
+const params = parseArgs({
+  options,
+  args: normalizeArgs(process.argv.slice(2)),
+});
 const input_dir = path.normalize(params.values.input || "./site");
 const output_dir = path.normalize(params.values.output || "./static");
 const dry_run = Boolean(params.values["dry-run"]);
+const new_site = params.values.new !== undefined;
+const new_site_dir = params.values.new || "mysite";
 //
 if (params.values.help) {
   console.log(getHelpText());
@@ -176,16 +204,12 @@ if (params.values.version) {
   console.log(VERSION);
   process.exit(0);
 }
-if (params.values.new && (dry_run || params.values.manifest)) {
+if (new_site && (dry_run || params.values.manifest)) {
   console.error("Can not use --dry-run or --manifest with --new.");
   process.exit(1);
 }
-if (params.values.dir && !params.values.new) {
-  console.error("Can not use --dir without --new.");
-  process.exit(1);
-}
-if (params.values.new) {
-  makeSiteAt(params.values.dir || "mysite");
+if (new_site) {
+  makeSiteAt(new_site_dir);
   process.exit(0);
 }
 setLevel(params.values.loglevel || "info", true);

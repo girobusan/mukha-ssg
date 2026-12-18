@@ -15,10 +15,10 @@ mukha-ssg -n
 ```
 
 By default, the project is created in the `mysite` directory next to the
-current one. Use `--dir` to choose another directory:
+current one. Pass another directory directly after `-n`:
 
 ```bash
-mukha-ssg -n --dir my-blog
+mukha-ssg -n my-blog
 ```
 
 If the directory already exists, the command fails and overwrites nothing.
