@@ -26,8 +26,8 @@ tags: объекты
 
 {% for fl in data.datasets.api.lister %}
 
-<div class="mb-6">
-<strong>{{fl.method}}
+<div class="mb-6" style="margin-bottom: 1em">
+<h3>{{fl.method}}
     {% if not fl.notfn %}(
     {% if fl.params_desc %}
     {% for pr in fl.params_desc %}
@@ -35,7 +35,7 @@ tags: объекты
     {% endfor %}
     {% endif %} )
     {% endif %}
-  </strong>
+  </h3>
 {% if not fl.params_desc %}
 <div>Параметры: {{ fl.params or "нет"}}</div>
 {% endif %}
