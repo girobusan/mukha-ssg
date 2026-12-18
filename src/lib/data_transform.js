@@ -299,7 +299,7 @@ export function aggregate(in_tbl, aggregateType, group_by, col, out_col) {
     }
     return val;
   }
-  if (!group_by) {
+  if (group_by === undefined || group_by === null || group_by === "") {
     let val = aggregateArray(aggregateType, in_tbl);
     in_tbl.forEach((r) => (r[out_col] = val));
     return in_tbl;

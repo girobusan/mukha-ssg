@@ -292,16 +292,13 @@ export function makeLister(pageList) {
       let base = pth ? path.dirname(pth) : "/";
       let baselen = base.length;
       let isindex = pg.index;
-      let r = pageList.filter(
-        (e) =>
-          (isindex
-            ? path.dirname(e.file.path).startsWith(base) &&
+      let r = pageList.filter((e) => {
+        const underBase = isindex
+          ? isUnderDir(path.dirname(e.file.path), base) &&
             path.dirname(e.file.path).length > baselen
-            : e.file.path.startsWith(base)) &&
-          !e.tag &&
-          !e.virtual &&
-          e.index,
-      );
+          : isUnderDir(e.file.path, base);
+        return underBase && !e.tag && !e.virtual && e.index;
+      });
       // return r;
       return makeLister(r);
     },

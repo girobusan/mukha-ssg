@@ -254,13 +254,13 @@ function runTransformTasks() {
         tester() &&
           (ds = unpivot(
             ds,
-            t.cols || t.columns,
-            t.key_col || t.key_column,
-            t.value_col || t.value_column,
+            t.cols ?? t.columns,
+            t.key_col ?? t.key_column,
+            t.value_col ?? t.value_column,
           ));
         break;
       case "sort":
-        tester() && (ds = sort(ds, t.col || t.column, t.as_number, t.desc));
+        tester() && (ds = sort(ds, t.col ?? t.column, t.as_number, t.desc));
         break;
       case "combine":
         tester() &&
@@ -273,7 +273,7 @@ function runTransformTasks() {
         break;
       case "idfy":
         tester() &&
-          (ds = idfy(ds, t.input_col, t.output_col || t.input_col, t.type));
+          (ds = idfy(ds, t.input_col, t.output_col ?? t.input_col, t.type));
         break;
       case "slugify":
         tester() && (ds = slugify(ds, t.input_col, t.output_col));
@@ -284,15 +284,15 @@ function runTransformTasks() {
             ds,
             t.type,
             t.group_by,
-            t.input_col || t.col || t.column,
+            t.input_col ?? t.col ?? t.column,
             t.output_col,
           ));
         break;
       case "del_cols":
-        tester() && (ds = delCols(ds, t.cols || t.columns));
+        tester() && (ds = delCols(ds, t.cols ?? t.columns));
         break;
       case "number":
-        tester() && (ds = number(ds, t.cols || t.columns, t.locale));
+        tester() && (ds = number(ds, t.cols ?? t.columns, t.locale));
         break;
       case "pass2js":
       case "save2js":
@@ -351,7 +351,7 @@ function runRenderTasks() {
         break;
       case "col":
       case "column":
-        let lstc = generateFromCol(ds, t.col || t.column, {
+        let lstc = generateFromCol(ds, t.col ?? t.column, {
           meta: t.meta,
           content: t.content || t.markdown || "",
           path: t.path,

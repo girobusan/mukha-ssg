@@ -35,7 +35,8 @@ as a table:
 ## Tabular data and other data
 
 Not all data can be processed by [actions](/+doc:data_config_en). A table
-is an **array of single-level dictionaries with the same set of keys**:
+is an **array of objects with the same set of keys**. Rows can be dictionaries
+or arrays of equal length; for arrays the columns are indexes `0`, `1`, ...:
 
 ```csv
 name,city
@@ -45,9 +46,10 @@ Bob,LA
 
 Only such data is accepted by `sort`, `aggregate`, `slugify`, and the other
 actions. If the dataset is an object, an array of values or rows with different
-sets of fields, the action is skipped with a warning in the console, and the
-build continues. This is deliberate: actions work with columns, and a column
-only makes sense when all rows have the same fields.
+sets of keys (for example, arrays of different lengths), the action is skipped
+with a warning in the console, and the build continues. This is deliberate:
+actions work with columns, and a column only makes sense when all rows have the
+same fields or indexes.
 
 Data of other shapes is still available in templates and in client scripts —
 just without processing. For details, see the

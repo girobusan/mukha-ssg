@@ -21,19 +21,36 @@ Each action has mandatory parameters `dataset` and `task`. Below is the general 
 
 ## What counts as a table
 
-Actions work on tabular data **only**, and that is deliberate. The definition is
-strict:
+Actions work on tabular data **only**, and that is deliberate. The definition
+is:
 
-> **A table is an array of single-level dictionaries with the same set of
-> keys.**
+> **A table is an array of objects with the same set of keys.**
+
+A row is an object, but not necessarily a dictionary: an array is an object
+too, and its keys are indexes. Equal-length arrays are therefore also a table;
+their columns are named `0`, `1`, and so on.
 
 Piece by piece:
 
 | requirement | what it means | an example that fails |
 |---|---|---|
 | **an array** | the data is a list, not an object | `{ color: "red", size: 3 }` |
-| **single-level dictionaries** | rows are objects, not arrays or plain values | `[["a", 1], ["b", 2]]` |
-| **the same set of keys** | every row has the same fields | `[{a:1,b:2}, {a:3}]` |
+| **rows are objects** | rows cannot be plain values | `["a", "b"]` |
+| **the same set of keys** | every row has the same fields or indexes | `[{a:1,b:2}, {a:3}]`, `[[1,2], [3]]` |
+
+An array-of-arrays table looks like this:
+
+```json
+[
+  ["Alice", "NYC"],
+  ["Bob", "LA"]
+]
+```
+
+The two columns here are `0` (name) and `1` (city). If the source already
+produces rows in this form, there is no need to convert them to dictionaries.
+Column indexes are written as numbers in action parameters: `col: 0`,
+`input_col: 1`, `group_by: 0`; the string form `"0"` also works.
 
 A table in a `csv` file (internally the same thing: an array of objects with the
 fields `name` and `city`):
@@ -53,9 +70,9 @@ Dataset is not a table, task sort is skipped: my_dataset
 
 Why so strict: actions operate on columns (`sort` by `col`, `aggregate` with
 `group_by`, `del_cols` by column names). All of them need a "column" to be the
-same field in every row. When the fields differ there is no way to tell what to
-sort or where to put the result, so heterogeneous data is rejected rather than
-processed on a best-effort basis.
+same field or index in every row. When the keys differ there is no way to tell
+what to sort or where to put the result, so heterogeneous data is rejected
+rather than processed on a best-effort basis.
 
 **This is by design, not a limitation of the implementation.**
 

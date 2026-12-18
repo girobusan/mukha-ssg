@@ -19,7 +19,7 @@
 |---|---|---|---|
 | D6 | data | длины хешей: умолчание 22 символа (md5), `long: true` → 43 (sha-256); документированный `short` игнорируется | [data.md](data.md#d6-длины-хешей-и-флаг-short) |
 | D12 | data | `save2js` регистрирует датасет под именем с точками; при записи точки превращаются в слэши — правило надо документировать | [data.md](data.md#d12-save2js-и-namespace) |
-| D14 | data | `isTable` принимает массив массивов за таблицу, хотя документация требует строки-объекты | [data.md](data.md#d14-istable-принимает-массив-массивов-за-таблицу) |
+| D15 | data | JSDoc `writeByString` описывает полный путь, а реализация считает строку родительским путём | [data.md](data.md#d15-jsdoc-writebystring-противоречит-реализации) |
 | H4 | hooks | `execSync` со склеенной командой: пробел в имени файла хука ломает запуск | [hooks.md](hooks.md#h4-хуки-и-кириллицапробелы-в-путях) |
 | J1 | js-api | в `window.Mukha` есть `relPath`/`absPath`/`relTo`/`retrieveLib`/`registerData`, которых нет в документации | [js-api.md](js-api.md#j1-состав-windowmukha) |
 | J3 | js-api | `getData` асинхронный, при отсутствии данных отвергается **через 10 секунд**; namespace по умолчанию `datasets` | [js-api.md](js-api.md#j3-getdata-и-namespace-по-умолчанию) |
@@ -42,7 +42,7 @@
 |---|---|---|---|
 | X1 | tooling | `dist/mukha.js` устарел относительно `src/` — компоненты в нём ведут себя иначе | [tooling.md](tooling.md#x1-distmukhajs-устарел-относительно-src) |
 | X3 | tooling | `componentSingle` импортируется в `templates.js:5`, но не экспортируется из `components-njk.js` | [tooling.md](tooling.md#x3-мёртвый-импорт-componentsingle) |
-| X7 | tooling | `__tests__/util.test.mjs` — черновик, а не тест; автотестов у проекта нет | [tooling.md](tooling.md#x7-__tests__utiltestmjs--не-тест) |
+| X7 | tooling | `__tests__/util.test.mjs` — черновик; автотесты теперь есть в `tests/`, но `postprocess` и CLI не покрыты | [tooling.md](tooling.md#x7-__tests__utiltestmjs--не-тест) |
 | X9 | components | `data-do-rehydrate="true"` ставится, но клиентом не читается | [components.md](components.md#x9-атрибут-data-do-rehydrate-не-используется) |
 
 ## Проверено, не баг

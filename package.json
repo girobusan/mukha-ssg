@@ -26,7 +26,8 @@
     "dist/search_client.js"
   ],
   "scripts": {
-    "test": "console.log('No tests')",
+    "test": "npm run test:build && node --enable-source-maps --test \"tests/*.test.cjs\"",
+    "test:build": "webpack --config webpack.test.config.js",
     "build": "npx webpack --mode production",
     "watch": "npm run prebuild ; npx webpack --mode development",
     "searcher": "npx webpack -c searcher.config.js --mode production",
