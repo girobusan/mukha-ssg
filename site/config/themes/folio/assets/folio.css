@@ -1,5 +1,5 @@
 /* Folio — documentation theme for Mukha SSG.
-   A warm, editorial reading surface with a sticky sidebar and an optional
+   An editorial reading surface with a sticky sidebar and an optional
    on-page table of contents. No framework; everything lives in this file. */
 
 :root {
@@ -9,31 +9,33 @@
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
     "Liberation Mono", "Courier New", monospace;
 
-  --bg: #f3eee3;
-  --bg-soft: #eee7d8;
-  --surface: #fffdf7;
+  --bg: #f2f7f5;
+  --bg-soft: #e8f1ee;
+  --surface: #fbfefd;
   --surface-raised: #ffffff;
-  --surface-soft: #f0e8d9;
-  --text: #243029;
-  --text-strong: #111a15;
-  --muted: #6c685d;
-  --line: #dcd2c0;
-  --line-strong: #c4b8a3;
-  --accent: #c24f2d;
-  --accent-strong: #9f3a1b;
-  --accent-soft: #f7ddd1;
-  --link: #1e6c59;
-  --link-hover: #124b3d;
-  --code-bg: #1b2420;
-  --code-text: #eef2ea;
-  --inline-code-bg: #ede2d0;
-  --inline-code-text: #8a2c17;
-  --header-bg: rgba(250, 246, 238, 0.88);
-  --glow-one: rgba(194, 79, 45, 0.13);
-  --glow-two: rgba(30, 108, 89, 0.10);
-  --shadow-sm: 0 1px 2px rgba(41, 31, 18, 0.06);
-  --shadow-md: 0 18px 38px -30px rgba(41, 31, 18, 0.35);
-  --shadow-lg: 0 28px 60px -30px rgba(20, 14, 8, 0.5);
+  --surface-soft: #e6efec;
+  --text: #1f2d2a;
+  --text-strong: #0d1a17;
+  --muted: #61706b;
+  --line: #d2dfda;
+  --line-strong: #acc1b9;
+  --accent: #17A28B;
+  --accent-strong: #0F7C6A;
+  --accent-soft: #d8f2ed;
+  --secondary: #6D2A88;
+  --link: #6D2A88;
+  --link-hover: #4F1D63;
+  --on-accent: #ffffff;
+  --code-bg: #0d211d;
+  --code-text: #e6f5f0;
+  --inline-code-bg: #ede4f4;
+  --inline-code-text: #6D2A88;
+  --header-bg: rgba(246, 252, 250, 0.88);
+  --glow-one: rgba(23, 162, 139, 0.14);
+  --glow-two: rgba(109, 42, 136, 0.10);
+  --shadow-sm: 0 1px 2px rgba(10, 31, 26, 0.06);
+  --shadow-md: 0 18px 38px -30px rgba(10, 31, 26, 0.35);
+  --shadow-lg: 0 28px 60px -30px rgba(6, 20, 16, 0.5);
   --radius-sm: 10px;
   --radius-md: 16px;
   --radius-lg: 22px;
@@ -44,28 +46,30 @@
 
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --bg: #0e1613;
-  --bg-soft: #121e19;
-  --surface: #16231d;
-  --surface-raised: #1b2a22;
-  --surface-soft: #203128;
-  --text: #e7e2d4;
-  --text-strong: #fffaf0;
-  --muted: #a8a193;
-  --line: #2c3d33;
-  --line-strong: #405545;
-  --accent: #f08a63;
-  --accent-strong: #ffb18e;
-  --accent-soft: #3b241b;
-  --link: #82d6bd;
-  --link-hover: #b6f1de;
-  --code-bg: #0a110e;
-  --code-text: #edf2e9;
-  --inline-code-bg: #23352b;
-  --inline-code-text: #ffb391;
-  --header-bg: rgba(14, 22, 19, 0.88);
-  --glow-one: rgba(240, 138, 99, 0.12);
-  --glow-two: rgba(130, 214, 189, 0.09);
+  --bg: #2B1932;
+  --bg-soft: #25152B;
+  --surface: #321F3A;
+  --surface-raised: #382540;
+  --surface-soft: #3E2B46;
+  --text: #F0E7F6;
+  --text-strong: #FFFAFF;
+  --muted: #C0AFC9;
+  --line: #4D3A56;
+  --line-strong: #6A5873;
+  --accent: #42FAD5;
+  --accent-strong: #7DFFE6;
+  --accent-soft: #163D45;
+  --secondary: #8444BD;
+  --link: #B58AD8;
+  --link-hover: #D9BCF0;
+  --on-accent: #04231e;
+  --code-bg: #1A0F1F;
+  --code-text: #E8F7F2;
+  --inline-code-bg: #3A2742;
+  --inline-code-text: #D2A6EC;
+  --header-bg: rgba(43, 25, 50, 0.88);
+  --glow-one: rgba(66, 250, 213, 0.12);
+  --glow-two: rgba(132, 68, 189, 0.16);
   --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
   --shadow-md: 0 18px 38px -28px rgba(0, 0, 0, 0.7);
   --shadow-lg: 0 32px 70px -30px rgba(0, 0, 0, 0.8);
@@ -105,7 +109,7 @@ body.sidebar-open {
 
 ::selection {
   background: var(--accent);
-  color: #fff;
+  color: var(--on-accent);
 }
 
 img,
@@ -336,7 +340,7 @@ a:hover {
   bottom: -1px;
   width: 0;
   height: 2px;
-  background: linear-gradient(90deg, var(--accent), var(--link));
+  background: linear-gradient(90deg, var(--accent), var(--secondary));
   opacity: 0;
   transition: opacity 0.2s ease;
   pointer-events: none;
@@ -478,7 +482,7 @@ a:hover {
 
 .lang-current {
   background: var(--accent);
-  color: #fff;
+  color: var(--on-accent);
 }
 
 .lang-option {
@@ -735,7 +739,7 @@ a:hover {
 
 .tag-chip:hover {
   background: var(--accent);
-  color: #fff;
+  color: var(--on-accent);
 }
 
 .article-footer {
@@ -947,7 +951,7 @@ a:hover {
   padding: 0.28rem 0.55rem;
   border: 1px solid rgba(255, 255, 255, 0.18);
   border-radius: 7px;
-  background: rgba(20, 28, 24, 0.82);
+  background: rgba(25, 15, 30, 0.82);
   color: rgba(255, 255, 255, 0.82);
   font-family: var(--font-sans);
   font-size: 0.68rem;
@@ -965,7 +969,7 @@ pre:hover .copy-button,
 .copy-button:hover {
   background: var(--accent);
   border-color: var(--accent);
-  color: #fff;
+  color: var(--on-accent);
 }
 
 .article-content table {
@@ -1245,7 +1249,7 @@ pre:hover .copy-button,
 .pagination-link.is-current {
   border-color: var(--accent);
   background: var(--accent);
-  color: #fff;
+  color: var(--on-accent);
 }
 
 .pagination-ellipsis {
@@ -1268,7 +1272,7 @@ pre:hover .copy-button,
 }
 
 .source-modal::backdrop {
-  background: rgba(8, 12, 10, 0.55);
+  background: rgba(18, 10, 22, 0.55);
   -webkit-backdrop-filter: blur(3px);
   backdrop-filter: blur(3px);
 }
@@ -1454,13 +1458,13 @@ pre:hover .copy-button,
 
 .button-primary {
   background: var(--accent);
-  color: #fff;
+  color: var(--on-accent);
   box-shadow: 0 12px 24px -14px var(--accent-strong);
 }
 
 .button-primary:hover {
   background: var(--accent-strong);
-  color: #fff;
+  color: var(--on-accent);
 }
 
 .button-secondary {
@@ -1510,7 +1514,7 @@ pre:hover .copy-button,
 .hero-orbit-two {
   inset: 24%;
   border-style: solid;
-  border-color: color-mix(in srgb, var(--link) 30%, transparent);
+  border-color: color-mix(in srgb, var(--secondary) 30%, transparent);
 }
 
 .hero-logo {
@@ -1704,7 +1708,7 @@ pre:hover .copy-button,
     bottom: 0;
     left: 0;
     z-index: 60;
-    background: rgba(8, 12, 10, 0.5);
+    background: rgba(18, 10, 22, 0.5);
   }
 
   .hero {
