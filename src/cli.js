@@ -11,6 +11,7 @@ import { execHooks } from "./lib/hooks";
 import { makeSiteAt } from "./lib/make_site";
 import { checkSafeEditor } from "./lib/util/mukha";
 import { parsePort } from "./lib/util/port";
+import { validateSiteConfigPaths } from "./lib/config";
 
 const yaml = require("js-yaml");
 //
@@ -243,6 +244,12 @@ try {
   );
 } catch (e) {
   log.error("Can not load or parse config. Exiting.", e.message);
+  process.exit(1);
+}
+const configErrors = validateSiteConfigPaths(Conf);
+if (configErrors.length > 0) {
+  log.error("Invalid site config. Exiting.");
+  configErrors.forEach((message) => log.error(" -", message));
   process.exit(1);
 }
 //

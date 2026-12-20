@@ -8,6 +8,7 @@ import { cleanupAfter } from "../node_fs";
 import { getLogger } from "../../lib/logging";
 import { execHooks } from "../../lib/hooks";
 import { absPath } from "../../lib/util/path-sys.js";
+import { validateSiteConfigPaths } from "../../lib/config";
 var log = getLogger("memrender");
 
 const errorDoc = (e, p) => {
@@ -28,6 +29,12 @@ function loadConfig(in_dir, timed) {
     );
   } catch (e) {
     log.error("Can not load or parse config.", e.message);
+    process.exit(1);
+  }
+  const configErrors = validateSiteConfigPaths(Config);
+  if (configErrors.length > 0) {
+    log.error("Invalid site config.");
+    configErrors.forEach((message) => log.error(" -", message));
     process.exit(1);
   }
   if (timed) {

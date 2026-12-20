@@ -315,6 +315,15 @@ test("getParent returns the nearest index page up the tree", () => {
   assert.equal(lister.getParent("/missing.html"), null);
 });
 
+test("getParent terminates on relative page paths", () => {
+  const lister = makeLister([
+    makePage("/index.html", { title: "Home" }),
+    makePage("tags/js.html", { title: "JS" }, { virtual: true, tag: "js" }),
+  ]);
+
+  assert.equal(lister.getParent("tags/js.html"), null);
+});
+
 test("getBreadcrumbs skips missing directories and supports skip", () => {
   const lister = makeFixture();
 

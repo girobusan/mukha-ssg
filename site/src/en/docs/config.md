@@ -95,4 +95,6 @@ nocolor: false
 strict: false
 ```
 
+The `image`, `tags_dir`, `tags_page`, `rss_uri`, and `atom_uri` values are site-root paths and must start with `/`. A value without the leading `/` is a configuration error: the build stops with exit code 1 in any mode, regardless of strict.
+
 The `strict` key enables strict build mode. It is recommended for LLM agents and automated builds; see the [Strict mode](/+doc:strict_en) page for details.

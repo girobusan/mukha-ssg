@@ -13,7 +13,7 @@ in the file. Types `row` and `col` work with tables; `key` works with an object.
 The generation type is set by `type` (see below). The other parameters describe
 where the pages are created and what they contain.
 
-- `path` — path of the generated page on the site;
+- `path` — path of the generated page from the site root; must start with `/`, otherwise the build fails;
 - `meta` — page metadata; any fields can be filled in;
 - `markdown` or `html` — page content. With `html`, the text is not processed
   as Markdown; template tags are processed in either case;

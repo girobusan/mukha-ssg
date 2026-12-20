@@ -47,3 +47,9 @@ export {
   generateFromCol,
   generateForEachKey,
 } from "../src/lib/data_transform";
+
+
+export {
+  isRootRelativePath,
+  validateSiteConfigPaths,
+} from "../src/lib/config";

@@ -311,7 +311,12 @@ export function makeLister(pageList) {
         ? path.dirname(path.dirname(pth))
         : path.dirname(pth);
       maybe = path.join(maybe, "index.html");
+      // Page paths are expected to be root-relative. A malformed relative path
+      // can otherwise normalize to the same candidate forever.
+      const seen = new Set();
       while (!L.getByPath(maybe) && maybe != "/index.html") {
+        if (seen.has(maybe)) break;
+        seen.add(maybe);
         maybe = path.join(path.dirname(path.dirname(maybe)), "index.html");
       }
       return L.getByPath(maybe);

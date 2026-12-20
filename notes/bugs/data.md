@@ -67,7 +67,7 @@ export function shorten(tbl, input_col, short_col_name, _, long) {
 **Приоритет:** 🟡 | **Проверено:** ⚠️ по коду
 
 ```js
-// src/lib/data.js:297-300
+// src/lib/data.js:314-317
 case "pass2js":
 case "save2js":
   saveGlobalData4JS(null, t.dataset, ds);
@@ -129,7 +129,7 @@ writeByString('age', 25, 'user.profile.age', obj)
 `data.js:167` передаёт `t.input_col`:
 
 ```js
-// src/lib/data.js:253
+// src/lib/data.js:270
 (ds = aggregate(ds, t.type, t.group_by, t.input_col, t.output_col));
 ```
 
@@ -225,7 +225,7 @@ writeByString('age', 25, 'user.profile.age', obj)
 Задача не документирована вообще, но присутствует в `data.js:172-174`:
 
 ```js
-// src/lib/data.js:258
+// src/lib/data.js:275
 case "number":
   tester() && (ds = number(ds, t.cols || t.columns, t.locale));
   break;
@@ -266,7 +266,7 @@ const toN = (s) => {
 **Приоритет:** 🔴 | **Проверено:** ✅ | **✅ ИСПРАВЛЕНО**
 
 ```js
-// src/lib/data.js:210-217
+// src/lib/data.js:211-218
 case "unpivot":
   tester() &&
     (ds = unpivot(
@@ -335,7 +335,7 @@ Cannot convert undefined or null to object
 Было:
 
 ```js
-// src/lib/data.js:270-273
+// src/lib/data.js:287-290
 case "idfy":
   tester &&                                  // ← вызов забыт
     (ds = idfy(ds, t.input_col, t.output_col || t.input_col, null, t.type));
@@ -349,7 +349,7 @@ case "idfy":
   документации это не было описано.
 
 **Фикс:** `tester()` теперь вызывается, как у остальных задач
-(`src/lib/data.js:270-273`). Неиспользуемый `dictHandler` удалён из `idfy`, а
+(`src/lib/data.js:287-290`). Неиспользуемый `dictHandler` удалён из `idfy`, а
 `idfyArray` больше не возвращает словарь (`src/lib/data_transform.js:48-67`,
 `204-227`). `type` приводится к строке и сравнивается без учёта регистра. В
 [data_config_tasks.md](../../site/src/ru/docs/data_config_tasks.md) и её
@@ -374,9 +374,9 @@ case "idfy":
 **Приоритет:** 🟡 | **Проверено:** ✅ | **✅ ИСПРАВЛЕНО**
 
 ```js
-// src/lib/data.js:26
+// src/lib/data.js:27
 const datatypeRx = /\.(csv|tsv|json|dsv|yaml)$/i;
-// src/lib/data.js:26
+// src/lib/data.js:27
 const configFile = /data\.config\.(json|yaml)$/i;
 ```
 
@@ -397,13 +397,13 @@ yaml».
 
 Раньше парсер ставил `task = "set_ds"` такому пункту, и он попадал в
 `transform_tasks` наравне с настоящими задачами. В `runTransformTasks` для него
-выполнялись `retrieveByStr` и `makeTester` (`src/lib/data.js:249-250`), затем
+выполнялись `retrieveByStr` и `makeTester` (`src/lib/data.js:266-267`), затем
 `case "set_ds"` делал `break`. Заметка выше ошибочно
 утверждала, что явный `task: set_ds` попадает в `Unknown task` — на самом деле
 этот `case` был, и такой пункт молча работал.
 
 **Фикс:** директива распознаётся при разборе конфига
-(`src/lib/data.js:108-133`) и **не добавляется** в `transform_tasks`:
+(`src/lib/data.js:109-134`) и **не добавляется** в `transform_tasks`:
 - `- D: dataset` — обновляет текущий датасет для следующих пунктов;
 - явный `task: set_ds` (с датасетом или без) — совместимый алиас, тоже
   директива;
@@ -427,9 +427,9 @@ yaml».
 **Приоритет:** 🟡 | **Проверено:** ✅ | **✅ ИСПРАВЛЕНО (12.12.2026)**
 
 ```js
-// src/lib/data.js:30
+// src/lib/data.js:31
 var rendered = false;
-// src/lib/data.js:357-366
+// src/lib/data.js:374-383
 render: () => {
   if (rendered) {
     log.error("Data pages rendering must be done once!");
@@ -517,7 +517,7 @@ if (!Array.isArray(confcontent)) {
 **Приоритет:** 🟡 | **Проверено:** ✅ (частично) | **✅ ИСПРАВЛЕНО**
 
 **✅ Исправлено:** `runTransformTasks` теперь записывает результат, если
-функция вернула новый массив (`src/lib/data.js:312-316`); `number`
+функция вернула новый массив (`src/lib/data.js:329-333`); `number`
 возвращает таблицу (см. D3). Контракт по-прежнему смешанный, но
 `ds = fn(ds, ...)` работает и для мутирующих, и для возвращающих новую
 таблицу функций.
@@ -567,3 +567,18 @@ if (!Array.isArray(confcontent)) {
 `render`, `idfy`, `unpivot`, `del_cols`, `number`), а `aggregate` отличает
 отсутствие `group_by` от индекса `0`. Проверено тестами
 `tests/data-config.test.cjs` через настоящие `initData` и конфиг данных.
+
+---
+
+### D17. Относительный `path` в render-задаче
+
+**Приоритет:** 🔴 | **Проверено:** ✅ | **✅ ИСПРАВЛЕНО (20.12.2026)**
+
+`path` render-задачи в `data.config` мог не начинаться с `/`. Тогда
+сгенерированная страница получала относительный путь, что ломало поиск
+родителя в `Lister.getParent` и могло привести к зависанию (см.
+[C8](cli.md#c8-относительные-пути-в-конфиге-ведут-к-зависанию)).
+
+**Фикс:** `parseDataConfig` проверяет `path` render-задач и требует
+root-relative путь (`src/lib/data.js:224`); ошибка фатальна в любом режиме.
+Проверено тестом `tests/data-config.test.cjs`.

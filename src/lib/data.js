@@ -18,6 +18,7 @@ import {
 import { saveGlobalData4JS } from "./js_api";
 import { getLogger } from "./logging";
 import { reportError, reportWarning } from "./diagnostics";
+import { isRootRelativePath } from "./config";
 var log = getLogger("data");
 //
 // Data inclusion
@@ -218,6 +219,22 @@ function parseDataConfig(conf, lang, fileLabel) {
     log.warn("Data config is not an array, left empty.");
   }
   render_tasks = transform_tasks.filter((t) => t.task === "render");
+  render_tasks.forEach((task) => {
+    if (task.path === undefined || task.path === null) return;
+    if (!isRootRelativePath(task.path)) {
+      const origin = taskOrigin(task);
+      const where = origin
+        ? `${origin.file}, ${describeTask(task)}`
+        : describeTask(task);
+      const err = new Error(
+        `Invalid data config: render path must be a root-relative path starting with "/" (${where}): ${JSON.stringify(
+          task.path,
+        )}`,
+      );
+      err.code = "DATA_CONFIG_PATH";
+      throw err;
+    }
+  });
 }
 
 function runTransformTasks() {

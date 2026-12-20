@@ -106,3 +106,20 @@ test("render type col accepts numeric column 0", () => {
     ["a", 3],
   ]);
 });
+
+test("render path must be root-relative", () => {
+  assert.throws(
+    () =>
+      loadDataset(
+        [
+          "- task: render",
+          "  type: row",
+          "  dataset: matrix",
+          "  path: posts/[0].html",
+          "",
+        ].join("\n"),
+        [["a"], ["b"]],
+      ),
+    /render path must be a root-relative path starting with "\/"/,
+  );
+});

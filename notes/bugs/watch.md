@@ -68,7 +68,7 @@ const localPageData = new Map();
 
 #### Данные (до фикса)
 
-`src/lib/data.js:27-31`: `datasets`, `NS`, `transform_tasks`, `rendered`,
+`src/lib/data.js:28-32`: `datasets`, `NS`, `transform_tasks`, `rendered`,
 `render_tasks`.
 
 Уточнение к прежней версии заметки: `datasets` **не** накапливался —
@@ -78,18 +78,18 @@ const localPageData = new Map();
 страницы. Флаг `rendered` вообще никогда не выставлялся в `true`, поэтому
 защита «render только один раз» была мёртвой.
 
-**Фикс:** `resetDataState()` (`src/lib/data.js:36-43`). `render()`
+**Фикс:** `resetDataState()` (`src/lib/data.js:37-44`). `render()`
 (`data.js:471-483`) теперь выставляет `rendered` и при повторном вызове
 возвращает `[]`, а не `undefined`.
 
 #### Кэш watch-сервера (до фикса)
 
-`src/backends/watch/memory_render.js:44` держал `cache` весь процесс. После
+`src/backends/watch/memory_render.js:51` держал `cache` весь процесс. После
 удаления исходников страница, `/_js/data/...` и компонентный CSS продолжали
 отдаваться с `200`, хотя в новом прогоне их уже никто не создавал.
 
 **Фикс:** каждый прогон пишет в `pendingCache`; по `status: done` происходит
-`cache = pendingCache` (`memory_render.js:44-70`). При ошибке `pendingCache`
+`cache = pendingCache` (`memory_render.js:51-77`). При ошибке `pendingCache`
 выбрасывается, остаётся последний удачный `cache`; `clear(p)` чистит оба.
 
 #### Где сбрасывается
@@ -128,7 +128,7 @@ const localPageData = new Map();
 ожидания `end`, процесс завершался, и `-w -o` мог не записать вообще ничего.
 
 **Фикс:** `inProcess = false` теперь и при успехе, и при ошибке
-(`memory_render.js:62-70`, `92-103`). `write()` стал `async`: если рендер ещё
+(`memory_render.js:69-77`, `92-103`). `write()` стал `async`: если рендер ещё
 идёт, он ждёт `end`/`error`, затем пишет последний удачный `cache` и
 возвращает Promise (`memory_render.js:105-158`). `closeServer` ждёт этот
 Promise и только потом делает `process.exit` (`watch/index.js:202-222`);
