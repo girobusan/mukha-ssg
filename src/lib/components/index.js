@@ -203,7 +203,8 @@ export function renderComponentToString(fn_name, props = {}, context) {
     const props_map = new Map([
       ["data-component-name", fn_name],
       ["data-component-id", component_id],
-      ["data-do-rehydrate", true],
+      // remove later, after more tests
+      // ["data-do-rehydrate", true],
     ]);
     // save props if any
     if (props && Object.keys(props).length > 0) {
@@ -253,8 +254,7 @@ export function renderComponentToString(fn_name, props = {}, context) {
     log.error("Can not render to string:", errorText(e));
     reportError(
       "COMP_RENDER",
-      `Component failed to render: ${fn_name}: ${
-        (e && e.message) || String(e)
+      `Component failed to render: ${fn_name}: ${(e && e.message) || String(e)
       }`,
       { file: currentPage, error: e },
     );
@@ -275,8 +275,11 @@ export function injectCSS(html, permalink) {
   }, "");
 
   if (!tags) return html;
-  return inject(html, `${tags}
-`);
+  return inject(
+    html,
+    `${tags}
+`,
+  );
 }
 //
 // Components initialization
@@ -407,8 +410,8 @@ export function initComponents(flist) {
   let ord = 1;
   const makeLog =
     (n, what) =>
-    (...args) =>
-      log[what](n + ":", ...args);
+      (...args) =>
+        log[what](n + ":", ...args);
   queue
     .filter((n) => !internal.has(n))
     .filter((n) => !assets.has(n))
@@ -445,8 +448,7 @@ export function initComponents(flist) {
         log.error("Can not load module", n, errorText(e));
         reportError(
           "COMP_LOAD",
-          `Component module failed to load: ${n}: ${
-            (e && e.message) || String(e)
+          `Component module failed to load: ${n}: ${(e && e.message) || String(e)
           }`,
           { file: `components/${n}`, error: e },
         );
