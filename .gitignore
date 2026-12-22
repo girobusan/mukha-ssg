@@ -37,3 +37,10 @@ pids
 # built documentation site (published by CI from site/)
 # leading slash: only the root docs/, not site/src/*/docs/
 /docs/
+
+# Beads / Dolt files (added by bd init)
+.dolt/
+*.db
+.beads-credential-key
+.beads/proxieddb/
+*.gate.lock*

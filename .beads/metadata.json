@@ -1,0 +1,7 @@
+{
+  "database": "dolt",
+  "backend": "dolt",
+  "dolt_mode": "embedded",
+  "dolt_database": "mukha",
+  "project_id": "ba74cb0d-a797-4a85-8738-9e73f2bed150"
+}
