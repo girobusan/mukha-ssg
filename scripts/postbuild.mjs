@@ -1,10 +1,13 @@
 import fs from "node:fs";
 import path from "node:path";
+import { execFileSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
 import { excludedArtifacts } from "./dist-excluded.mjs";
 
 // Port of the old `postbuild` shx commands, so that the build does not
 // depend on a globally installed shx. Runs after `npm run build`.
 
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const binaries = ["dist/mukha.js", "dist/latid2mukha.js"];
 
 for (const bin of binaries) {
@@ -65,6 +68,13 @@ const distDescriptions = {
     "Machine-readable licenses of the third-party packages bundled into " +
     "`mukha.js`.",
   "LICENSE.txt": "Mukha's own license: LGPL-3.0-or-later.",
+  "llms.txt":
+    "Compact English documentation index for LLM agents: pages grouped by " +
+    "section with short excerpts.",
+  "llms-full.txt":
+    "Complete English documentation in a single Markdown file, with " +
+    "attached API YAML data.",
+  api: "YAML sources for the documentation reference pages.",
 };
 
 function describeDistEntry(name) {
@@ -110,6 +120,11 @@ function writeDistReadme() {
 }
 
 if (fs.existsSync(distDir)) {
+  console.log("postbuild: building LLM documentation...");
+  execFileSync(process.execPath, [path.join(root, "scripts", "build_llms.mjs")], {
+    cwd: root,
+    stdio: "inherit",
+  });
   writeDistReadme();
 } else {
   console.warn("postbuild: missing", distDir, "- skipping README");

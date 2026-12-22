@@ -22,7 +22,10 @@
   "files": [
     "dist/mukha.js",
     "dist/oss-licenses.json",
-    "dist/search_client.js"
+    "dist/search_client.js",
+    "dist/llms.txt",
+    "dist/llms-full.txt",
+    "dist/api/"
   ],
   "scripts": {
     "test": "npm run test:build && node --enable-source-maps --test \"tests/*.test.cjs\"",

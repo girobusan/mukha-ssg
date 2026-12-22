@@ -20,7 +20,8 @@ const { values } = parseArgs({
 if (values.help) {
   console.log(
     "Usage: node scripts/build_llms.mjs [--out <dir>]\n" +
-      "Builds the English llms.txt from the documentation with the llm theme.\n" +
+      "Builds the English llms.txt index and llms-full.txt from the documentation\n" +
+      "with the llm theme.\n" +
       "Default output directory: dist",
   );
   process.exit(0);
@@ -111,7 +112,15 @@ function markdownPage(htmlFile, baseUrl) {
   const { meta, body } = splitFrontMatter(raw, htmlFile);
   if (!meta.title) throw new Error(`No title in ${htmlFile}`);
   const td = makeTurndown(baseUrl, pagePath);
-  return { title: String(meta.title), markdown: td.turndown(body).trim() };
+  const url = baseUrl
+    ? new URL(pagePath.replace(/^\/+/, ""), baseUrl).href
+    : pagePath;
+  return {
+    title: String(meta.title),
+    excerpt: String(meta.excerpt || ""),
+    url,
+    markdown: td.turndown(body).trim(),
+  };
 }
 
 function buildLlms() {
@@ -161,12 +170,13 @@ function buildLlms() {
     .filter((name) => name.endsWith(".yaml"))
     .sort();
 
-  const lines = [];
+  const fullLines = [];
+  const indexLines = [];
   const title = siteConfig.title_en || siteConfig.title || "Mukha SSG";
   const description = siteConfig.description_en || siteConfig.description || "";
-  lines.push(`# ${title}`, "");
-  if (description) lines.push(`> ${description}`, "");
-  lines.push(
+  fullLines.push(`# ${title}`, "");
+  if (description) fullLines.push(`> ${description}`, "");
+  fullLines.push(
     "Complete English documentation for the Mukha SSG generator.",
     "",
     "Structured API data is attached in the `api/` directory.",
@@ -175,24 +185,58 @@ function buildLlms() {
     "",
   );
   for (const group of groups) {
-    lines.push(`- **${group.title}**`);
+    fullLines.push(`- **${group.title}**`);
     for (const page of group.pages) {
-      lines.push(`  - ${page.title}`);
+      fullLines.push(`  - ${page.title}`);
     }
   }
-  lines.push("");
+  fullLines.push("");
 
   for (const group of groups) {
-    lines.push(`## ${group.title}`, "");
+    fullLines.push(`## ${group.title}`, "");
     for (const page of group.pages) {
-      lines.push(`### ${page.title}`, "", page.markdown, "");
+      fullLines.push(`### ${page.title}`, "", page.markdown, "");
     }
   }
 
   if (apiFiles.length) {
-    lines.push("## Attached structured data", "", "YAML sources for reference pages:", "");
-    for (const name of apiFiles) lines.push(`- \`api/${name}\``);
-    lines.push("");
+    fullLines.push(
+      "## Attached structured data",
+      "",
+      "YAML sources for reference pages:",
+      "",
+    );
+    for (const name of apiFiles) fullLines.push(`- \`api/${name}\``);
+    fullLines.push("");
+  }
+
+  indexLines.push(`# ${title}`, "");
+  if (description) indexLines.push(`> ${description}`, "");
+  indexLines.push(
+    "This is an index of the English documentation. For the complete text, read [llms-full.txt](llms-full.txt).",
+    "",
+    "Structured API data is attached in the `api/` directory.",
+    "",
+  );
+  for (const group of groups) {
+    indexLines.push(`## ${group.title}`, "");
+    for (const page of group.pages) {
+      const excerpt = page.excerpt.replace(/\s+/g, " ").trim();
+      indexLines.push(
+        `- [${page.title}](${page.url})${excerpt ? ` — ${excerpt}` : ""}`,
+      );
+    }
+    indexLines.push("");
+  }
+  if (apiFiles.length) {
+    indexLines.push(
+      "## Attached structured data",
+      "",
+      "YAML sources for reference pages:",
+      "",
+    );
+    for (const name of apiFiles) indexLines.push(`- \`api/${name}\``);
+    indexLines.push("");
   }
 
   fs.mkdirSync(outDir, { recursive: true });
@@ -200,10 +244,12 @@ function buildLlms() {
   for (const name of apiFiles) {
     fs.copyFileSync(path.join(apiSource, name), path.join(outDir, "api", name));
   }
-  const outputFile = path.join(outDir, "llms.txt");
-  fs.writeFileSync(outputFile, lines.join("\n"), "utf8");
+  const indexFile = path.join(outDir, "llms.txt");
+  const fullFile = path.join(outDir, "llms-full.txt");
+  fs.writeFileSync(indexFile, indexLines.join("\n"), "utf8");
+  fs.writeFileSync(fullFile, fullLines.join("\n"), "utf8");
   console.log(
-    `Wrote ${path.relative(root, outputFile)} (${groups.reduce(
+    `Wrote ${path.relative(root, indexFile)} and ${path.relative(root, fullFile)} (${groups.reduce(
       (n, g) => n + g.pages.length,
       0,
     )} pages, ${apiFiles.length} YAML files).`,

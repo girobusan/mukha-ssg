@@ -1,5 +1,8 @@
 ---
 title: {{ meta.title | dump }}
+{% if meta.excerpt %}
+excerpt: {{ meta.excerpt | striptags | trim | dump }}
+{% endif %}
 ---
 
 {{ html }}
