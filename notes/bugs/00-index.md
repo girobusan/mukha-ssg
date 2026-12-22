@@ -1,53 +1,51 @@
-# Сводная таблица багов
+# Сводка по багам (исторический аудит)
 
-Все баги проверены запуском, кроме помеченных ⚠️ (вывод из чтения кода).
-Подробности — в файлах по модулям. Нумерация сквозная внутри модуля, поэтому
-номера идут не подряд: часть пунктов — не баги, а зафиксированные результаты
-проверки (см. раздел «Проверено, не баг» в конце).
+> **Статусы здесь больше не ведутся.** Открытые задачи и их текущее состояние —
+> только в Beads: `bd ready`, `bd list`, `bd show <id>`.
+> Файлы модулей (`data.md`, `templates.md`, …) остаются подробным описанием
+> аудита и проверок; старые ID сохраняются как `Legacy` в описаниях Beads.
 
-## ✅ Исправлено
+Старые ID были сквозными внутри модуля (`D` — data, `F` — feeds, `L` — lister,
+`T` — templates, `C` — CLI, `H` — hooks, `J` — JS API, `K` — components,
+`S` — search, `W` — watch, `P` — preprocess, `X` — служебное). Они не
+переиспользуются; новые задачи получают ID Beads.
 
-Исправленные и проверенные запуском пункты убраны из таблиц ниже и
-перенесены в раздел «Исправлено» в конце файла соответствующего модуля.
-Открытых багов, ломающих пользовательский сценарий, нет.
+## Старые ID → Beads
 
----
-
-## 🟡 Работает, но не так, как ожидается / не как в документации
-
-| # | Модуль | Баг | Файл |
+| Старый ID | Beads | Тема | Файл с деталями |
 |---|---|---|---|
-| D6 | data | длины хешей: умолчание 22 символа (md5), `long: true` → 43 (sha-256); документированный `short` игнорируется | [data.md](data.md#d6-длины-хешей-и-флаг-short) |
-| D12 | data | `save2js` регистрирует датасет под именем с точками; при записи точки превращаются в слэши — правило надо документировать | [data.md](data.md#d12-save2js-и-namespace) |
-| D15 | data | JSDoc `writeByString` описывает полный путь, а реализация считает строку родительским путём | [data.md](data.md#d15-jsdoc-writebystring-противоречит-реализации) |
-| H4 | hooks | `execSync` со склеенной командой: пробел в имени файла хука ломает запуск | [hooks.md](hooks.md#h4-хуки-и-кириллицапробелы-в-путях) |
-| J1 | js-api | в `window.Mukha` есть `relPath`/`absPath`/`relTo`/`retrieveLib`/`registerData`, которых нет в документации | [js-api.md](js-api.md#j1-состав-windowmukha) |
-| J3 | js-api | `getData` асинхронный, при отсутствии данных отвергается **через 10 секунд**; namespace по умолчанию `datasets` | [js-api.md](js-api.md#j3-getdata-и-namespace-по-умолчанию) |
-| J4 | js-api | данные больше 64 KiB только логируются и всё равно встраиваются в страницу | [js-api.md](js-api.md#j4-большие-инжекты--только-предупреждение) |
-| J5 | js-api | `_rmc` — устаревший алиас `_pocb`, шумит в консоль | [js-api.md](js-api.md#j5-_rmc--устаревший-алиас) |
-| K1 | components | props длиннее 300 символов сохраняются только при `js_api: true`; без него компонент рендерится, но не гидратируется | [components.md](components.md#k1-props-длиннее-300-символов-и-зависимость-от-js_api) |
-| L4 | lister | `tags()` фильтрует по неявному полю `tag`, которое ставит только `makeTags` | [lister.md](lister.md#l4-tags-фильтрует-по-несуществующему-полю) |
-| L5 | lister | кеш `getByMeta`/`getAllByMeta` хранит `null` как «не найдено», но `null` falsy → кеш не работает, перебор каждый раз | [lister.md](lister.md#l5-getbymetagetallbymeta-кешируют-null-под-ключом-val) |
-| S3 | search | в бандл встроены только `ru` и `zh`; остальные 28 языков — вручную | [search.md](search.md#s3-языковые-файлы-три-встроенных-остальные--вручную) |
-| S4 | search | `search_lang: ["en"]` и пустой массив ведут себя как отсутствие опции | [search.md](search.md#s4-search_lang-en-и-пустой-массив-ведут-себя-одинаково) |
-| S5 | search | индекс исключает `virtual`, но включает физические страницы тегов | [search.md](search.md#s5-индекс-включает-virtual-страницы-нет--но-включает-теги) |
-| T4 | templates | двойной `splitToPages`: в первом проходе — предупреждение, во втором — молча `() => {}` | [templates.md](templates.md#t4-splittopages-вызывается-дважды--только-предупреждение) |
-| T5 | templates | «Orphaned html» срабатывает для всех страниц, сгенерированных из данных с `html:` | [templates.md](templates.md#t5-html-у-страниц-из-данных-и-orphaned-html) |
-| T7 | templates | `postprocess` идёт до `injectPageData` — ссылки в JSON-данных не преобразуются | [templates.md](templates.md#t7-порядок-постобработки-и-умные-ссылки-внутри-компонентов) |
-| T9 | templates | синтаксис вставок выполняется внутри fenced code blocks — пример в документации превращается в маркер | [templates.md](templates.md#t9-синтаксис-вставок-срабатывает-внутри-fenced-code-blocks) |
+| H4 | `mukha-o9p.1` | пути хуков с пробелами/кириллицей | [hooks.md](hooks.md#h4-хуки-и-кириллицапробелы-в-путях) |
+| D12 | `mukha-o9p.2` | `save2js` и namespace с точками | [data.md](data.md#d12-save2js-и-namespace) |
+| J1 | `mukha-o9p.3` | недокументированные методы `window.Mukha` | [js-api.md](js-api.md#j1-состав-windowmukha) |
+| J3 | `mukha-o9p.4` | `getData`: асинхронность и namespace | [js-api.md](js-api.md#j3-getdata-и-namespace-по-умолчанию) |
+| J4 | `mukha-o9p.5` | данные больше 64 KiB | [js-api.md](js-api.md#j4-большие-инжекты--только-предупреждение) |
+| J5 | `mukha-o9p.6` | устаревший алиас `_rmc` | [js-api.md](js-api.md#j5-_rmc--устаревший-алиас) |
+| K1 | `mukha-o9p.7` | props >300 и зависимость от `js_api` | [components.md](components.md#k1-props-длиннее-300-символов-и-зависимость-от-js_api) |
+| L4 | `mukha-o9p.8` | `tags()` и неявное поле `tag` | [lister.md](lister.md#l4-tags-фильтрует-по-несуществующему-полю) |
+| L5 | `mukha-o9p.9` | кеш `getByMeta`/`getAllByMeta` для `null` | [lister.md](lister.md#l5-getbymetagetallbymeta-кешируют-null-под-ключом-val) |
+| S3 | `mukha-o9p.10` | языковые файлы поиска | [search.md](search.md#s3-языковые-файлы-три-встроенных-остальные--вручную) |
+| S4 | `mukha-o9p.11` | `search_lang: ["en"]` и пустой массив | [search.md](search.md#s4-search_lang-en-и-пустой-массив-ведут-себя-одинаково) |
+| S5 | `mukha-o9p.12` | страницы тегов в поисковом индексе | [search.md](search.md#s5-индекс-включает-virtual-страницы-нет--но-включает-теги) |
+| T4 | `mukha-o9p.13` | двойной вызов `splitToPages` | [templates.md](templates.md#t4-splittopages-вызывается-дважды--только-предупреждение) |
+| T5 | `mukha-o9p.14` | «Orphaned html» у страниц из данных | [templates.md](templates.md#t5-html-у-страниц-из-данных-и-orphaned-html) |
+| T7 | `mukha-o9p.15` | постобработка ссылок в JSON-данных | [templates.md](templates.md#t7-порядок-постобработки-и-умные-ссылки-внутри-компонентов) |
+| T9 | `mukha-o9p.16` | шаблонизатор внутри fenced/inline-кода | [templates.md](templates.md#t9-синтаксис-вставок-срабатывает-внутри-fenced-code-blocks) |
+| X3 | `mukha-o9p.17` | мёртвый импорт `componentSingle` | [tooling.md](tooling.md#x3-мёртвый-импорт-componentsingle) |
+| X9 | `mukha-o9p.18` | атрибут `data-do-rehydrate` не читается | [components.md](components.md#x9-атрибут-data-do-rehydrate-не-используется) |
 
-## 🔵 Косметика / внутренняя чистота
+## Проверено при миграции: задачи не нужны
 
-| # | Модуль | Что | Файл |
-|---|---|---|---|
-| X1 | tooling | `dist/mukha.js` устарел относительно `src/` — компоненты в нём ведут себя иначе | [tooling.md](tooling.md#x1-distmukhajs-устарел-относительно-src) |
-| X3 | tooling | `componentSingle` импортируется в `templates.js:5`, но не экспортируется из `components-njk.js` | [tooling.md](tooling.md#x3-мёртвый-импорт-componentsingle) |
-| X7 | tooling | `__tests__/util.test.mjs` — черновик; автотесты теперь есть в `tests/`, но `postprocess` и CLI не покрыты | [tooling.md](tooling.md#x7-__tests__utiltestmjs--не-тест) |
-| X9 | components | `data-do-rehydrate="true"` ставится, но клиентом не читается | [components.md](components.md#x9-атрибут-data-do-rehydrate-не-используется) |
+- **D6** (длины хешей и `short`) — документация согласована с кодом: 21–22
+  символа по умолчанию, ≈43 с `long`. Отдельного `short` в документации нет.
+- **D15** (JSDoc `writeByString`) — описание в `src/lib/util/data.js`
+  приведено к фактическому контракту: `str` — путь к родителю, `key` —
+  последний ключ.
+- **X1** (`dist/mukha.js` устарел) — это правило окружения: `dist/` в
+  `.gitignore`, его собирают перед проверкой. Отдельная задача не нужна.
+- **X7** (`__tests__/util.test.mjs` — черновик) — каталог `__tests__/` в
+  `.gitignore`; рабочие автотесты лежат в `tests/`. Задача не нужна.
 
 ## Проверено, не баг
-
-Результаты проверки, которые важно не перепроверять заново:
 
 | # | Модуль | Что проверено | Файл |
 |---|---|---|---|

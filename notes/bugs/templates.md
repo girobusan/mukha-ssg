@@ -1,5 +1,9 @@
 # Баги: `src/lib/templates.js`, `src/lib/preprocess.js`, `src/lib/postprocess.js`
 
+> **Исторический аудит.** Актуальные задачи и статусы — в Beads
+> (`bd ready`, `bd list`, `bd show`). Старые ID и задачи Beads — в
+> [00-index.md](00-index.md).
+
 ## T4. `splitToPages` вызывается дважды — только предупреждение
 
 **Приоритет:** 🟡 | **Проверено:** ✅
