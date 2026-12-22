@@ -35,7 +35,8 @@
     "watch_site": "cd site_tpl ; mukha-ssg -w",
     "build_site": "npm run prebuild && npm run build && node dist/mukha.js -o docs",
     "dist": "node scripts/makedist.mjs",
-    "postbuild": "node scripts/postbuild.mjs"
+    "postbuild": "node scripts/postbuild.mjs",
+    "bd-ui": "bdui start --open"
   },
   "babel": {
     "plugins": [
