@@ -1,7 +1,10 @@
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
 
-const { validateSiteConfigPaths } = require("../.test-build/source.cjs");
+const {
+  validateSiteConfigPaths,
+  validateThemeName,
+} = require("../.test-build/source.cjs");
 
 test("site config accepts root-relative paths and omitted values", () => {
   assert.deepEqual(
@@ -52,4 +55,15 @@ test("site config reports non-string path values", () => {
 
   assert.equal(errors.length, 1);
   assert.match(errors[0], /tags_dir/);
+});
+
+test("theme name accepts a directory name under config/themes", () => {
+  assert.deepEqual(validateThemeName("folio"), []);
+  assert.deepEqual(validateThemeName("my-theme_2"), []);
+});
+
+test("theme name rejects empty values and path separators", () => {
+  for (const name of ["", "   ", ".", "..", "../folio", "a/b", "a\\b", null, 42]) {
+    assert.equal(validateThemeName(name).length, 1, JSON.stringify(name));
+  }
 });

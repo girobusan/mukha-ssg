@@ -16,6 +16,24 @@ export function isRootRelativePath(value) {
   return typeof value === "string" && value.startsWith("/");
 }
 
+export function validateThemeName(theme) {
+  if (typeof theme !== "string" || theme.trim() === "") {
+    return [
+      `Theme must be a non-empty directory name (got ${JSON.stringify(
+        theme,
+      )})`,
+    ];
+  }
+  if (theme === "." || theme === ".." || /[\\/\0]/.test(theme)) {
+    return [
+      `Theme name must be a directory name under config/themes without path separators (got ${JSON.stringify(
+        theme,
+      )})`,
+    ];
+  }
+  return [];
+}
+
 export function validateSiteConfigPaths(config) {
   if (!config || typeof config !== "object") return [];
   const errors = [];

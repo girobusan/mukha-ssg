@@ -52,4 +52,5 @@ export {
 export {
   isRootRelativePath,
   validateSiteConfigPaths,
+  validateThemeName,
 } from "../src/lib/config";

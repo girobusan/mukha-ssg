@@ -96,6 +96,13 @@
     ru: "После успешной сборки сохраняет список выходных файлов в указанный файл"
     en: "After a successful build, saves the list of output files to the specified file"
 
+- short: ""
+  long: "--theme"
+  value: "name"
+  description:
+    ru: "На время запуска использует указанную тему из config/themes вместо theme из site.yaml; файл конфигурации не изменяется, работает и в режиме watch"
+    en: "Uses the specified theme from config/themes instead of theme from site.yaml for this run; the configuration file is not changed, works in watch mode too"
+
 - short: "-l"
   long: "--loglevel"
   value: "string"

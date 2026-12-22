@@ -27,13 +27,14 @@ function safePath(baseDir, requestedPath, absolute = true) {
   return absolute ? absoluteRequested : requestedPath; //
 }
 
-function createServer(port, in_dir, out_dir, config, cleanup) {
+function createServer(port, in_dir, out_dir, config, cleanup, theme) {
   var myPort = port; //await getFreePort(port);
   const memoryRenderer = createMemoryRenderer(
     in_dir,
     out_dir,
     cleanup,
     config.safe_mode,
+    theme,
   );
   const watcher = startWatcher(
     watchPaths.map((p) => path.join(in_dir, p)),
@@ -240,7 +241,7 @@ function createServer(port, in_dir, out_dir, config, cleanup) {
   };
 }
 
-export function backend({ in_dir, out_dir, port, cleanup, config }) {
-  let server = createServer(port, in_dir, out_dir, config, cleanup);
+export function backend({ in_dir, out_dir, port, cleanup, config, theme }) {
+  let server = createServer(port, in_dir, out_dir, config, cleanup, theme);
   return server;
 }

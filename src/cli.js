@@ -11,7 +11,7 @@ import { execHooks } from "./lib/hooks";
 import { makeSiteAt } from "./lib/make_site";
 import { checkSafeEditor } from "./lib/util/mukha";
 import { parsePort } from "./lib/util/port";
-import { validateSiteConfigPaths } from "./lib/config";
+import { validateSiteConfigPaths, validateThemeName } from "./lib/config";
 
 const yaml = require("js-yaml");
 //
@@ -35,6 +35,12 @@ const cliOptions = {
     short: "o",
     arg: "<dir>",
     description: "Output directory (default: ./static)",
+  },
+  theme: {
+    type: "string",
+    arg: "<name>",
+    description:
+      "Use this theme from config/themes for this run instead of the theme in site.yaml",
   },
   safe: {
     type: "boolean",
@@ -159,6 +165,41 @@ function normalizeArgs(argv) {
   return normalized;
 }
 
+const themeTemplateRx = /\.(njk|html|htm|nunjucks)$/i;
+
+function checkTheme(inputDir, theme) {
+  const nameErrors = validateThemeName(theme);
+  if (nameErrors.length > 0) return nameErrors;
+  const templatesPath = path.join(
+    inputDir,
+    "config",
+    "themes",
+    theme,
+    "templates",
+  );
+  let entries;
+  try {
+    entries = fs.readdirSync(templatesPath, {
+      recursive: true,
+      withFileTypes: true,
+    });
+  } catch (e) {
+    if (e.code === "ENOENT" || e.code === "ENOTDIR") {
+      return [
+        `Theme "${theme}" was not found: no templates at ${templatesPath}`,
+      ];
+    }
+    return [`Can not read theme "${theme}": ${e.message}`];
+  }
+  const hasTemplates = entries.some(
+    (entry) => entry.isFile() && themeTemplateRx.test(entry.name),
+  );
+  if (!hasTemplates) {
+    return [`Theme "${theme}" has no template files at ${templatesPath}`];
+  }
+  return [];
+}
+
 function getHelpText() {
   const optionLines = Object.entries(cliOptions).map(([name, option]) => {
     let flags = option.short ? `-${option.short}, ` : "";
@@ -205,8 +246,11 @@ if (params.values.version) {
   console.log(VERSION);
   process.exit(0);
 }
-if (new_site && (dry_run || params.values.manifest)) {
-  console.error("Can not use --dry-run or --manifest with --new.");
+if (
+  new_site &&
+  (dry_run || params.values.manifest || params.values.theme !== undefined)
+) {
+  console.error("Can not use --dry-run, --manifest or --theme with --new.");
   process.exit(1);
 }
 if (new_site) {
@@ -251,6 +295,15 @@ if (configErrors.length > 0) {
   log.error("Invalid site config. Exiting.");
   configErrors.forEach((message) => log.error(" -", message));
   process.exit(1);
+}
+if (params.values.theme !== undefined) {
+  const themeErrors = checkTheme(input_dir, params.values.theme);
+  if (themeErrors.length > 0) {
+    log.error("Invalid theme. Exiting.");
+    themeErrors.forEach((message) => log.error(" -", message));
+    process.exit(1);
+  }
+  Conf.theme = params.values.theme;
 }
 //
 Conf.safe_mode = params.values.safe;
@@ -331,6 +384,7 @@ if (params.values.watch) {
     port: port,
     cleanup: params.values.cleanup,
     config: Conf,
+    theme: params.values.theme,
   });
   log.info("Watch mode on.");
   watch_b.run();

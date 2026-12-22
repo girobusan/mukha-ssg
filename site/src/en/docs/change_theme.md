@@ -50,8 +50,18 @@ theme: notepad
 
 Now you can run Mukha in preview mode or generate static files — the new theme should be applied.
 
+## Quickly Previewing Another Theme
+
+To preview the site in another theme without editing the configuration, pass its name with `--theme`:
+
+```shell
+mukha-ssg --theme notepad
+mukha-ssg -w --theme notepad
+```
+
+The option overrides `theme` from `site.yaml` for the current run only, including preview mode. The configuration file itself is not changed. If the theme is not present in `config/themes`, the build fails with an error.
+
 ## If something went wrong
 
 - Check the directory names; they might be case-sensitive (on Mac and Linux).
 - Read the error messages (it's better to run static generation for this, as some errors are not displayed in preview mode).
-

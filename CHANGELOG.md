@@ -19,6 +19,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `-h` / `--help` option with descriptions for every CLI flag.
 - Non-interactive site creation from the bundled template with `-n` / `--new`;
   an optional target directory can be given (`mukha -n my-site`).
+- `--theme <name>` command line option to use a theme from `config/themes`
+  for the current build or preview session without editing `site.yaml`.
 
 ### Changed
 

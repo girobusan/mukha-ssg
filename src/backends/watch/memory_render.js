@@ -19,7 +19,7 @@ const errorDoc = (e, p) => {
   };
 };
 
-function loadConfig(in_dir, timed) {
+function loadConfig(in_dir, overrides = {}) {
   let Config;
   try {
     Config = yaml.load(
@@ -37,15 +37,18 @@ function loadConfig(in_dir, timed) {
     configErrors.forEach((message) => log.error(" -", message));
     process.exit(1);
   }
-  if (timed) {
-    Config.timed = timed;
+  if (overrides.timed) {
+    Config.timed = overrides.timed;
+  }
+  if (overrides.theme !== undefined) {
+    Config.theme = overrides.theme;
   }
   return Config;
 }
 
-export function createMemoryRenderer(in_dir, out_dir, cleanup, nohooks) {
+export function createMemoryRenderer(in_dir, out_dir, cleanup, nohooks, theme) {
   const eventBus = new EventEmitter();
-  var config = loadConfig(in_dir);
+  var config = loadConfig(in_dir, { theme });
   var inProcess = false;
   var currentError = null;
   var cache = {};
@@ -98,7 +101,8 @@ export function createMemoryRenderer(in_dir, out_dir, cleanup, nohooks) {
     on: (evt, fn) => eventBus.on(evt, fn),
     ready: () => !inProcess,
     run: () => {
-      ((core = core.changeConfigFile(loadConfig(in_dir))), (inProcess = true));
+      core = core.changeConfigFile(loadConfig(in_dir, { theme }));
+      inProcess = true;
       pendingCache = {};
       try {
         core.run();

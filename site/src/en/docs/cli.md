@@ -30,6 +30,7 @@ Additionally, you can use command line keys:
 | — | --no-strict | — | Disables strict mode even if `site.yaml` has `strict: true` |
 | — | --dry-run | — | Checks the build in strict mode without writing output files. Hooks and `cleanup` are skipped |
 | — | --manifest | file | After a successful build, saves the list of output files to the specified file |
+| — | --theme | theme name | Uses the specified theme from `config/themes` instead of `theme` from `site.yaml` for this run. The configuration file is not changed; works in `--watch` mode too |
 </small>
 
 ## Examples
