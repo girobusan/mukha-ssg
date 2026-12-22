@@ -34,6 +34,7 @@
     "watch_prebuild": "npx webpack -c prebuild.config.js --mode development",
     "watch_site": "cd site_tpl ; mukha-ssg -w",
     "build_site": "npm run prebuild && npm run build && node dist/mukha.js -o docs",
+    "build_llms": "node scripts/build_llms.mjs",
     "dist": "node scripts/makedist.mjs",
     "postbuild": "node scripts/postbuild.mjs",
     "bd-ui": "bdui start --open"
@@ -84,6 +85,8 @@
     "preact-render-to-string": "^6.7.0",
     "punycode": "^2.3.1",
     "terser-webpack-plugin": "^5.3.14",
+    "turndown": "^7.2.5",
+    "turndown-plugin-gfm": "^1.0.2",
     "unidecode": "^1.1.0",
     "webpack": "^5.72.0",
     "webpack-cli": "^4.9.2",
