@@ -19,6 +19,9 @@
     "mukha-ssg": "dist/mukha.js",
     "mukha": "dist/mukha.js"
   },
+  "engines": {
+    "node": ">=22"
+  },
   "files": [
     "dist/mukha.js",
     "dist/oss-licenses.json",
