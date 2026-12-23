@@ -30,19 +30,43 @@ The page object represents a page on the site. The following fields are availabl
 
 ## Metadata (page.meta)
 
-Any additional fields can be specified in the metadata,
-for example, page or group identifiers.
-
-Here is a list of fields that are used (reserved) by Mukha:
+Any additional fields can be specified in the metadata, not only the ones in
+this list. The fields below are processed by Mukha itself:
 
 - `title` — title, mandatory field
-- `date` — date, entered in the format YYYY.MM.DD HH:SS, replaced with a Date object
+- `date` — page date. The recommended format is `YYYY.MM.DD HH:MM` (the time can
+  be omitted; ISO 8601 also works). The string is parsed with `Date.parse`; if
+  that fails, consecutive digits are read as year, month, day, hours, minutes,
+  seconds. Other orders, such as `DD.MM.YYYY`, produce an incorrect date. In
+  templates it is a `Date` object; if no date is specified, `1970-01-01` is used.
 - `tags` — list of tags separated by commas, converted into a list of tag pages.
-- `image` — image for the page, if not defined, Mukha will try to find the first image in the text
-- `excerpt` — excerpt, if not defined, it may be filled with the first paragraph of the text
+- `image` — page image. If the field is not set or is empty, the first root-relative
+  path (`/…`) in the source text (Markdown or HTML) with one of the extensions
+  `.jpg`, `.jpeg`, `.png`, `.gif`, `.webm`, or `.svg` is used. Relative paths and
+  external URLs are not detected automatically.
+- `excerpt` — excerpt. If the field is absent, the first HTML paragraph is placed
+  into it automatically after the page is rendered; if the field is set (even to
+  an empty string), its value is used.
 - `draft` — if true, the file is skipped during processing **always**, regardless of the
   `-t` flag (the flag only affects future dates). Handy for unfinished pages.
 - `keywords` — additional keywords for embedded search, optional
+
+### Custom fields and theme fields
+
+Any metadata field is available in templates as `page.meta.<name>` or
+`meta.<name>`. Mukha does not process these fields: you can use them for your own
+sorting, grouping, conditions and layout choices.
+
+For example, the `basic` and `folio` themes shipped with the documentation site
+use the following fields:
+
+- `order` — order of child pages in a list; the themes sort it as a string;
+- `menuitem` — order of primary menu items; sorted as a number;
+- `hide_list` — if `true`, the list of subpages is not shown on an index page;
+- `taglist` — if `true`, the `basic` theme shows the list of tags.
+
+This is only an example: the fields are not reserved, and your own templates can
+define and process any other metadata fields they need.
 
 ### Metadata for "smart" links
 
