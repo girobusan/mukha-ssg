@@ -7,7 +7,7 @@ import { relative, resolveAbsPath } from "./frontend/web-path-ops.js";
 import { attachResource as AR } from "./frontend/attach-resource.js";
 import { createPromisingLoader, _pocb } from "./frontend/pack-loader.js";
 
-(async function () {
+(async function() {
   if (window.Mukha) {
     return;
   } // dont
@@ -105,20 +105,16 @@ import { createPromisingLoader, _pocb } from "./frontend/pack-loader.js";
     attachScript: (...args) => {
       return attachResource(...args);
     },
-    getLocalData: function (name, ns) {
+    getLocalData: function(name, ns) {
       return getPageData(name, ns);
     },
     // THINK:
-    getData: function (name, ns) {
+    getData: function(name, ns) {
       let nspace = ns ? ns : "datasets";
       return getData(name, nspace);
     },
     retrieveLib: retrieveLib,
     // register module container function
-    _rmc: (...args) => {
-      console.warn("_rmc must be changed to _pocb since september!");
-      _pocb(...args);
-    }, //registerModuleFn, //
     _pocb: _pocb, //registerModuleFn, //
     // THINK: ↓ not required ↓
     require: webRequire,
