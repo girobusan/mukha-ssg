@@ -31,8 +31,9 @@
     "dist/api/"
   ],
   "scripts": {
-    "test": "npm run test:build && node --enable-source-maps --test \"tests/*.test.cjs\"",
+    "test": "npm run prebuild && npm run test:build && node --enable-source-maps --test \"tests/*.test.cjs\"",
     "test:build": "webpack --config webpack.test.config.js",
+    "check": "node scripts/check.mjs",
     "build": "npx webpack --mode production",
     "watch": "npm run prebuild ; npx webpack --mode development",
     "searcher": "npx webpack -c searcher.config.js --mode production",

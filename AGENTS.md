@@ -113,7 +113,7 @@ node test/mukha.js -i test/site -o /tmp/testbuild -S -l info
 `src/lib/js_api/client.js` запускайте `npm run prebuild`, затем `npm run build`
 (или сразу `npm run build`, который выполнит prebuild сам).
 
-Собрать сайт документации так же, как это делает CI:
+Собрать сайт документации вручную:
 
 ```bash
 npm run build_site    # prebuild → build → node dist/mukha.js -o docs
@@ -121,13 +121,17 @@ npm run build_site    # prebuild → build → node dist/mukha.js -o docs
 
 `docs/` в `.gitignore`; собранный сайт публикуется workflow
 [`.github/workflows/docs.yml`](.github/workflows/docs.yml) на GitHub Pages
-при пуше в `master`. Локальное имя `mukha` может указывать на устаревший
-глобальный бандл — скрипт поэтому вызывает `dist/mukha.js` напрямую.
+при пуше в `master`. Перед upload/deploy workflow запускает `npm run check`:
+если проверка упала, публикация не происходит. Локальное имя `mukha` может
+указывать на устаревший глобальный бандл — скрипт поэтому вызывает
+`dist/mukha.js` напрямую.
 
 ### Автотесты
 
 `npm test` собирает исходники для тестов через
 [`webpack.test.config.js`](webpack.test.config.js) и запускает `node:test`.
+Сам `npm test` сначала вызывает `npm run prebuild`: тестовый бандл через
+`data.js` требует сгенерированный JS API client, которого нет в чистом клоне.
 Новых зависимостей нет. Первая партия покрывает чистые функции и табличные
 преобразования (`util/data`, `util/text`, `util/port`, извлечение
 frontmatter, сортировки, `data_transform`) и `lister` на синтетических
@@ -151,6 +155,14 @@ frontmatter, сортировки, `data_transform`) и `lister` на синте
 - **Не считать `npm test` заменой сборке.** Автотесты пока не запускают CLI,
   не собирают `site/` и не проверяют watch. Изменения в этих частях по-прежнему
   проверяйте ручной сборкой с `-S`.
+
+### Полная проверка
+
+`npm run check` запускает тесты, собирает production-бандл, строит `site/` в
+`docs/` в строгом режиме с очисткой и проверяет ключевые страницы, затем
+создаёт новый сайт из шаблона во временном каталоге и собирает его. Каталог
+удаляется после проверки. Этой командой проверяйте изменения перед
+публикацией документации; CI запускает её перед upload/deploy.
 
 ## Документация
 
