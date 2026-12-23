@@ -138,6 +138,92 @@ test("metadata lookup normalizes strings and numbers", () => {
   assert.equal(lister.getByMeta("category", "missing"), null);
 });
 
+test("getByMeta caches misses and hits", () => {
+  let reads = 0;
+  const meta = { title: "Post" };
+  Object.defineProperty(meta, "missing", {
+    get() {
+      reads++;
+      return undefined;
+    },
+  });
+  Object.defineProperty(meta, "category", {
+    get() {
+      reads++;
+      return "news";
+    },
+  });
+  const lister = makeLister([makePage("/post.html", meta)]);
+
+  assert.equal(lister.getByMeta("missing", "x"), null);
+  const afterMiss = reads;
+  assert.equal(lister.getByMeta("missing", "x"), null);
+  assert.equal(reads, afterMiss);
+
+  const post = lister.getByMeta("category", "news");
+  assert.equal(post.file.path, "/post.html");
+  const afterHit = reads;
+  assert.equal(lister.getByMeta("category", "news"), post);
+  assert.equal(reads, afterHit);
+});
+
+test("getAllByMeta caches misses and hits", () => {
+  let reads = 0;
+  const meta = { title: "Post" };
+  Object.defineProperty(meta, "missing", {
+    get() {
+      reads++;
+      return undefined;
+    },
+  });
+  const lister = makeLister([
+    makePage("/post.html", meta),
+    makePage("/other.html", { title: "Other", category: "news" }),
+  ]);
+
+  assert.equal(lister.getAllByMeta("missing", "x"), null);
+  const afterMiss = reads;
+  assert.equal(lister.getAllByMeta("missing", "x"), null);
+  assert.equal(reads, afterMiss);
+
+  const found = lister.getAllByMeta("category", "news");
+  assert.deepEqual(pagePaths(found), ["/other.html"]);
+  assert.equal(lister.getAllByMeta("category", "news"), found);
+});
+
+test("metadata cache keys follow metaEquals normalization", () => {
+  let reads = 0;
+  const meta = {};
+  Object.defineProperty(meta, "num", {
+    get() {
+      reads++;
+      return 10;
+    },
+  });
+  const lister = makeLister([makePage("/post.html", meta)]);
+
+  const post = lister.getByMeta("num", 10);
+  assert.equal(post.file.path, "/post.html");
+  assert.equal(lister.getByMeta("num", "10"), post);
+  assert.equal(reads, 1);
+
+  assert.equal(lister.getByMeta("other", 5), null);
+  assert.equal(lister.getByMeta("other", "5"), null);
+  assert.equal(lister.getAllByMeta("other", 5), null);
+  assert.equal(lister.getAllByMeta("other", "5"), null);
+});
+
+test("metadata lookups do not read Object.prototype keys", () => {
+  const lister = makeFixture();
+
+  assert.equal(lister.getByMeta("category", "constructor"), null);
+  assert.equal(lister.getByMeta("category", "__proto__"), null);
+  assert.equal(lister.getAllByMeta("category", "constructor"), null);
+  assert.equal(lister.getAllByMeta("category", "__proto__"), null);
+  assert.equal(lister.getByMeta("constructor", "x"), null);
+  assert.equal(lister.getAllByMeta("__proto__", "x"), null);
+});
+
 test("excludeByMeta, getAllByMeta, and getAllWithMeta filter pages", () => {
   const lister = makeFixture();
 

@@ -130,8 +130,8 @@ const isUnderDir = (filePath, base) => {
  * */
 export function makeLister(pageList) {
   let tags; // = lst.filter((f) => f.tag);
-  const byMeta = {};
-  const allByMeta = {};
+  const byMeta = new Map();
+  const allByMeta = new Map();
   const allWithMeta = {};
   const allFiles = {};
   const byPath = pageList.reduce((a, p) => {
@@ -204,15 +204,20 @@ export function makeLister(pageList) {
     },
     getByMeta: (name, val) => {
       // console.log(`"${name}":"${val}"`);
-      if (byMeta[name] && byMeta[name][val]) {
-        return byMeta[name][val];
+      let cache = byMeta.get(name);
+      if (!cache) {
+        cache = new Map();
+        byMeta.set(name, cache);
       }
-      if (!byMeta[name]) {
-        byMeta[name] = {};
+      // Matches metaEquals() string comparison, and keeps null as a cached miss.
+      const key = String(val).trim();
+      if (cache.has(key)) {
+        return cache.get(key);
       }
-      let r = pageList.filter((f) => metaEquals(f.meta[name], val));
-      byMeta[name][val] = r.length === 0 ? null : r[0];
-      return byMeta[name][val];
+      const r = pageList.filter((f) => metaEquals(f.meta[name], val));
+      const res = r.length === 0 ? null : r[0];
+      cache.set(key, res);
+      return res;
     },
     excludeByMeta: (name, val) => {
       let r = pageList.filter((f) => !metaEquals(f.meta[name], val));
@@ -221,15 +226,20 @@ export function makeLister(pageList) {
 
     getAllByMeta: (name, val) => {
       // console.log(`"${name}":"${val}"`);
-      if (allByMeta[name] && allByMeta[name][val]) {
-        return allByMeta[name][val];
+      let cache = allByMeta.get(name);
+      if (!cache) {
+        cache = new Map();
+        allByMeta.set(name, cache);
       }
-      if (!allByMeta[name]) {
-        allByMeta[name] = {};
+      // Matches metaEquals() string comparison, and keeps null as a cached miss.
+      const key = String(val).trim();
+      if (cache.has(key)) {
+        return cache.get(key);
       }
-      let r = pageList.filter((f) => metaEquals(f.meta[name], val));
-      allByMeta[name][val] = r.length === 0 ? null : makeLister(r);
-      return allByMeta[name][val];
+      const r = pageList.filter((f) => metaEquals(f.meta[name], val));
+      const res = r.length === 0 ? null : makeLister(r);
+      cache.set(key, res);
+      return res;
     },
     getAllWithMeta: (name) => {
       if (allWithMeta[name]) return allWithMeta[name];
