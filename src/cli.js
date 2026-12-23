@@ -306,7 +306,9 @@ if (params.values.theme !== undefined) {
   Conf.theme = params.values.theme;
 }
 //
-Conf.safe_mode = params.values.safe;
+if (params.values.safe !== undefined) {
+  Conf.safe_mode = params.values.safe;
+}
 
 let strict = false;
 if (typeof Conf.strict === "boolean") {
@@ -365,13 +367,13 @@ if (Conf.edit_cmd) {
 
 // `before`
 if (dry_run) {
-  if (!params.values.safe) {
+  if (!Conf.safe_mode) {
     log.warn("Dry run: before and after hooks are skipped.");
   }
   if (params.values.cleanup) {
     log.warn("Dry run: cleanup is skipped.");
   }
-} else if (!params.values.safe) {
+} else if (!Conf.safe_mode) {
   execHooks("before", input_dir, "Before hooks");
 }
 if (params.values.watch) {
