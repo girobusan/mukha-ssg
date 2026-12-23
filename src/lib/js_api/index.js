@@ -89,6 +89,7 @@ function testTable(d, dataid) {
 }
 
 export function saveGlobalData4JS(ns, dname, dset) {
+  log.debug("Will save global data: ", ns + "." + dname);
   // console.log("saving", ns + "." + dname);
   if (!dset) {
     log.warn("Attempt to save empty dataset:", ns, dname);
