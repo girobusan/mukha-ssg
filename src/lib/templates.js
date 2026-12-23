@@ -13,7 +13,11 @@ import { addNumber, niceDate, getFirstPara } from "./util/text";
 import { generate as makePaginationSeq } from "./pagination/pagination";
 import postprocess from "./postprocess";
 import { indexAll } from "./search";
-import { saveLocalData2FrontEnd, injectPageData } from "./js_api";
+import {
+  saveLocalData2FrontEnd,
+  saveGlobalData4JS,
+  injectPageData,
+} from "./js_api";
 import { injectCSS } from "./components";
 import { getLogger } from "./logging";
 import { reportError, reportWarning, hasErrorsFor } from "./diagnostics";
@@ -136,6 +140,8 @@ export function renderAndSave(fullLister, config, templates, writeFn, data) {
         saveLocalData2FrontEnd(page.file.path, "page", name, dt),
       saveData: (name, dt) =>
         saveLocalData2FrontEnd(page.file.path, "page", name, dt),
+      saveGlobalData: (name, dt, ns = "user") =>
+        saveGlobalData4JS(ns, name, dt),
       util: {
         niceDate: niceDate,
         dateFormat: (dt, fmt, opts) => dateFormat(dt, fmt, opts),
