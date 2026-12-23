@@ -93,15 +93,17 @@
 
 - method: getBreadcrumbs
   params: string|Page, number
-  description: Возвращает "хлебные крошки", директории без индексных файлов пропускаются. Второй параметр определяет, сколько директорий пропустить
-  description_en: Returns breadcrumbs, directories without index files are skipped. The second parameter defines how many directories to skip
+  description: |-
+    Возвращает "хлебные крошки" страницы: индексные страницы от корня сайта вниз по иерархии. Сама страница в список не входит, директории без индексных файлов пропускаются. Параметр skip отбрасывает указанное число элементов с начала готового списка (сверху, от корня сайта): при skip=0 (по умолчанию) первым идёт главная страница сайта (/index.html), при skip=1 — следующий уровень иерархии. Например, для страницы /blog/note.html (исходник /blog/note.md), если существуют /index.html и /blog/index.html, при skip=0 метод вернёт [/index.html, /blog/index.html], а при skip=1 — [/blog/index.html].
+  description_en: |-
+    Returns the page's breadcrumbs: index pages from the site root down through the hierarchy. The page itself is not included, and directories without index files are skipped. The skip parameter discards the given number of items from the beginning of the resulting list (from the root down): with skip=0 (the default), the first item is the site's home page (/index.html); with skip=1, it is the next level of the hierarchy. For example, for the page /blog/note.html (source /blog/note.md), if /index.html and /blog/index.html exist, skip=0 returns [/index.html, /blog/index.html], and skip=1 returns [/blog/index.html].
   params_desc:
     - ["page", "string", "Путь или объект page", "Path or page object"]
     - [
         "skip",
         "number",
-        "Количество пропускаемых директорий",
-        "Number of directories to skip",
+        "Сколько элементов пропустить с начала списка (от корня сайта вниз)",
+        "Number of items to skip from the beginning of the list (from the site root down)",
       ]
 
 # Стандартные методы массива

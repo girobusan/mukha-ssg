@@ -38,7 +38,7 @@ export const LISTER_TAG = Symbol.for("lister");
  * @property {function(string|Page):Lister} getNearFiles - returns all pages near the given path
  * @property {function(string|Page):Lister} getNearDirs - returns all dirs (index files) near the given path
  * @property {function(string|Page):Page} getParent - returns nearest index up the directory tree
- * @property {function(string|Page, number):Array<Page>} getBreadcrumbs - returns breadcrumbs, directories without index files are skipped. Second parameter defines how many dirs to skip
+ * @property {function(string|Page, number):Array<Page>} getBreadcrumbs - returns breadcrumbs, directories without index files are skipped. Second parameter defines how many leading breadcrumb items to skip (from the site root down)
  * @property {function():Array} unwrap - returns underlying array
  * @property {function(Array):Lister} replace - replaces content with new list
  * @property {Symbol.iterator} [Symbol.iterator] - iterator for the lister
