@@ -70,3 +70,17 @@ const myData = window.Mukha.getLocalData("myData");
 The `getLocalData()` function synchronously returns the data saved
 for the current page, or `null`/`undefined` if there is none. Local data from
 another page cannot be loaded.
+
+## Embedded data size
+
+Local data is embedded in the page HTML, so the page grows by the size of the
+serialized data (plus the surrounding `<script>` element). If the embedded data
+is larger than 64 KiB, the generator logs a warning (for example,
+`Big inject: 100 KiB in ...`) but still completes the build. The data remains
+in the page, and the page works as usual.
+
+This is a recommendation, not a hard limit: larger data is still embedded, and
+the page opens and works. For example, embedding a lot of data can be a
+deliberate choice for a local site. For large datasets shared by many pages, use
+global data via `save2js`: it is loaded separately instead of being embedded in
+every page.

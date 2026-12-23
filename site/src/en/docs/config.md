@@ -26,7 +26,8 @@ description: |-
 # Author
 author: "Incognito"
 
-# Site URL. Should not end with "/"
+# Site URL. Required when feeds are generated.
+# Should not end with "/"
 # If the site is located in a subdirectory,
 # it must be included in the URL.
 url: "https://example.site"
@@ -47,14 +48,14 @@ tags_dir: "/tags"
 # will be populated with a list of tags, sorted alphabetically.
 tags_page: "/tags/index.html"
 
-# RSS and Atom
+# RSS and Atom. Feeds are generated when at least one of
+# feed_length or rss_length is set.
 rss_uri: "/rss.xml"
 atom_uri: "/atom.xml"
 
 # Maximum number of articles in feeds.
-# If neither this nor the older rss_length is set,
-# the default limit is 20.
-# The old name rss_length is accepted as a synonym.
+# The old name rss_length is accepted as a synonym;
+# if both are set, feed_length is used.
 feed_length: 30
 rss_length: 30
 
@@ -83,6 +84,10 @@ search_lang: ["ru", "en"]
 # Does not affect draft: drafts are always skipped.
 timed: false
 
+# Disable before and after hooks (-S / --safe flag).
+# The command line flag takes priority over this value.
+safe_mode: false
+
 # Log level of the Java Script API in the browser (-L flag).
 # 1 - fatal, 2 - error, 3 - warn, 4 - info, 5 - debug.
 js_loglevel: 4
@@ -96,5 +101,11 @@ strict: false
 ```
 
 The `image`, `tags_dir`, `tags_page`, `rss_uri`, and `atom_uri` values are site-root paths and must start with `/`. A value without the leading `/` is a configuration error: the build stops with exit code 1 in any mode, regardless of strict.
+
+If omitted, `list_length` defaults to 20 and `tags_dir` defaults to `/tag`.
+
+`url` is required when feeds are generated. Feeds are generated when `feed_length` or `rss_length` is set; without `url`, the build fails.
+
+`safe_mode` disables the before and after hooks. The `-S` / `--safe` command-line flag enables safe mode for that run regardless of the config value; see [Command line usage](/+doc:cli_en).
 
 The `strict` key enables strict build mode. It is recommended for LLM agents and automated builds; see the [Strict mode](/+doc:strict_en) page for details.
