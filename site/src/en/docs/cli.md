@@ -12,25 +12,9 @@ Additionally, you can use command line keys:
 <small>
 | Short | Full | Value | Description |
 | ------- | ------------ | ----------------- | --------------------------------------------------------------------------------------------------- |
-| -v | --version | — | Outputs the Mukha version to the console |
-| -h | --help | — | Prints command line help and exits |
-| -i | --input | directory | Specifies the directory to take files from; defaults to the `site` directory in the current directory. |
-| -o | --output | directory | Path for the generated files; defaults to `static`. |
-| -t | --timed | — | If set, files with a date in the future will be skipped during generation. Does not affect `draft`: drafts are always skipped. |
-| -S | --safe | — | Turns off hooks |
-| -c | --cleanup | — | Cleans the output directory of unnecessary files **after** generation. |
-| -w | --watch | — | Enables development mode; more details below. |
-| -p | --port | port number `0`–`65535` | Port for the preview server, `4242` by default. `0` picks a free port right away. If the port is below `1024`, out of range or already taken, Mukha says so and uses `4242`; if that is taken too, any free port. The server listens on `localhost` only |
-| -n | --new | [directory] | Creates a new site from the built-in template. The directory may follow the flag; defaults to `mysite` |
-| -l | <nobr>--loglevel</nobr> | logging level | Amount of information output: `fatal`, `error`, `warn`, `info` (default) or `debug`. A number from 0 to 5 also works |
-| -L | <nobr>--js-loglevel</nobr> | logging level | The same for the Java Script API logs in the browser (developer console). Does not affect build output |
-| -C | --nocolor | — | Disables colours and emoji in the output. Useful for CI and terminals without Unicode support |
-| -b | --bw-text | — | Same as `-C`; an alternative name |
-| — | --strict | — | Enables strict mode: generation errors fail the build with exit code `1` and a detailed report. Not supported in watch mode yet |
-| — | --no-strict | — | Disables strict mode even if `site.yaml` has `strict: true` |
-| — | --dry-run | — | Checks the build in strict mode without writing output files. Hooks and `cleanup` are skipped |
-| — | --manifest | file | After a successful build, saves the list of output files to the specified file |
-| — | --theme | theme name | Uses the specified theme from `config/themes` instead of `theme` from `site.yaml` for this run. The configuration file is not changed; works in `--watch` mode too |
+{% for flag in data.datasets.api.cli %}
+| {{ flag.short or "—" }} | <nobr>{{ flag.long }}</nobr> | {{ flag.value.en or "—" }} | {{ flag.description.en }} |
+{% endfor %}
 </small>
 
 ## Examples

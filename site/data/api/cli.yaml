@@ -1,132 +1,170 @@
 - short: "-v"
   long: "--version"
-  value: ""
+  value:
+    ru: ""
+    en: ""
   description:
     ru: "Выведет в консоль версию Мухи"
     en: "Outputs the Mukha version to the console"
 
 - short: "-h"
   long: "--help"
-  value: ""
+  value:
+    ru: ""
+    en: ""
   description:
     ru: "Выведет справку по ключам запуска и завершит работу"
     en: "Prints command line help and exits"
 
 - short: "-i"
   long: "--input"
-  value: "string"
+  value:
+    ru: "директория"
+    en: "directory"
   description:
-    ru: "Указывает директорию, из которой брать файлы, по умолчанию — директория `site` в текущей директории"
-    en: "Specifies the directory to take files from, default is the `site` directory in the current directory"
+    ru: "Указывает директорию, из которой брать файлы, по умолчанию — директория `site` в текущей директории."
+    en: "Specifies the directory to take files from; defaults to the `site` directory in the current directory."
 
 - short: "-o"
   long: "--output"
-  value: "string"
+  value:
+    ru: "директория"
+    en: "directory"
   description:
-    ru: "Путь для сгенерированных файлов, по умолчанию — static"
-    en: "Path for generated files, default is static"
+    ru: "Путь для сгенерированных файлов, по умолчанию — `static`."
+    en: "Path for the generated files; defaults to `static`."
 
 - short: "-t"
   long: "--timed"
-  value: ""
+  value:
+    ru: ""
+    en: ""
   description:
-    ru: "Если установлен, то файлы, дата которых находится в будущем, будут пропущены при генерации. Не зависит от `draft`: черновики пропускаются всегда"
-    en: "If set, files with dates in the future will be skipped during generation. Independent of `draft`: drafts are always skipped"
+    ru: "Если установлен, то файлы, дата которых находится в будущем, будут пропущены при генерации. На `draft` не влияет: черновики пропускаются всегда."
+    en: "If set, files with a date in the future will be skipped during generation. Does not affect `draft`: drafts are always skipped."
 
 - short: "-S"
   long: "--safe"
-  value: ""
+  value:
+    ru: ""
+    en: ""
   description:
-    ru: "Отключает хуки before и after. Полезно для CI и для проверок, когда хуки не должны выполняться"
-    en: "Turns off the before and after hooks. Useful in CI and for experiments where hooks must not run"
+    ru: "Отключает хуки `before` и `after`. Полезно для CI и для проверок, когда хуки не должны выполняться."
+    en: "Turns off the `before` and `after` hooks. Useful in CI and for experiments where hooks must not run."
 
 - short: "-c"
   long: "--cleanup"
-  value: ""
+  value:
+    ru: ""
+    en: ""
   description:
-    ru: "Очистит выходную директорию от лишних файлов <strong>после </strong>генерации"
-    en: "Cleans up the output directory from unnecessary files <strong>after</strong> generation"
+    ru: "Очистит выходную директорию от лишних файлов **после** генерации."
+    en: "Cleans the output directory of unnecessary files **after** generation."
 
 - short: "-w"
   long: "--watch"
-  value: ""
+  value:
+    ru: ""
+    en: ""
   description:
-    ru: "Включает режим разработки, подробнее ниже"
-    en: "Enables development mode, see below for details"
+    ru: "Включает режим разработки, подробнее ниже."
+    en: "Enables development mode; more details below."
 
 - short: "-p"
   long: "--port"
-  value: "number 0-65535"
+  value:
+    ru: "номер порта `0`–`65535`"
+    en: "port number `0`–`65535`"
   description:
-    ru: "Порт для сервера предпросмотра, по умолчанию 4242. 0 — сразу выбрать свободный. Если порт меньше 1024, вне диапазона или занят, используется 4242, а затем любой свободный. Сервер слушает только localhost"
-    en: "Port for the preview server, 4242 by default. 0 picks a free port right away. A port below 1024, out of range or taken falls back to 4242, then to any free port. The server listens on localhost only"
+    ru: "Порт для сервера предпросмотра, по умолчанию `4242`. `0` — сразу выбрать свободный. Если порт меньше `1024`, вне диапазона или занят, Муха сообщает об этом и берёт `4242`, а если занят и он — любой свободный. Сервер слушает только `localhost`."
+    en: "Port for the preview server, `4242` by default. `0` picks a free port right away. If the port is below `1024`, out of range or already taken, Mukha says so and uses `4242`; if that is taken too, any free port. The server listens on `localhost` only."
 
 - short: "-n"
   long: "--new"
-  value: "[directory]"
+  value:
+    ru: "[директория]"
+    en: "[directory]"
   description:
-    ru: "Создаёт новый сайт из встроенного шаблона; каталог можно указать сразу после ключа, по умолчанию `mysite`"
-    en: "Creates a new site from the built-in template; the directory may follow the flag, default `mysite`"
-
-- short: ""
-  long: "--strict"
-  value: ""
-  description:
-    ru: "Включает строгий режим: ошибки генерации завершают сборку с кодом 1 и подробным отчётом. В режиме watch пока не поддерживается"
-    en: "Enables strict mode: generation errors fail the build with exit code 1 and a detailed report. Not supported in watch mode yet"
-
-- short: ""
-  long: "--no-strict"
-  value: ""
-  description:
-    ru: "Отключает строгий режим, даже если в site.yaml указано strict: true"
-    en: "Disables strict mode even if site.yaml has strict: true"
-
-- short: ""
-  long: "--dry-run"
-  value: ""
-  description:
-    ru: "Проверяет сборку в строгом режиме, не записывая выходные файлы; хуки и cleanup пропускаются"
-    en: "Checks the build in strict mode without writing output files; hooks and cleanup are skipped"
-
-- short: ""
-  long: "--manifest"
-  value: "file"
-  description:
-    ru: "После успешной сборки сохраняет список выходных файлов в указанный файл"
-    en: "After a successful build, saves the list of output files to the specified file"
-
-- short: ""
-  long: "--theme"
-  value: "name"
-  description:
-    ru: "На время запуска использует указанную тему из config/themes вместо theme из site.yaml; файл конфигурации не изменяется, работает и в режиме watch"
-    en: "Uses the specified theme from config/themes instead of theme from site.yaml for this run; the configuration file is not changed, works in watch mode too"
+    ru: "Создаёт новый сайт из встроенного шаблона. Каталог можно указать сразу после ключа; по умолчанию — `mysite`."
+    en: "Creates a new site from the built-in template. The directory may follow the flag; defaults to `mysite`."
 
 - short: "-l"
   long: "--loglevel"
-  value: "string"
+  value:
+    ru: "уровень логгирования"
+    en: "logging level"
   description:
-    ru: "Количество выводимой информации: fatal, error, warn, info (по умолчанию) или debug. Можно числом от 0 до 5"
-    en: "Amount of information to output: fatal, error, warn, info (default) or debug. A number from 0 to 5 also works"
+    ru: "Количество выводимой информации: `fatal`, `error`, `warn`, `info` (по умолчанию) или `debug`. Можно числом от 0 до 5."
+    en: "Amount of information output: `fatal`, `error`, `warn`, `info` (default) or `debug`. A number from 0 to 5 also works."
 
 - short: "-L"
   long: "--js-loglevel"
-  value: "string"
+  value:
+    ru: "уровень логгирования"
+    en: "logging level"
   description:
-    ru: "То же для логов Java Script API в браузере (в консоль разработчика). На вывод при генерации не влияет"
-    en: "The same for the Java Script API logs in the browser (developer console). Does not affect build output"
+    ru: "То же для логов Java Script API в браузере (в консоль разработчика). На вывод при генерации не влияет."
+    en: "The same for the Java Script API logs in the browser (developer console). Does not affect build output."
 
 - short: "-C"
   long: "--nocolor"
-  value: ""
+  value:
+    ru: ""
+    en: ""
   description:
-    ru: "Отключает цвета и эмодзи в выводе. Полезно для CI и терминалов без поддержки Unicode"
-    en: "Disables colours and emoji in the output. Useful for CI and terminals without Unicode support"
+    ru: "Отключает цвета и эмодзи в выводе. Полезно для CI и терминалов без поддержки Unicode."
+    en: "Disables colours and emoji in the output. Useful for CI and terminals without Unicode support."
 
 - short: "-b"
   long: "--bw-text"
-  value: ""
+  value:
+    ru: ""
+    en: ""
   description:
-    ru: "То же, что -C; альтернативное имя"
-    en: "Same as -C; an alternative name"
+    ru: "То же, что `-C`; альтернативное имя."
+    en: "Same as `-C`; an alternative name."
+
+- short: ""
+  long: "--strict"
+  value:
+    ru: ""
+    en: ""
+  description:
+    ru: "Включает строгий режим: ошибки генерации завершают сборку с кодом `1` и подробным отчётом. В режиме `watch` пока не поддерживается."
+    en: "Enables strict mode: generation errors fail the build with exit code `1` and a detailed report. Not supported in watch mode yet."
+
+- short: ""
+  long: "--no-strict"
+  value:
+    ru: ""
+    en: ""
+  description:
+    ru: "Отключает строгий режим, даже если в `site.yaml` указано `strict: true`."
+    en: "Disables strict mode even if `site.yaml` has `strict: true`."
+
+- short: ""
+  long: "--dry-run"
+  value:
+    ru: ""
+    en: ""
+  description:
+    ru: "Проверяет сборку в строгом режиме, не записывая выходные файлы. Хуки и `cleanup` пропускаются."
+    en: "Checks the build in strict mode without writing output files. Hooks and `cleanup` are skipped."
+
+- short: ""
+  long: "--manifest"
+  value:
+    ru: "файл"
+    en: "file"
+  description:
+    ru: "После успешной сборки сохраняет список выходных файлов в указанный файл."
+    en: "After a successful build, saves the list of output files to the specified file."
+
+- short: ""
+  long: "--theme"
+  value:
+    ru: "имя темы"
+    en: "theme name"
+  description:
+    ru: "На время запуска использует указанную тему из `config/themes` вместо `theme` из `site.yaml`. Файл конфигурации не изменяется; работает и в режиме `--watch`."
+    en: "Uses the specified theme from `config/themes` instead of `theme` from `site.yaml` for this run. The configuration file is not changed; works in `--watch` mode too."
