@@ -16,9 +16,36 @@ They can be used, for example, to download external content, process images, and
 
 ## Configuration
 
-To use hooks, you need to create a `hooks` subdirectory in the [site directory](/+doc:site_dir_en) and place the corresponding scripts there.
+To use hooks, create a `hooks` subdirectory in the [site directory](/+doc:site_dir_en) and place the scripts there.
 
-When a hook is triggered, files from the `hooks` directory with names matching the hook name (regardless of extension) will be executed first, followed by files from the `hooks/<hook name>.d` directory in alphabetical order. For hooks with `.js`, `.mjs`, and `.cjs` extensions, a separate Node.js process is started; other types are simply executed (i.e., they must be executable by OS).
+A hook file in `hooks` must be named after the hook — `before` or `after`
+(case-insensitive) — and may have at most one extension: a dot followed by any
+characters except a dot. For example, the `before` hook can be `before`,
+`before.sh`, `before.py`, or `before.js`; the `after` hook can be `after`,
+`after.sh`, or `after.py`. Names such as `before-x.sh` or `after_view.sh` are not
+treated as hooks.
+
+A hook can also consist of several files in the `hooks/before.d` directory (or
+`hooks/after.d`). All files from that directory run after the single hook files,
+in alphabetical order by filename; their names and extensions are not checked.
+This is useful for splitting a hook into independent steps. For example, with
+this layout:
+
+```text
+hooks/
+  before.sh
+  before.d/
+    01-download.sh
+    02-process.py
+  after.py
+```
+
+`before.sh` runs first, followed by `01-download.sh` and `02-process.py`, and
+`after.py` runs after generation.
+
+Matching files in `hooks` also run in alphabetical order. Files with `.js`,
+`.mjs`, and `.cjs` extensions are run with Node.js; all other files are run
+directly, so they must be executable.
 
 The script's working directory will be the site directory, and additional information (see below) will be passed to standard input. Hook output is buffered and printed after completion.
 
