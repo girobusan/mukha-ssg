@@ -179,6 +179,10 @@ npm run release:publish
 Не используйте `git push --tags`: старые теги на GitHub и GitVerse
 расходятся. Релизный скрипт пушит только `master` и текущий тег.
 
+Практический разбор релиза 0.3.0 и грабли (2FA npm, права GitHub-токена,
+загрузка ассетов, старые теги) — в
+[`notes/do-release.md`](notes/do-release.md).
+
 ## Документация
 
 - Живёт в `site/src/{ru,en}/docs/`. Корневой `docs/` — **собранный** сайт,
