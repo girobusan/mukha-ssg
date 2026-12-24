@@ -44,6 +44,11 @@
     "build_llms": "node scripts/build_llms.mjs",
     "dist": "node scripts/makedist.mjs",
     "postbuild": "node scripts/postbuild.mjs",
+    "release:prepare": "node scripts/release.mjs prepare",
+    "release:verify": "node scripts/release.mjs verify",
+    "release:tag": "node scripts/release.mjs tag",
+    "release:publish": "node scripts/release.mjs publish",
+    "release:verify-published": "node scripts/release.mjs verify-published",
     "bd-ui": "bdui start --open"
   },
   "babel": {

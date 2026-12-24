@@ -3,6 +3,8 @@
 *.vim
 *.LICENSE.txt
 .env
+.env.*
+!.env.example
 node_modules/
 dist/hatcher*
 test/
