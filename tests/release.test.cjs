@@ -128,3 +128,29 @@ test("childEnvironment keeps npm secrets only for npm publish", async () => {
   assert.equal(env.NODE_AUTH_TOKEN, "node");
   assert.equal(env.GITHUB_TOKEN, undefined);
 });
+
+test("githubAssetUploadUrl uses release.upload_url and encodes the name", async () => {
+  const { githubAssetUploadUrl } = await loadRelease();
+  assert.equal(
+    githubAssetUploadUrl(
+      {
+        id: 42,
+        upload_url:
+          "https://uploads.github.com/repos/o/r/releases/42/assets{?name,label}",
+      },
+      "o",
+      "r",
+      "mukha.0.3.0.dist.zip",
+    ),
+    "https://uploads.github.com/repos/o/r/releases/42/assets?name=mukha.0.3.0.dist.zip",
+  );
+  assert.equal(
+    githubAssetUploadUrl(
+      { id: 42 },
+      "o",
+      "r",
+      "file with spaces.zip",
+    ),
+    "https://uploads.github.com/repos/o/r/releases/42/assets?name=file%20with%20spaces.zip",
+  );
+});

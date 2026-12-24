@@ -12,6 +12,7 @@ const lockFile = path.join(root, "package-lock.json");
 const changelogFile = path.join(root, "CHANGELOG.md");
 const releasesDir = path.join(root, "releases");
 const githubApi = "https://api.github.com";
+const githubUploadApi = "https://uploads.github.com";
 const gitverseApi = "https://api.gitverse.ru";
 const npmRegistry = "https://registry.npmjs.org";
 const fetchTimeoutMs = 120_000;
@@ -105,6 +106,17 @@ export function childEnvironment(source = process.env, options = {}) {
     for (const name of npmSecretVariables) delete env[name];
   }
   return env;
+}
+
+export function githubAssetUploadUrl(release, owner, repo, filename) {
+  if (!release?.upload_url && !release?.id) {
+    throw new Error("GitHub release has neither upload_url nor id");
+  }
+  const base = (
+    release.upload_url ||
+    `${githubUploadApi}/repos/${owner}/${repo}/releases/${release.id}/assets{?name,label}`
+  ).replace(/\{.*$/, "");
+  return `${base}?name=${encodeURIComponent(filename)}`;
 }
 
 function assertDate(date) {
@@ -656,6 +668,32 @@ async function npmVersionPublished(name, version) {
   );
 }
 
+async function waitForNpmVersion(name, version) {
+  const timeoutMs = Number(process.env.RELEASE_NPM_WAIT_MS) || 15 * 60 * 1000;
+  const intervalMs =
+    Number(process.env.RELEASE_NPM_WAIT_INTERVAL_MS) || 5 * 1000;
+  const deadline = Date.now() + timeoutMs;
+  let attempt = 0;
+  for (;;) {
+    if (await npmVersionPublished(name, version)) return;
+    attempt += 1;
+    const remaining = deadline - Date.now();
+    if (remaining <= 0) {
+      throw new Error(
+        `npm ${name}@${version} did not become available within ${Math.round(
+          timeoutMs / 1000,
+        )}s`,
+      );
+    }
+    console.log(
+      `npm ${name}@${version} is still processing; waiting (attempt ${attempt})`,
+    );
+    await new Promise((resolve) =>
+      setTimeout(resolve, Math.min(intervalMs, remaining)),
+    );
+  }
+}
+
 function githubHeaders(token) {
   return {
     Authorization: `Bearer ${token}`,
@@ -728,7 +766,7 @@ async function ensureGitHubRelease({
   const bytes = fs.readFileSync(artifact);
   if (!asset) {
     result = await fetchJson(
-      `${base}/releases/${release.id}/assets?name=${encodeURIComponent(filename)}`,
+      githubAssetUploadUrl(release, owner, repo, filename),
       {
         method: "POST",
         headers: { ...headers, "Content-Type": "application/zip" },
@@ -849,9 +887,7 @@ async function verifyPublishedState({ info, artifact, sha256 }) {
   }
   const commit = localTagCommit(tag);
 
-  if (!(await npmVersionPublished(info.pkg.name, version))) {
-    throw new Error(`npm does not have ${info.pkg.name}@${version}`);
-  }
+  await waitForNpmVersion(info.pkg.name, version);
   console.log(`Verified npm ${info.pkg.name}@${version}`);
 
   const remotes = getRemotes();
