@@ -61,6 +61,7 @@ variables:
 | `context.page` | the [page object](/+doc:page_obj_en), including `meta`, `permalink`, `file` |
 | `context.lister` | the [Lister](/+doc:lister_en) of all site pages |
 | `context.file` | same as `context.page` (an older name) |
+| `context.config` | the site configuration (the same as the `config` template variable) |
 
 A typical use is page metadata:
 

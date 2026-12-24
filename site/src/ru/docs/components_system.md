@@ -60,6 +60,7 @@ if (sys.static_render) {
 | `context.page` | [объект страницы](/+doc:page_obj_ru), включая `meta`, `permalink`, `file` |
 | `context.lister` | [Lister](/+doc:lister_ru) всех страниц сайта |
 | `context.file` | то же, что `context.page` (устаревшее имя) |
+| `context.config` | конфигурация сайта (то же, что переменная `config` в шаблоне) |
 
 Типичное использование — метаданные страницы:
 

@@ -234,6 +234,7 @@ export function renderComponentToString(fn_name, props = {}, context) {
     sys.context.page = context.ctx.page; // won't be awailable on frontentd ANYway
     sys.context.lister = context.ctx.list;
     sys.context.file = context.ctx.file;
+    sys.context.config = context.ctx.config;
     //
     sys._cid = component_id;
     sys.location = context.ctx.page.permalink;
