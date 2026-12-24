@@ -190,7 +190,7 @@ export function renderComponentToString(fn_name, props = {}, context) {
   let props_to_save;
   let props_id = "";
   let tag_open = "";
-  let tag_close = "";
+  let tag_close = "\n";
   let html = "";
   //
   // increment
@@ -222,7 +222,7 @@ export function renderComponentToString(fn_name, props = {}, context) {
       .map((p) => `${p[0]}="${p[1]}"`)
       .join(" ");
     tag_open = `<div class="Mukha_hydration_required ${fn_name}_root" ${prop_string}>`;
-    tag_close = "</div>";
+    tag_close = "</div>\n";
   } // end rehydration specific code
   //
   try {
