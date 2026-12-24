@@ -249,11 +249,6 @@ export function renderAndSave(fullLister, config, templates, writeFn, data) {
           );
         }
       }
-      if (page.html && !page.content) {
-        //
-        log.warn("Orphaned html in:", page.file.path);
-      }
-
       // all type of content: expand template tags
       if (page.content) {
         try {

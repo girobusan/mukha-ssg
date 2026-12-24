@@ -48,6 +48,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Removed the useless `Orphaned html` warning from the build output.
 - Component CSS and JS API page data injection no longer depend on closing
   `</head>` or `</body>` tags.
 - Feed generation skips pages without a date instead of failing when Atom is

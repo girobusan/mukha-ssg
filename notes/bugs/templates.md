@@ -39,20 +39,10 @@ function makeMP(f) {
 
 **Приоритет:** 🔵 | **Проверено:** ⚠️ по коду
 
-```js
-// src/lib/templates.js:246-248
-if (page.html && !page.content) {
-  log.warn("Orphaned html in:", page.file.path);
-}
-```
-
-Страницы, сгенерированные из данных с `html:` вместо `markdown:` (см.
-[data_config.md](../../site/data/data.config.yaml)), приходят с `html` и **без**
-`content` — по замыслу. То есть для них это предупреждение будет срабатывать
-всегда.
-
-Стоит либо убрать предупреждение, либо отличить «HTML из данных» от
-«HTML неизвестно откуда».
+Проверка `if (page.html && !page.content)` с предупреждением `Orphaned html in:`
+удалена как бесполезная: страницы из данных передают HTML через `content`, а
+`page.html` заполняется позже. Отличать «HTML из данных» от «HTML неизвестно
+откуда» она не помогала. См. Beads `mukha-o9p.14`.
 
 ---
 
