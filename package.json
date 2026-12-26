@@ -10,6 +10,7 @@
     "type": "git",
     "url": "git+https://github.com/girobusan/mukha-ssg.git"
   },
+  "homepage": "https://girobusan.github.io/mukha-ssg/",
   "keywords": [
     "ssg",
     "static",

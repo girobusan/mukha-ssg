@@ -16,6 +16,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Data action `calc`, which writes a formula result for each row, with
   `$`-prefixed column references, `Math.round`, and string methods.
 
+### Changed
+
+- npm package metadata now links to the documentation homepage through the
+  `homepage` field.
+
 ## [0.3.1] - 2026-12-25
 
 ### Added
