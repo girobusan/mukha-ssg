@@ -3,6 +3,7 @@ import { translit } from "./util/text";
 import { makePageLikeObj } from "./util/mukha";
 import { numSort, strSort } from "./list";
 import { getLogger } from "./logging";
+import { compileFormula } from "./util/formula";
 var log = getLogger("data-transform");
 
 function median(numbers) {
@@ -119,6 +120,22 @@ export function dedup(tbl, col, del_cols, keep_cols) {
     return delCols(rows, del_cols);
   }
   return rows;
+}
+
+export function calc(tbl, output_col, formula) {
+  const evaluate = compileFormula(formula, Object.keys(tbl[0]));
+  for (let i = 0; i < tbl.length; i++) {
+    try {
+      tbl[i][output_col] = evaluate(tbl[i]);
+    } catch (e) {
+      const err = new Error(
+        `Formula failed for row ${i + 1}: ${(e && e.message) || String(e)}`,
+      );
+      err.code = "FORMULA_RUNTIME";
+      throw err;
+    }
+  }
+  return tbl;
 }
 
 export function number(tbl, cols, loc) {

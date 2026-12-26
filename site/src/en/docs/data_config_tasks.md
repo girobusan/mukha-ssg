@@ -150,6 +150,54 @@ Uniqueness is compared through `Set`: primitives by strict equality, objects by
 reference. Therefore `1` and `"1"` are different values. Column removal happens
 after deduplication, so the `col` itself can be removed.
 
+### calc
+
+Creates or overwrites the `output_col` column by evaluating `formula` for each
+row.
+
+```yaml
+- task: calc
+  dataset: products
+  output_col: total
+  formula: $price * $qty
+```
+
+Parameters:
+
+- `output_col` — column (name or index) that receives the result;
+- `formula` — one expression over the fields of the current row.
+
+Standalone column references use a mandatory `$` prefix: `$year` is the
+`year` column. The prefix is part of the syntax, not the name: a column named
+`$year` is written as `$$year`.
+
+For explicit access to a column, including names that are not valid
+identifiers and elements of array rows, use `row`: for example, `row.year`,
+`row['unit price']`, or `row[0]`.
+
+```yaml
+formula: "row['unit price'] * row[0]"
+```
+
+Formulas allow numbers, strings, `true`, `false`, `null`, arithmetic,
+comparisons, `&&`, `||`, `!`, the ternary operator, `Math.round()`, and string
+methods:
+
+```yaml
+formula: '($x / 3).toString().replace(".", ",")'
+```
+
+A formula must be a single expression. Arbitrary JavaScript, calls to
+disallowed functions, and access to arbitrary properties are forbidden. A
+formula or evaluation error stops the build and reports the task.
+
+`row` and `Math` are reserved: `row` is only for field access, and `Math` is
+only for `Math.round()`.
+
+CSV values remain strings. Arithmetic operations convert them to numbers, while
+`+` may concatenate strings, so for numeric columns it is useful to run the
+`number` action first.
+
 ### slugify
 
 Creates a new column based on the selected one, where each value from the selected column corresponds to a unique string consisting of Latin alphabet letters, numbers and underscores. This function is needed for creating pages - its result can always be used as part of a URL.

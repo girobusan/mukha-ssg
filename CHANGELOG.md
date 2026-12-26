@@ -13,6 +13,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   to overwrite an existing dataset.
 - Data action `dedup`, which keeps the first row for each unique value in a
   column and can remove or retain selected columns.
+- Data action `calc`, which writes a formula result for each row, with
+  `$`-prefixed column references, `Math.round`, and string methods.
 
 ## [0.3.1] - 2026-12-25
 

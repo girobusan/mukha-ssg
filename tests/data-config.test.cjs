@@ -509,3 +509,245 @@ test("dedup requires col", () => {
     /"col" is required/,
   );
 });
+
+test("calc computes a column from row fields", () => {
+  loadDataset(
+    [
+      "- task: calc",
+      "  dataset: matrix",
+      "  output_col: total",
+      "  formula: $price * $qty",
+      "",
+    ].join("\n"),
+    [
+      { price: "2", qty: "3" },
+      { price: "4", qty: "5" },
+    ],
+  );
+
+  assert.deepEqual(getGlobalData("matrix"), [
+    { price: "2", qty: "3", total: 6 },
+    { price: "4", qty: "5", total: 20 },
+  ]);
+});
+
+test("calc supports Math.round and string methods", () => {
+  loadDataset(
+    [
+      "- task: calc",
+      "  dataset: matrix",
+      "  output_col: localized",
+      '  formula: \'($x / 2).toString().replace(".", ",")\'',
+      "- task: calc",
+      "  dataset: matrix",
+      "  output_col: rounded",
+      "  formula: Math.round($x / 2)",
+      "",
+    ].join("\n"),
+    [{ x: 5 }],
+  );
+
+  assert.deepEqual(getGlobalData("matrix"), [
+    { x: 5, localized: "2,5", rounded: 3 },
+  ]);
+});
+
+test("calc supports row access, array rows, and numeric output columns", () => {
+  loadDataset(
+    [
+      "- task: calc",
+      "  dataset: matrix",
+      "  output_col: 2",
+      "  formula: row[1] * 2",
+      "",
+    ].join("\n"),
+    [
+      ["a", 2],
+      ["b", 3],
+    ],
+  );
+
+  assert.deepEqual(getGlobalData("matrix"), [
+    ["a", 2, 4],
+    ["b", 3, 6],
+  ]);
+});
+
+test("calc supports non-identifier columns and overwrites output_col", () => {
+  loadDataset(
+    [
+      "- task: calc",
+      "  dataset: matrix",
+      "  output_col: total",
+      '  formula: "row[\'unit price\'] * $qty"',
+      "- task: calc",
+      "  dataset: matrix",
+      "  output_col: qty",
+      "  formula: $qty * 2",
+      "",
+    ].join("\n"),
+    [{ "unit price": "2", qty: "3" }],
+  );
+
+  assert.deepEqual(getGlobalData("matrix"), [
+    { "unit price": "2", qty: 6, total: 6 },
+  ]);
+});
+
+test("calc supports comparisons and conditional expressions", () => {
+  loadDataset(
+    [
+      "- task: calc",
+      "  dataset: matrix",
+      "  output_col: size",
+      '  formula: \'$x >= 3 ? "big" : "small"\'',
+      "",
+    ].join("\n"),
+    [{ x: 3 }, { x: 1 }],
+  );
+
+  assert.deepEqual(getGlobalData("matrix"), [
+    { x: 3, size: "big" },
+    { x: 1, size: "small" },
+  ]);
+});
+
+test("calc requires output_col and formula", () => {
+  assert.throws(
+    () =>
+      loadDataset(
+        [
+          "- task: calc",
+          "  dataset: matrix",
+          "  formula: $x",
+          "",
+        ].join("\n"),
+        [{ x: 1 }],
+      ),
+    /"output_col" must be a column name or index/,
+  );
+  assert.throws(
+    () =>
+      loadDataset(
+        [
+          "- task: calc",
+          "  dataset: matrix",
+          "  output_col: y",
+          "",
+        ].join("\n"),
+        [{ x: 1 }],
+      ),
+    /"formula" must be a non-empty string/,
+  );
+});
+
+test("calc reports unknown columns and invalid syntax", () => {
+  assert.throws(
+    () =>
+      loadDataset(
+        [
+          "- task: calc",
+          "  dataset: matrix",
+          "  output_col: y",
+          "  formula: $missing * 2",
+          "",
+        ].join("\n"),
+        [{ x: 1 }],
+      ),
+    /Unknown column: "missing"/,
+  );
+  assert.throws(
+    () =>
+      loadDataset(
+        [
+          "- task: calc",
+          "  dataset: matrix",
+          "  output_col: y",
+          "  formula: $x *",
+          "",
+        ].join("\n"),
+        [{ x: 1 }],
+      ),
+    /Invalid formula/,
+  );
+});
+
+test("calc rejects access outside the allowed subset", () => {
+  for (const formula of [
+    "$x.constructor",
+    "this.constructor",
+    "Math.random()",
+    "$x = 2",
+    "row * 2",
+    "Math * 2",
+  ]) {
+    assert.throws(
+      () =>
+        loadDataset(
+          [
+            "- task: calc",
+            "  dataset: matrix",
+            "  output_col: y",
+            `  formula: '${formula}'`,
+            "",
+          ].join("\n"),
+          [{ x: 1 }],
+        ),
+      /not allowed|Unsupported formula expression|Unsupported property access|Only method calls are allowed|can only be used/,
+    );
+  }
+});
+
+test("calc requires a $ prefix for standalone columns", () => {
+  assert.throws(
+    () =>
+      loadDataset(
+        [
+          "- task: calc",
+          "  dataset: matrix",
+          "  output_col: y",
+          "  formula: x * 2",
+          "",
+        ].join("\n"),
+        [{ x: 1 }],
+      ),
+    /Column references must be prefixed with "\$": "\$x"/,
+  );
+});
+
+test("calc uses strict $ prefix mapping for column names", () => {
+  loadDataset(
+    [
+      "- task: calc",
+      "  dataset: matrix",
+      "  output_col: year_value",
+      '  formula: "$year"',
+      "- task: calc",
+      "  dataset: matrix",
+      "  output_col: dollar_value",
+      '  formula: "$$year"',
+      "- task: calc",
+      "  dataset: matrix",
+      "  output_col: row_value",
+      '  formula: "$row"',
+      "- task: calc",
+      "  dataset: matrix",
+      "  output_col: explicit_value",
+      "  formula: row.row",
+      "",
+    ].join("\n"),
+    [{ year: "2", $year: "10", row: "5" }],
+  );
+
+  assert.deepEqual(getGlobalData("matrix"), [
+    {
+      year: "2",
+      $year: "10",
+      row: "5",
+      year_value: "2",
+      dollar_value: "10",
+      row_value: "5",
+      explicit_value: "5",
+    },
+  ]);
+});

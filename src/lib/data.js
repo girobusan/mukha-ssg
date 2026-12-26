@@ -12,6 +12,7 @@ import {
   aggregate,
   number,
   dedup,
+  calc,
   delCols,
   sort,
   unpivot,
@@ -441,6 +442,40 @@ function runTransformTasks() {
           keepColsList = undefined;
         }
         tester() && (ds = dedup(ds, t.col, delColsList, keepColsList));
+        break;
+      }
+      case "calc": {
+        const hasOutput =
+          (typeof t.output_col === "string" && t.output_col !== "") ||
+          (typeof t.output_col === "number" && Number.isFinite(t.output_col));
+        if (!hasOutput) {
+          throw dataTaskError(
+            "calc",
+            t,
+            "DATA_CALC_OUTPUT",
+            '"output_col" must be a column name or index',
+          );
+        }
+        if (typeof t.formula !== "string" || t.formula.trim() === "") {
+          throw dataTaskError(
+            "calc",
+            t,
+            "DATA_CALC_FORMULA",
+            '"formula" must be a non-empty string',
+          );
+        }
+        if (tester()) {
+          try {
+            ds = calc(ds, t.output_col, t.formula);
+          } catch (e) {
+            throw dataTaskError(
+              "calc",
+              t,
+              (e && e.code) || "DATA_CALC_FORMULA",
+              errorText(e),
+            );
+          }
+        }
         break;
       }
       case "pass2js":
