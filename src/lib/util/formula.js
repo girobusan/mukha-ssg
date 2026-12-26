@@ -19,7 +19,7 @@ const BINARY_OPERATORS = new Set([
 ]);
 const LOGICAL_OPERATORS = new Set(["&&", "||", "??"]);
 const UNARY_OPERATORS = new Set(["+", "-", "!"]);
-const MATH_METHODS = new Set(["round"]);
+const MATH_METHODS = new Set(["round", "ceil", "floor", "PI", "pow"]);
 const STRING_METHODS = new Set(
   Object.getOwnPropertyNames(String.prototype).filter(
     (name) => name !== "constructor" && name !== "length",
@@ -42,8 +42,7 @@ function propertyName(member) {
   const property = member.property;
   if (
     property.type === "Literal" &&
-    (typeof property.value === "string" ||
-      typeof property.value === "number")
+    (typeof property.value === "string" || typeof property.value === "number")
   ) {
     return String(property.value);
   }
@@ -181,10 +180,7 @@ function validateExpression(node, columns) {
 
 export function compileFormula(formula, columns) {
   if (typeof formula !== "string" || formula.trim() === "") {
-    throw formulaError(
-      "FORMULA_SYNTAX",
-      "formula must be a non-empty string",
-    );
+    throw formulaError("FORMULA_SYNTAX", "formula must be a non-empty string");
   }
   const source = `(${formula})`;
   let ast;
@@ -193,10 +189,7 @@ export function compileFormula(formula, columns) {
   } catch (e) {
     throw formulaError("FORMULA_SYNTAX", `Invalid formula: ${e.message}`);
   }
-  if (
-    ast.body.length !== 1 ||
-    ast.body[0].type !== "ExpressionStatement"
-  ) {
+  if (ast.body.length !== 1 || ast.body[0].type !== "ExpressionStatement") {
     throw formulaError(
       "FORMULA_SYNTAX",
       "formula must contain a single expression",

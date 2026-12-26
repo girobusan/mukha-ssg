@@ -90,7 +90,9 @@ function writeDataset(name, value) {
 }
 
 function datasetSegments(name) {
-  return String(name).split(".").filter((s) => s);
+  return String(name)
+    .split(".")
+    .filter((s) => s);
 }
 
 // Find a dataset without treating a missing value and an existing `undefined`
@@ -227,11 +229,9 @@ function parseDataConfig(conf, lang, fileLabel) {
         { file: fileLabel },
       );
     } else {
-      reportError(
-        "DATA_CONFIG_SHAPE",
-        "Data config must be a list of tasks",
-        { file: fileLabel },
-      );
+      reportError("DATA_CONFIG_SHAPE", "Data config must be a list of tasks", {
+        file: fileLabel,
+      });
     }
     transform_tasks = [];
     render_tasks = [];
@@ -403,7 +403,12 @@ function runTransformTasks() {
         break;
       case "dedup": {
         if (t.col === undefined || t.col === null) {
-          throw dataTaskError("dedup", t, "DATA_DEDUP_COL", '"col" is required');
+          throw dataTaskError(
+            "dedup",
+            t,
+            "DATA_DEDUP_COL",
+            '"col" is required',
+          );
         }
         const hasDel = t.del_cols !== undefined && t.del_cols !== null;
         const hasKeep = t.keep_cols !== undefined && t.keep_cols !== null;
@@ -531,8 +536,8 @@ function runTransformTasks() {
         }
         const value = isTable(source.value)
           ? source.value.map((row) =>
-              Array.isArray(row) ? row.slice() : Object.assign({}, row),
-            )
+            Array.isArray(row) ? row.slice() : Object.assign({}, row),
+          )
           : source.value;
         writeDataset(t.copy_to, value);
         markDatasetNamespace(t.copy_to);
@@ -633,11 +638,7 @@ export function initData(fileList, initialData) {
   fileList.forEach((f) => {
     let confm;
     if ((confm = f.name.match(configFile))) {
-      parseDataConfig(
-        f.getContent(),
-        confm[1].toLowerCase(),
-        dataFileLabel(f),
-      );
+      parseDataConfig(f.getContent(), confm[1].toLowerCase(), dataFileLabel(f));
       return;
     }
     const fext = f.name.match(datatypeRx);
@@ -656,11 +657,10 @@ export function initData(fileList, initialData) {
           value = JSON.parse(f.getContent());
         } catch (e) {
           log.warn("Error parsing", f.name, ":", e.message);
-          reportError(
-            "DATA_PARSE",
-            `JSON parse failed: ${errorText(e)}`,
-            { file: dataFileLabel(f), error: e },
-          );
+          reportError("DATA_PARSE", `JSON parse failed: ${errorText(e)}`, {
+            file: dataFileLabel(f),
+            error: e,
+          });
         }
         break;
       case "yaml":
@@ -669,11 +669,10 @@ export function initData(fileList, initialData) {
           value = yaml.load(f.getContent());
         } catch (e) {
           log.warn("Error parsing", f.name, ":", e.message);
-          reportError(
-            "DATA_PARSE",
-            `YAML parse failed: ${errorText(e)}`,
-            { file: dataFileLabel(f), error: e },
-          );
+          reportError("DATA_PARSE", `YAML parse failed: ${errorText(e)}`, {
+            file: dataFileLabel(f),
+            error: e,
+          });
         }
         break;
       default: // all dsv
