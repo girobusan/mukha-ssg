@@ -100,6 +100,27 @@ export function delCols(tbl, cols) {
   });
   return tbl;
 }
+
+export function dedup(tbl, col, del_cols, keep_cols) {
+  const seen = new Set();
+  const rows = tbl.filter((row) => {
+    const value = row[col];
+    if (seen.has(value)) return false;
+    seen.add(value);
+    return true;
+  });
+  if (Array.isArray(keep_cols) && keep_cols.length > 0) {
+    const keep = new Set(keep_cols.map((name) => String(name)));
+    const columns = rows.length > 0 ? Object.keys(rows[0]) : [];
+    const toDelete = columns.filter((name) => !keep.has(name));
+    return delCols(rows, toDelete);
+  }
+  if (Array.isArray(del_cols) && del_cols.length > 0) {
+    return delCols(rows, del_cols);
+  }
+  return rows;
+}
+
 export function number(tbl, cols, loc) {
   let myloc = loc || "en";
   let locinfo = new Intl.NumberFormat(myloc).formatToParts(5000000.05);

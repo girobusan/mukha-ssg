@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Data action `copy`, which duplicates a dataset under a new name and refuses
+  to overwrite an existing dataset.
+- Data action `dedup`, which keeps the first row for each unique value in a
+  column and can remove or retain selected columns.
+
 ## [0.3.1] - 2026-12-25
 
 ### Added

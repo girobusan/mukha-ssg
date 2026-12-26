@@ -48,6 +48,7 @@ export {
   generateForEachKey,
 } from "../src/lib/data_transform";
 
+export { beginBuild, finishBuild } from "../src/lib/diagnostics";
 
 export {
   isRootRelativePath,

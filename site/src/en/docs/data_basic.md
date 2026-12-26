@@ -45,11 +45,11 @@ Bob,LA
 ```
 
 Only such data is accepted by `sort`, `aggregate`, `slugify`, and the other
-actions. If the dataset is an object, an array of values or rows with different
-sets of keys (for example, arrays of different lengths), the action is skipped
-with a warning in the console, and the build continues. This is deliberate:
-actions work with columns, and a column only makes sense when all rows have the
-same fields or indexes.
+actions except `copy`. If the dataset is an object, an array of values or rows
+with different sets of keys (for example, arrays of different lengths), the
+action is skipped with a warning in the console, and the build continues. This
+is deliberate: actions work with columns, and a column only makes sense when all
+rows have the same fields or indexes. `copy` can duplicate such data too.
 
 Data of other shapes is still available in templates and in client scripts —
 just without processing. For details, see the

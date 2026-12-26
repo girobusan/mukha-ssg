@@ -21,8 +21,8 @@ Each action has mandatory parameters `dataset` and `task`. Below is the general 
 
 ## What counts as a table
 
-Actions work on tabular data **only**, and that is deliberate. The definition
-is:
+Almost all actions work on tabular data **only**, and that is deliberate. The
+exception is `copy`, which copies a dataset of any shape. The definition is:
 
 > **A table is an array of objects with the same set of keys.**
 
@@ -79,8 +79,8 @@ rather than processed on a best-effort basis.
 ## Non-tabular data
 
 It can be used on pages, inserted into templates and passed to client scripts —
-just not processed by actions. A `json` object, for instance, is convenient to
-read in a template by key:
+just not processed by actions other than `copy`. A `json` object, for instance,
+is convenient to read in a template by key:
 
 {% raw %}
 ```jinja
@@ -94,6 +94,61 @@ render action, which generates pages per object key without trying to tabulate
 it.
 
 ## Data Actions
+
+### copy
+
+Creates a new dataset as a copy of the specified one. The source dataset stays
+in place.
+
+```yaml
+- task: copy
+  dataset: movies
+  copy_to: movies_copy
+```
+
+- `dataset` — name of an existing dataset;
+- `copy_to` — name of the new dataset. It must be free: if such a dataset
+  already exists, the build fails.
+
+Tabular data is copied at the row level: a new array and new rows are created,
+so later actions on the copy do not change the source. Nested objects inside a
+row remain shared — the copy is shallow. Data that is not a table (objects,
+non-tabular arrays) is not cloned: both names point to the same value.
+
+A nested name creates a namespace, but it cannot be created inside an existing
+dataset:
+
+```yaml
+- task: copy
+  dataset: movies
+  copy_to: archive.movies
+```
+
+### dedup
+
+Removes duplicate rows by the value in `col`: the first row for each value is
+kept, and row order is preserved. Columns can be removed at the same time.
+
+```yaml
+- task: dedup
+  dataset: movies
+  col: director
+  del_cols: [description]
+```
+
+Parameters:
+
+- `col` — required column used to detect duplicates;
+- `del_cols` — list of columns to remove after deduplication;
+- `keep_cols` — list of columns to keep; all other columns are removed.
+
+`del_cols` and `keep_cols` cannot be used together — the build fails. If
+neither is set, all columns remain. An empty list prints a warning, columns are
+not removed, and the build continues.
+
+Uniqueness is compared through `Set`: primitives by strict equality, objects by
+reference. Therefore `1` and `"1"` are different values. Column removal happens
+after deduplication, so the `col` itself can be removed.
 
 ### slugify
 
@@ -265,9 +320,9 @@ rows.
 
 ```yaml
 - task: unpivot
-  columns: ['age', 'city', 'salary']
-  key_column: "attribute"
-  value_column: "value"
+  cols: ['age', 'city', 'salary']
+  key_col: "attribute"
+  value_col: "value"
 ```
 
 #### Result
@@ -286,9 +341,9 @@ rows.
 
 #### Parameters
 
-- `columns` — list of columns to expand.
-- `key_column` — header of the column that will hold the expanded column names.
-- `value_column` — header of the column for their values.
+- `cols` — list of columns to expand.
+- `key_col` — header of the column that will hold the expanded column names.
+- `value_col` — header of the column for their values.
 
 ## Page Generation
 

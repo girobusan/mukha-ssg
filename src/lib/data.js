@@ -11,6 +11,7 @@ import {
   idfy,
   aggregate,
   number,
+  dedup,
   delCols,
   sort,
   unpivot,
@@ -78,13 +79,101 @@ function dataFileLabel(f) {
  * so split the name here and give it a plain array of segments.
  */
 function writeDataset(name, value) {
-  const segments = String(name).split(".").filter((s) => s);
+  const segments = datasetSegments(name);
   if (segments.length === 0) return;
   if (segments.length === 1) {
     datasets[segments[0]] = value;
     return;
   }
   writeObjByKeys(datasets, segments, null, value);
+}
+
+function datasetSegments(name) {
+  return String(name).split(".").filter((s) => s);
+}
+
+// Find a dataset without treating a missing value and an existing `undefined`
+// as the same thing. Namespaces are ordinary objects, but a dataset may itself
+// be an object, so only paths recorded in NS count as containers.
+function datasetValue(name) {
+  const segments = datasetSegments(name);
+  let current = datasets;
+  for (const segment of segments) {
+    if (current === null || typeof current !== "object") {
+      return { found: false };
+    }
+    const key = /^\d+$/.test(segment) ? Number(segment) : segment;
+    if (!Object.prototype.hasOwnProperty.call(current, key)) {
+      return { found: false };
+    }
+    current = current[key];
+  }
+  if (segments.length === 0) return { found: false };
+  return { found: true, value: current };
+}
+
+function targetDatasetState(name) {
+  const segments = datasetSegments(name);
+  if (segments.length === 0) return { status: "invalid" };
+  let current = datasets;
+  let namespaces = NS;
+  for (let i = 0; i < segments.length; i++) {
+    const segment = segments[i];
+    if (current === null || typeof current !== "object") {
+      return {
+        status: "blocked",
+        occupied: segments.slice(0, i).join("."),
+      };
+    }
+    if (!Object.prototype.hasOwnProperty.call(current, segment)) {
+      return { status: "free" };
+    }
+    if (i === segments.length - 1) return { status: "exists" };
+    if (
+      !namespaces ||
+      typeof namespaces !== "object" ||
+      !Object.prototype.hasOwnProperty.call(namespaces, segment)
+    ) {
+      return {
+        status: "blocked",
+        occupied: segments.slice(0, i + 1).join("."),
+      };
+    }
+    current = current[segment];
+    namespaces = namespaces[segment];
+  }
+  return { status: "free" };
+}
+
+function markDatasetNamespace(name) {
+  const segments = datasetSegments(name);
+  if (segments.length < 2) return;
+  segments.pop();
+  writeObjByKeys(NS, segments, "", {});
+}
+
+function taskLocation(task) {
+  const origin = taskOrigin(task);
+  return origin ? `${origin.file}, ${describeTask(task)}` : describeTask(task);
+}
+
+function dataTaskError(action, task, code, message) {
+  const err = new Error(
+    `Data ${action} failed: ${message} (${taskLocation(task)})`,
+  );
+  err.code = code;
+  return err;
+}
+
+function warnEmptyDedupColumns(task, param) {
+  log.warn(
+    `Data dedup: empty "${param}" in ${taskLocation(task)}; columns were not removed`,
+  );
+  reportWarning(
+    "DATA_DEDUP_EMPTY_COLS",
+    `Empty "${param}"; columns were not removed`,
+    { file: taskFileOf(task) },
+  );
 }
 
 function parseDataConfig(conf, lang, fileLabel) {
@@ -311,12 +400,109 @@ function runTransformTasks() {
       case "number":
         tester() && (ds = number(ds, t.cols ?? t.columns, t.locale));
         break;
+      case "dedup": {
+        if (t.col === undefined || t.col === null) {
+          throw dataTaskError("dedup", t, "DATA_DEDUP_COL", '"col" is required');
+        }
+        const hasDel = t.del_cols !== undefined && t.del_cols !== null;
+        const hasKeep = t.keep_cols !== undefined && t.keep_cols !== null;
+        if (hasDel && hasKeep) {
+          throw dataTaskError(
+            "dedup",
+            t,
+            "DATA_DEDUP_COLS",
+            '"del_cols" and "keep_cols" cannot be used together',
+          );
+        }
+        if (hasDel && !Array.isArray(t.del_cols)) {
+          throw dataTaskError(
+            "dedup",
+            t,
+            "DATA_DEDUP_COLS",
+            '"del_cols" must be a list of columns',
+          );
+        }
+        if (hasKeep && !Array.isArray(t.keep_cols)) {
+          throw dataTaskError(
+            "dedup",
+            t,
+            "DATA_DEDUP_COLS",
+            '"keep_cols" must be a list of columns',
+          );
+        }
+        let delColsList = hasDel ? t.del_cols : undefined;
+        let keepColsList = hasKeep ? t.keep_cols : undefined;
+        if (delColsList && delColsList.length === 0) {
+          warnEmptyDedupColumns(t, "del_cols");
+          delColsList = undefined;
+        }
+        if (keepColsList && keepColsList.length === 0) {
+          warnEmptyDedupColumns(t, "keep_cols");
+          keepColsList = undefined;
+        }
+        tester() && (ds = dedup(ds, t.col, delColsList, keepColsList));
+        break;
+      }
       case "pass2js":
       case "save2js":
         saveGlobalData4JS(null, t.dataset, ds);
         break;
       case "render":
         break;
+      case "copy": {
+        // Unlike the column transforms, copy also accepts non-tabular data,
+        // so it must not go through the table-only tester above.
+        if (typeof t.copy_to !== "string" || t.copy_to.trim() === "") {
+          throw dataTaskError(
+            "copy",
+            t,
+            "DATA_COPY_TARGET",
+            '"copy_to" must be a non-empty dataset name',
+          );
+        }
+        const source = datasetValue(t.dataset);
+        if (!source.found) {
+          throw dataTaskError(
+            "copy",
+            t,
+            "DATA_COPY_SOURCE",
+            `dataset "${t.dataset}" not found`,
+          );
+        }
+        const target = targetDatasetState(t.copy_to);
+        if (target.status === "invalid") {
+          throw dataTaskError(
+            "copy",
+            t,
+            "DATA_COPY_TARGET",
+            '"copy_to" must be a non-empty dataset name',
+          );
+        }
+        if (target.status === "exists") {
+          throw dataTaskError(
+            "copy",
+            t,
+            "DATA_COPY_EXISTS",
+            `dataset "${t.copy_to}" already exists`,
+          );
+        }
+        if (target.status === "blocked") {
+          throw dataTaskError(
+            "copy",
+            t,
+            "DATA_COPY_CONFLICT",
+            `cannot create dataset "${t.copy_to}" under existing dataset "${target.occupied}"`,
+          );
+        }
+        const value = isTable(source.value)
+          ? source.value.map((row) =>
+              Array.isArray(row) ? row.slice() : Object.assign({}, row),
+            )
+          : source.value;
+        writeDataset(t.copy_to, value);
+        markDatasetNamespace(t.copy_to);
+        break;
+      }
       default:
         log.warn("Unknown task:", t.task);
         reportError(
