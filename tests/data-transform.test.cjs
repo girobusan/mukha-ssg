@@ -169,6 +169,46 @@ test("aggregate computes sum, average, median, count, and grouped values", () =>
   assert.deepEqual(count.map((row) => row.result), [2, 2]);
 });
 
+test("aggregate computes numeric min and max across all rows", () => {
+  const mins = [{ v: "5" }, { v: "-2" }, { v: "junk" }, { v: "2" }];
+  const maxs = [{ v: "5" }, { v: "-2" }, { v: "junk" }, { v: "2" }];
+
+  aggregate(mins, "min", null, "v", "result");
+  aggregate(maxs, "max", null, "v", "result");
+
+  assert.deepEqual(
+    mins.map((row) => row.result),
+    [-2, -2, -2, -2],
+  );
+  assert.deepEqual(
+    maxs.map((row) => row.result),
+    [5, 5, 5, 5],
+  );
+});
+
+test("aggregate computes grouped min and max and returns null without numbers", () => {
+  const rows = [
+    { g: "a", v: "5" },
+    { g: "a", v: "-2" },
+    { g: "a", v: "junk" },
+    { g: "b", v: "junk" },
+  ];
+  const mins = rows.map((row) => ({ ...row }));
+  const maxs = rows.map((row) => ({ ...row }));
+
+  aggregate(mins, "min", "g", "v", "result");
+  aggregate(maxs, "max", "g", "v", "result");
+
+  assert.deepEqual(
+    mins.map((row) => row.result),
+    [-2, -2, -2, null],
+  );
+  assert.deepEqual(
+    maxs.map((row) => row.result),
+    [5, 5, 5, null],
+  );
+});
+
 test("generateFromRows substitutes values into content, path, and metadata", () => {
   const row = { name: "One", slug: "one", excerpt: "test" };
   const pages = generateFromRows([row], {

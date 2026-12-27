@@ -331,6 +331,20 @@ export function aggregate(in_tbl, aggregateType, group_by, col, out_col) {
           .filter((v) => !Number.isNaN(v));
         val = vals.length > 0 ? median(vals) : 0;
         break;
+      case "min":
+      case "max": {
+        const nums = tbl
+          .map((r) => r[col])
+          .map((v) => +v)
+          .filter((v) => !Number.isNaN(v));
+        val =
+          nums.length > 0
+            ? nums.reduce((a, e) =>
+                aggType === "min" ? Math.min(a, e) : Math.max(a, e),
+              )
+            : null;
+        break;
+      }
 
       default:
         val = tbl.length; // count *

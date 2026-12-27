@@ -331,7 +331,7 @@ untouched.
 
 ### aggregate
 
-Warning: it's better to prepare data in advance using more suitable tools! The aggregate action allows simple aggregations - sum, count, median. For example, this can be used to add to a table listing actors and movies they starred in, the number of movies each actor appeared in:
+Warning: it's better to prepare data in advance using more suitable tools! The aggregate action allows simple aggregations - sum, count, median, minimum, and maximum. For example, this can be used to add to a table listing actors and movies they starred in, the number of movies each actor appeared in:
 
 ```yaml
 
@@ -345,10 +345,13 @@ Warning: it's better to prepare data in advance using more suitable tools! The a
 
 #### Parameters:
 
-- `type` - aggregation type: `count` (number of rows), `count_u` (number of unique values), `sum`, `average` (also `avg`), `median`
+- `type` - aggregation type: `count` (number of rows), `count_u` (number of unique values), `sum`, `average` (also `avg`), `median`, `min`, `max`
 - `col` (or `input_col`) — column the aggregation is computed over
 - `group_by` - optional, column by which values will be grouped
 - `output_col` - name of the new column where results will be stored
+
+Types `min` and `max` compare values as numbers. Non-numeric values are skipped;
+if a group has no numbers, the result is `null`.
 
 ### unpivot
 
