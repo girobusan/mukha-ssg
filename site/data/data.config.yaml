@@ -103,3 +103,59 @@
 
     - Gender: **{{page.source_data.gender}}**
     - API URL: **{{page.source_data.url}}**
+
+# kakti
+
+# copy dataset for future work
+- task: copy
+  dataset: examples.kakti
+  copy_to: examples.kakti_0
+
+# combine
+- task: combine
+  dataset: examples.kakti_0
+  input_cols:
+    - name1
+    - name2
+  output_col: person
+
+- task: idfy
+  input_col: person
+
+- task: copy
+  dataset: examples.kakti_0
+  copy_to: examples.kakti_1
+
+# total by person
+- task: aggregate
+  dataset: examples.kakti_1
+  type: sum
+  col: qty
+  group_by: person
+  output_col: person_total
+
+# years in club
+- task: aggregate
+  dataset: examples.kakti_1
+  type: count_u
+  col: year
+  group_by: person
+  output_col: club_years
+
+- task: copy
+  dataset: examples.kakti_1
+  copy_to: examples.kakti_2
+
+- task: dedup
+  dataset: examples.kakti_2
+  col: person
+  keep_cols: ["name1", "name2", "person_total", "club_years"]
+
+- task: copy
+  dataset: examples.kakti_2
+  copy_to: examples.kakti_3
+
+- task: calc
+  dataset: examples.kakti_3
+  output_col: average_year
+  formula: $person_total/$club_years

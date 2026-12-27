@@ -51,6 +51,7 @@
     - data_in_template.md
     - data2js.md
     - data_config_short_syntax.md
+    - data_transform_example.md
 
 - title:
     ru: "Java Script API"
