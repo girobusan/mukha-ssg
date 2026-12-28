@@ -1,0 +1,44 @@
+name: Publish Pages
+
+# Публикуем сайт документации после пуша в master и вручную из вкладки CI/CD.
+on:
+  push:
+    branches:
+      - master
+  workflow_dispatch:
+
+jobs:
+  build:
+    name: Сборка
+    runs-on: ubuntu-latest
+    steps:
+      - name: Клонировать репозиторий
+        uses: actions/checkout@v4
+
+      - name: Установить Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Установить зависимости
+        run: npm ci
+
+      - name: Проверить тесты
+        run: npm test
+
+      - name: Собрать сайт документации
+        run: npm run build_site
+
+      # GitVerse Pages требует, чтобы в артефакте был index.html в корне.
+      - name: Загрузить артефакт Pages
+        uses: actions/upload-pages-artifact@v1.0.0
+        with:
+          path: docs
+
+  deploy:
+    name: Публикация
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Опубликовать на GitVerse Pages
+        uses: actions/deploy-pages@v1.0.0
