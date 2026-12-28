@@ -14,7 +14,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Data action `dedup`, which keeps the first row for each unique value in a
   column and can remove or retain selected columns.
 - Data action `calc`, which writes a formula result for each row, with
-  `$`-prefixed column references, `Math.round`, and string methods.
+  `$`-prefixed column references, `Math` methods (such as `Math.round` and
+  `Math.max`), and string methods.
 - Aggregation types `min` and `max` for numeric minimum and maximum.
 
 ### Changed

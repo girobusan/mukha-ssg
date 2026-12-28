@@ -494,7 +494,7 @@ test("calc computes a column from row fields", () => {
   ]);
 });
 
-test("calc supports Math.round and string methods", () => {
+test("calc supports Math and string methods", () => {
   loadDataset(
     [
       "- task: calc",
@@ -505,13 +505,17 @@ test("calc supports Math.round and string methods", () => {
       "  dataset: matrix",
       "  output_col: rounded",
       "  formula: Math.round($x / 2)",
+      "- task: calc",
+      "  dataset: matrix",
+      "  output_col: maxed",
+      "  formula: Math.max($x, 3)",
       "",
     ].join("\n"),
     [{ x: 5 }],
   );
 
   assert.deepEqual(getGlobalData("matrix"), [
-    { x: 5, localized: "2,5", rounded: 3 },
+    { x: 5, localized: "2,5", rounded: 3, maxed: 5 },
   ]);
 });
 

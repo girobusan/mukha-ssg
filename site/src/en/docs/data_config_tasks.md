@@ -180,8 +180,8 @@ formula: "row['unit price'] * row[0]"
 ```
 
 Formulas allow numbers, strings, `true`, `false`, `null`, arithmetic,
-comparisons, `&&`, `||`, `!`, the ternary operator, `Math.round()`, and string
-methods:
+comparisons, `&&`, `||`, `!`, the ternary operator, `Math` methods (for
+example `Math.round()` and `Math.max()`), and string methods:
 
 ```yaml
 formula: '($x / 3).toString().replace(".", ",")'
@@ -192,7 +192,7 @@ disallowed functions, and access to arbitrary properties are forbidden. A
 formula or evaluation error stops the build and reports the task.
 
 `row` and `Math` are reserved: `row` is only for field access, and `Math` is
-only for `Math.round()`.
+only for method calls.
 
 CSV values remain strings. Arithmetic operations convert them to numbers, while
 `+` may concatenate strings, so for numeric columns it is useful to run the
