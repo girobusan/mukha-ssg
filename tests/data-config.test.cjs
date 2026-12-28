@@ -31,12 +31,7 @@ function loadDataset(config, data) {
 
 test("data actions accept array-of-arrays tables and numeric column 0", () => {
   const { data } = loadDataset(
-    [
-      "- task: sort",
-      "  dataset: matrix",
-      "  col: 0",
-      "",
-    ].join("\n"),
+    ["- task: sort", "  dataset: matrix", "  col: 0", ""].join("\n"),
     [
       ["b", 2],
       ["a", 1],
@@ -191,19 +186,13 @@ test("copy keeps array-of-arrays rows as independent arrays", () => {
 test("copy shares non-table datasets by reference", () => {
   for (const original of [{ color: "red" }, ["a", "b"]]) {
     loadDataset(
-      [
-        "- task: copy",
-        "  dataset: matrix",
-        "  copy_to: matrix_copy",
-        "",
-      ].join("\n"),
+      ["- task: copy", "  dataset: matrix", "  copy_to: matrix_copy", ""].join(
+        "\n",
+      ),
       original,
     );
 
-    assert.strictEqual(
-      getGlobalData("matrix_copy"),
-      getGlobalData("matrix"),
-    );
+    assert.strictEqual(getGlobalData("matrix_copy"), getGlobalData("matrix"));
   }
 });
 
@@ -245,12 +234,9 @@ test("copy refuses to copy a dataset onto itself", () => {
         [
           makeFile(
             "data.config.yaml",
-            [
-              "- task: copy",
-              "  dataset: matrix",
-              "  copy_to: matrix",
-              "",
-            ].join("\n"),
+            ["- task: copy", "  dataset: matrix", "  copy_to: matrix", ""].join(
+              "\n",
+            ),
           ),
           makeFile("matrix.json", JSON.stringify([{ name: "b" }])),
         ],
@@ -310,10 +296,7 @@ test("copy creates namespaces for nested target names", () => {
   );
 
   assert.deepEqual(getGlobalData("archive.matrix"), [{ name: "b" }]);
-  assert.strictEqual(
-    getGlobalData("archive.other"),
-    getGlobalData("other"),
-  );
+  assert.strictEqual(getGlobalData("archive.other"), getGlobalData("other"));
   assert.notStrictEqual(
     getGlobalData("archive.matrix")[0],
     getGlobalData("examples.matrix")[0],
@@ -323,14 +306,9 @@ test("copy creates namespaces for nested target names", () => {
 test("copy requires a non-empty copy_to", () => {
   assert.throws(
     () =>
-      loadDataset(
-        [
-          "- task: copy",
-          "  dataset: matrix",
-          "",
-        ].join("\n"),
-        [{ name: "b" }],
-      ),
+      loadDataset(["- task: copy", "  dataset: matrix", ""].join("\n"), [
+        { name: "b" },
+      ]),
     /"copy_to" must be a non-empty dataset name/,
   );
 });
@@ -344,12 +322,7 @@ test("dedup keeps the first row for each Set-equal column value", () => {
   ];
 
   loadDataset(
-    [
-      "- task: dedup",
-      "  dataset: matrix",
-      "  col: group",
-      "",
-    ].join("\n"),
+    ["- task: dedup", "  dataset: matrix", "  col: group", ""].join("\n"),
     original,
   );
 
@@ -364,12 +337,7 @@ test("dedup compares values with Set equality", () => {
   ];
 
   loadDataset(
-    [
-      "- task: dedup",
-      "  dataset: matrix",
-      "  col: key",
-      "",
-    ].join("\n"),
+    ["- task: dedup", "  dataset: matrix", "  col: key", ""].join("\n"),
     original,
   );
 
@@ -498,14 +466,9 @@ test("dedup warns and removes no columns when a column list is empty", () => {
 test("dedup requires col", () => {
   assert.throws(
     () =>
-      loadDataset(
-        [
-          "- task: dedup",
-          "  dataset: matrix",
-          "",
-        ].join("\n"),
-        [{ id: 1, group: "a" }],
-      ),
+      loadDataset(["- task: dedup", "  dataset: matrix", ""].join("\n"), [
+        { id: 1, group: "a" },
+      ]),
     /"col" is required/,
   );
 });
@@ -579,7 +542,7 @@ test("calc supports non-identifier columns and overwrites output_col", () => {
       "- task: calc",
       "  dataset: matrix",
       "  output_col: total",
-      '  formula: "row[\'unit price\'] * $qty"',
+      "  formula: \"row['unit price'] * $qty\"",
       "- task: calc",
       "  dataset: matrix",
       "  output_col: qty",
@@ -616,12 +579,7 @@ test("calc requires output_col and formula", () => {
   assert.throws(
     () =>
       loadDataset(
-        [
-          "- task: calc",
-          "  dataset: matrix",
-          "  formula: $x",
-          "",
-        ].join("\n"),
+        ["- task: calc", "  dataset: matrix", "  formula: $x", ""].join("\n"),
         [{ x: 1 }],
       ),
     /"output_col" must be a column name or index/,
@@ -629,12 +587,7 @@ test("calc requires output_col and formula", () => {
   assert.throws(
     () =>
       loadDataset(
-        [
-          "- task: calc",
-          "  dataset: matrix",
-          "  output_col: y",
-          "",
-        ].join("\n"),
+        ["- task: calc", "  dataset: matrix", "  output_col: y", ""].join("\n"),
         [{ x: 1 }],
       ),
     /"formula" must be a non-empty string/,
@@ -676,7 +629,7 @@ test("calc rejects access outside the allowed subset", () => {
   for (const formula of [
     "$x.constructor",
     "this.constructor",
-    "Math.random()",
+    // "Math.random()", // Math methods now allowed
     "$x = 2",
     "row * 2",
     "Math * 2",

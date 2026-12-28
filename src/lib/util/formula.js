@@ -19,7 +19,10 @@ const BINARY_OPERATORS = new Set([
 ]);
 const LOGICAL_OPERATORS = new Set(["&&", "||", "??"]);
 const UNARY_OPERATORS = new Set(["+", "-", "!"]);
-const MATH_METHODS = new Set(["round", "ceil", "floor", "PI", "pow"]);
+// const MATH_METHODS = new Set(["round", "ceil", "floor", "PI", "pow" , "sqrt"]);
+const MATH_METHODS = new Set(
+  Object.getOwnPropertyNames(Math), //.filter((name) => name !== "constructor"),
+);
 const STRING_METHODS = new Set(
   Object.getOwnPropertyNames(String.prototype).filter(
     (name) => name !== "constructor" && name !== "length",
