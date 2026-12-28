@@ -176,6 +176,11 @@ npm run release:tag
 npm run release:publish
 ```
 
+`master` — последний релиз; разработка следующего релиза ведётся в ветке
+`develop`. Перед релизом влейте `develop` в `master` (`git merge --ff-only
+develop`), выполните команды выше на `master`, затем верните релизный коммит
+в `develop`. Релизный скрипт намеренно требует `master`.
+
 Не используйте `git push --tags`: старые теги на GitHub и GitVerse
 расходятся. Релизный скрипт пушит только `master` и текущий тег.
 

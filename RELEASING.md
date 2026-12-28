@@ -75,6 +75,42 @@ MUKHA_RELEASE_ENV_FILE=/path/to/release.env npm run release:publish
 npm ci
 ```
 
+## Ветки
+
+`master` — последний релиз: его тег, версия в `package.json` и документация.
+Разработка следующего релиза идёт в ветке `develop` (или в отдельной ветке
+релиза). Документация и workflow GitHub Pages отслеживают только `master`,
+поэтому изменения из `develop` не публикуются до релиза.
+
+Рабочий цикл:
+
+```bash
+# разработка
+git switch develop
+# ... коммиты, [Unreleased], документация ...
+
+# релиз
+git switch master
+git merge --ff-only develop
+npm run release:prepare -- X.Y.Z
+npm run release:verify
+npm run release:tag
+npm run release:publish
+
+# вернуть релизный коммит в разработку и запушить её
+git switch develop
+git merge --ff-only master
+git push origin develop
+```
+
+Не пушьте `master` сразу после `git merge develop`: `release:tag` сам
+отправит `master` и тег, чтобы CI документации опубликовал релизную версию.
+`release:tag` не пушит `develop`. Если `merge --ff-only develop` не проходит,
+сначала влейте `master` в `develop` и разберите расхождение вручную.
+
+Скрипт релиза намеренно требует ветку `master`: слияние веток и запуск
+релиза — разные шаги.
+
 ## Порядок релиза
 
 Все команды выполняются на чистом дереве в ветке `master`.
