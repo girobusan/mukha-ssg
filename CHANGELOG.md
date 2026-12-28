@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-28
+
 ### Added
 
 - Data action `copy`, which duplicates a dataset under a new name and refuses
@@ -118,7 +120,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Updated build-time dependencies for a security fix.
 
-[Unreleased]: https://github.com/girobusan/mukha-ssg/compare/v0.3.1...HEAD
+[Unreleased]: https://github.com/girobusan/mukha-ssg/compare/v0.4.0...HEAD
+[0.4.0]: https://github.com/girobusan/mukha-ssg/compare/v0.3.1...v0.4.0
 [0.3.1]: https://github.com/girobusan/mukha-ssg/compare/v0.3.0...v0.3.1
 [0.3.0]: https://github.com/girobusan/mukha-ssg/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/girobusan/mukha-ssg/compare/v0.1.11...v0.2.0
