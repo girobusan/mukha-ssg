@@ -4,7 +4,7 @@
 релиза пока не настроены. Канонические правила и команды — в
 [`RELEASING.md`](../RELEASING.md), исполняемый код —
 [`scripts/release.mjs`](../scripts/release.mjs). Здесь практический порядок
-и грабли, выявленные на релизах 0.3.0 и 0.3.1. Факты, проверенные запуском,
+и грабли, выявленные на релизах 0.3.0–0.4.0. Факты, проверенные запуском,
 помечены ✅; выводы из кода и непроверенные варианты — ⚠️.
 
 ## Перед релизом
@@ -156,6 +156,20 @@ npm run release:publish
   `fetch failed` при обращении к GitHub API; Release не был создан, поэтому
   npm-версия уже была опубликована, а GitHub/GitVerse Releases — нет;
   повторный `release:publish` пропустил npm и создал оба Release с ассетами.
+
+## Как прошёл релиз 0.4.0
+
+- версия 0.4.0, дата 2026-12-28, релизный коммит
+  `e34b082 release: 0.4.0`, annotated-тег `v0.4.0`;
+- npm `latest` = `0.4.0`;
+- GitHub Release и GitVerse Release содержат
+  `mukha.0.4.0.dist.zip`, sha256
+  `5d3d12db74f7dd2364aa02f23388ac0b536fb74f47d65b7e057e73d996cb6f04`;
+- npm-публикация снова потребовала web-2FA; после неё первый вызов GitHub API
+  упал с `fetch failed` до создания Releases; после появления версии в
+  registry повторный `release:publish` создал GitHub/GitVerse Releases;
+- после релиза от релизного коммита создана ветка `develop` и запушена в оба
+  remote; `master` остался на релизе 0.4.0.
 
 GitHub Actions для релиза всё ещё не настроены. Секрет `GITVERSE_TOKEN` в
 репозитории GitHub до появления workflow не используется.
