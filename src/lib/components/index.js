@@ -11,7 +11,7 @@ import { getGlobalData } from "../data.js";
 import { findRequires, normalizeName } from "./components-util.js";
 import { wrapModuleFn } from "./web-template.js";
 import { stringify2JSON } from "../util/base.js";
-import { inject } from "../util/html.js";
+import { injectHead } from "../util/html.js";
 import { longHash, shortHash } from "../util/hashes.js";
 import { getLogger } from "../logging";
 import { reportError } from "../diagnostics";
@@ -276,7 +276,7 @@ export function injectCSS(html, permalink) {
   }, "");
 
   if (!tags) return html;
-  return inject(
+  return injectHead(
     html,
     `${tags}
 `,

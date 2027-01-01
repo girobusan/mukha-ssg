@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Component stylesheets are now linked at the end of `<head>` instead of at the
+  end of the document, preventing a flash of unstyled content on pages that use
+  components.
+
 ## [0.4.0] - 2026-12-28
 
 ### Added

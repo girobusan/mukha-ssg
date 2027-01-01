@@ -75,9 +75,12 @@ Besides the standard Nunjucks filters, four of our own are available:
 
 ## Where styles and data are injected
 
-Mukha inserts the `<link>` for component styles and the page data for the
-[Java Script API](/+doc:jsapi_en) before the closing `</body>`. If there is no
-`</body>`, it uses the closing `</html>`, and if that is missing too, it
-appends to the end of the document. So there is no special requirement for the
-end of the template: a full HTML document and a page with optional end tags
-omitted both work.
+Mukha inserts the `<link>` for component styles at the end of `<head>`, so the
+page is not painted before that CSS loads. If the template has no `</head>`,
+the link is added to the end of the document instead.
+
+The page data for the [Java Script API](/+doc:jsapi_en) is inserted before the
+closing `</body>`. If there is no `</body>`, it uses the closing `</html>`, and
+if that is missing too, it appends to the end of the document. So there is no
+special requirement for the end of the template: a full HTML document and a page
+with optional end tags omitted both work.

@@ -146,8 +146,10 @@ require("./counter.css");
 ```
 
 Mukha collects every CSS file required by the components **of that page** and
-adds a `<link rel="stylesheet">` to the end of the document. Styles of one page
-do not leak into another.
+adds a `<link rel="stylesheet">` to the end of `<head>`, so the page is not
+painted before those styles load. If the template has no `</head>`, the link is
+added to the end of the document instead. Styles of one page do not leak into
+another.
 
 ### Put the file into the theme
 

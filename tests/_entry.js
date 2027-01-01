@@ -23,6 +23,8 @@ export {
 
 export { DEFAULT_PORT, parsePort } from "../src/lib/util/port";
 
+export { inject, injectHead } from "../src/lib/util/html";
+
 export { extractFM } from "../src/lib/fm_extractor";
 
 export { makeLister, numSort, strSort } from "../src/lib/list";

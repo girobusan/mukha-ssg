@@ -16,7 +16,8 @@ const RAW_TEXT_ELEMENTS = new Set([
 ]);
 
 /**
- * Find the last real `</body>` and `</html>` positions in an HTML document.
+ * Find the last real `</head>`, `</body>` and `</html>` positions in an HTML
+ * document.
  *
  * This is not a full HTML parser: it only skips the constructs that can hide
  * a closing tag — comments, declarations, quoted attribute values and
@@ -24,11 +25,12 @@ const RAW_TEXT_ELEMENTS = new Set([
  * either, so it tracks template depth as well.
  *
  * @param {string} html
- * @returns {{bodyPos: number, htmlPos: number}}
+ * @returns {{headPos: number, bodyPos: number, htmlPos: number}}
  */
 function findClosingTags(html) {
   const length = html.length;
   let i = 0;
+  let headPos = -1;
   let bodyPos = -1;
   let htmlPos = -1;
   let templateDepth = 0;
@@ -69,7 +71,8 @@ function findClosingTags(html) {
       if (name === "template") {
         if (templateDepth > 0) templateDepth--;
       } else if (templateDepth === 0) {
-        if (name === "body") bodyPos = lt;
+        if (name === "head") headPos = lt;
+        else if (name === "body") bodyPos = lt;
         else if (name === "html") htmlPos = lt;
       }
 
@@ -120,7 +123,7 @@ function findClosingTags(html) {
     }
   }
 
-  return { bodyPos, htmlPos };
+  return { headPos, bodyPos, htmlPos };
 }
 
 /**
@@ -150,4 +153,24 @@ export function inject(html, code) {
 
   if (pos === -1) return html + code;
   return html.slice(0, pos) + code + html.slice(pos);
+}
+
+/**
+ * Insert a snippet before the last closing `</head>`.
+ *
+ * Stylesheets that arrive late (after the body has been parsed) do not block
+ * the first paint, so the page flashes unstyled. Putting a stylesheet into the
+ * head keeps the browser from painting before it is loaded. When there is no
+ * `</head>`, the snippet falls back to the position used by {@link inject}.
+ *
+ * @param {string} html - document to insert into
+ * @param {string} code - markup to insert
+ * @returns {string}
+ */
+export function injectHead(html, code) {
+  if (!code) return html;
+
+  const { headPos } = findClosingTags(html);
+  if (headPos === -1) return inject(html, code);
+  return html.slice(0, headPos) + code + html.slice(headPos);
 }
